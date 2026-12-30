@@ -1,3 +1,4 @@
+import { groupA, groupB } from "./roster";
 import { tier } from "./tiers";
 import * as store from "./store";
 export default function mount(stage) {
@@ -27,37 +28,7 @@ export default function mount(stage) {
     "ADMIN#2026": "ADMIN",
   };
 
-  const groupA = [
-    { name: "Team A1", abbreviation: "A1", players: ["P1", "P2", "P3"] },
-    { name: "Team A2", abbreviation: "A2", players: ["P1", "P2", "P3"] },
-    { name: "Team A3", abbreviation: "A3", players: ["P1", "P2", "P3"] },
-    { name: "Team A4", abbreviation: "A4", players: ["P1", "P2", "P3"] },
-    { name: "Team A5", abbreviation: "A5", players: ["P1", "P2", "P3"] },
-    { name: "Team A6", abbreviation: "A6", players: ["P1", "P2", "P3"] },
-    { name: "Team A7", abbreviation: "A7", players: ["P1", "P2", "P3"] },
-    { name: "Team A8", abbreviation: "A8", players: ["P1", "P2", "P3"] },
-    { name: "Team A9", abbreviation: "A9", players: ["P1", "P2", "P3"] },
-  ];
 
-  const groupB = [
-    {
-      name: "Team B1",
-      abbreviation: "B1",
-      players: ["Manish", "Biju", "Ritesh"],
-    },
-    { name: "Team B2", abbreviation: "B2", players: ["P1", "P2", "P3"] },
-    {
-      name: "Team B3",
-      abbreviation: "B3",
-      players: ["Kails", "Raja M", "Vivek Reddy"],
-    },
-    { name: "Team B4", abbreviation: "B4", players: ["P1", "P2", "P3"] },
-    { name: "Team B5", abbreviation: "B5", players: ["P1", "P2", "P3"] },
-    { name: "Team B6", abbreviation: "B6", players: ["P1", "P2", "P3"] },
-    { name: "Team B7", abbreviation: "B7", players: ["P1", "P2", "P3"] },
-    { name: "Team B8", abbreviation: "B8", players: ["P1", "P2", "P3"] },
-    { name: "Team B9", abbreviation: "B9", players: ["P1", "P2", "P3"] },
-  ];
 
   const TEAMS = new Map(
     [...groupA, ...groupB].map((t) => [t.abbreviation.toUpperCase(), t]),

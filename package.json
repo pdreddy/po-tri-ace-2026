@@ -6,7 +6,8 @@
     "build": "esbuild src/main.jsx --loader:.css=text --bundle --minify --outfile=public/app.js",
     "start": "npm run build && node server.js",
     "dev": "npm start",
-    "test": "npm run build && node test.mjs"
+    "test": "npm run build && node test.mjs",
+    "triace2": "SEASON=triace2 npm start"
   },
   "dependencies": {
     "esbuild": "^0.25.0",

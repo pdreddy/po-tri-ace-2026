@@ -37,3 +37,10 @@ Only run on a trusted personal computer. Access codes control the UI and are vis
 Run `npx playwright install chromium` once, then `npm test`. Alternatively set
 `CHROMIUM_PATH` to an installed Chromium executable. The tests use port 5188
 and a temporary SQLite season. They never access Firebase or the active season.
+
+## TriAce 2
+
+On macOS or Linux run `npm run triace2` to use data/triace2.sqlite.
+Team slots A1–A9 and B1–B9 start with pending rosters. The CSV is a
+collection template. Populate src/triace2.json with team IDs mapped to
+arrays of player names, then rebuild. The previous season stays separate.
