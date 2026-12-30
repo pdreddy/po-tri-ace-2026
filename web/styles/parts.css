@@ -1,4 +1,4 @@
-.page-head { padding: 30px 0 18px; }
+.page-head { padding: 24px 0 14px; }
 .page-head p { color: var(--soft); margin-top: 6px; max-width: 65ch; }
 .lead { max-width: 70ch; color: var(--soft); margin: 14px 0; }
 .empty { padding: 36px 0; color: var(--soft); text-align: center; }
@@ -32,7 +32,9 @@
 .team-label { display: flex; align-items: center; gap: 9px; line-height: 1.25; }
 .team-players { display: grid; gap: 1px; font-size: 14.5px; line-height: 1.35; }
 .side-name { display: flex; align-items: center; gap: 8px; font-weight: 700; }
-.mine { box-shadow: inset 0 0 0 2px var(--ball); border-color: var(--ball); }
+.mine { outline: 3px solid light-dark(#b5cc12, #d9f24b); outline-offset: -2px; }
+/* Cards in one row share a height, so short names leave no gap below. */
+.match-grid, .team-grid, .singles-days { align-items: stretch; }
 .match-grid > .match[open] { grid-column: 1 / -1; }
 /* Buttons and fields */
 .button {
@@ -66,7 +68,7 @@ select, textarea, input {
   border-radius: var(--round);
   background: var(--bg);
 }
-textarea { font: 15px/1.6 ui-monospace, Menlo, Consolas, monospace; resize: vertical; }
+textarea { font: 16px/1.6 ui-monospace, Menlo, Consolas, monospace; resize: vertical; }
 .choice { display: flex; background: var(--tint); border: 1px solid var(--line); border-radius: var(--round); padding: 3px; }
 .choice button {
   flex: 1 1 auto;

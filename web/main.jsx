@@ -5,6 +5,7 @@ import React from "react";
 import { createRoot } from "react-dom/client";
 import Layout from "./components/Layout.jsx";
 import { startAnalytics } from "./lib/analytics.js";
+import { startApp } from "./lib/install.js";
 import Home from "./pages/Home.jsx";
 import Playoffs from "./pages/Playoffs.jsx";
 import Results from "./pages/Results.jsx";
@@ -37,4 +38,5 @@ createRoot(document.getElementById("root")).render(
     <Page page={page} />
   </Layout>,
 );
+startApp();
 if (document.body.dataset.backend === "Firebase") startAnalytics();

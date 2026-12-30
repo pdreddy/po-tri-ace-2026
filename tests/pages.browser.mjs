@@ -98,17 +98,20 @@ await withSite(async ({ page, base, api, as, open, signIn, fits }) => {
 
   await allThree();
 
-  // Dark is the default. A chosen theme stays on every page and after a reload.
+  // White is the default. A chosen theme stays on every page and after a reload.
   const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  assert.equal(await background(), "rgb(7, 19, 31)");
-  await page.click('[aria-label="Use light theme"]');
-  assert.equal(await background(), "rgb(255, 255, 255)");
+  const [day, night] = ["rgb(255, 255, 255)", "rgb(7, 19, 31)"];
+  assert.equal(await background(), day);
+  assert.match(await page.innerText("#theme"), /Night/);
+  await page.click('[aria-label="Night theme"]');
+  assert.equal(await background(), night);
   await open("teams.html");
-  assert.equal(await background(), "rgb(255, 255, 255)");
-  await page.click('[aria-label="Use dark theme"]');
+  assert.equal(await background(), night);
   await page.reload();
-  await page.waitForSelector('[aria-label="Use light theme"]');
-  assert.equal(await background(), "rgb(7, 19, 31)");
+  await page.waitForSelector('[aria-label="Day theme"]');
+  assert.equal(await background(), night);
+  await page.click('[aria-label="Day theme"]');
+  assert.equal(await background(), day);
   await open("index.html");
   await page.waitForSelector(".match");
 

@@ -19,8 +19,13 @@ function apply(data) {
 export async function refresh() {
   const id = ++revision;
   try {
-    const data = await request("GET", "/season");
-    if (id === revision) apply(data);
+    let saved;
+    const data = await request("GET", "/season", undefined, (res) => {
+      saved = res.headers.has("x-saved-copy"); // Set by public/sw.js.
+    });
+    if (id !== revision) return;
+    apply(data);
+    if (saved) problem.set("No connection. These are the last scores saved on this device.");
   } catch (e) {
     if (id === revision) problem.set(e.message);
   }

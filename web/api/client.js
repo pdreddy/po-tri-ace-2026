@@ -1,5 +1,6 @@
 // Every request to the server goes through here.
-export async function request(method, path, body) {
+// onReply sees the response headers.
+export async function request(method, path, body, onReply) {
   let res;
   try {
     res = await fetch("/api" + path, {
@@ -21,5 +22,6 @@ export async function request(method, path, body) {
       { status: res.status },
     );
   }
+  onReply?.(res);
   return res.json();
 }

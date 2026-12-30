@@ -8,7 +8,7 @@
     "dev": "npm start",
     "test": "npm run build && npm run test:unit && npm run test:browser",
     "test:unit": "node --test tests/*.test.js",
-    "test:browser": "node tests/pages.browser.mjs && node tests/scores.browser.mjs && node tests/playoffs.browser.mjs",
+    "test:browser": "node tests/pages.browser.mjs && node tests/scores.browser.mjs && node tests/playoffs.browser.mjs && node tests/app.browser.mjs",
     "triace2": "TRIACE_FIREBASE=1 npm start",
     "triace2:local": "npm start",
     "build:netlify": "npm run build && node scripts/build-netlify.js",

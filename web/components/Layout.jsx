@@ -2,6 +2,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useProblem, useSeason } from "../api/season.js";
 import { signOut, useRole } from "../api/session.js";
+import { install, useInstall } from "../lib/install.js";
 import { setTheme, useTheme } from "../lib/theme.js";
 import { useAction } from "../lib/useAction.js";
 import SignIn from "./SignIn.jsx";
@@ -48,7 +49,9 @@ export default function Layout({ page, children }) {
   const role = useRole();
   const theme = useTheme();
   const other = theme === "dark" ? "light" : "dark";
+  const otherName = other === "light" ? "Day" : "Night";
   const problem = useProblem();
+  const app = useInstall();
   const loaded = useSeason();
   const [panel, setPanel] = useState("");
   const leaving = useAction();
@@ -83,11 +86,14 @@ export default function Layout({ page, children }) {
           type="button"
           className="theme"
           id="theme"
-          aria-label={"Use " + other + " theme"}
-          title={"Use " + other + " theme"}
+          aria-label={otherName + " theme"}
           onClick={() => setTheme(other)}
         >
           <Icon name={other === "light" ? "sun" : "moon"} />
+          <span>
+            {otherName}
+            <i> theme</i>
+          </span>
         </button>
         <button
           type="button"
@@ -101,11 +107,21 @@ export default function Layout({ page, children }) {
       </header>
       {problem && loaded && (
         <p id="connectionStatus" role="status">
-          Scores may be out of date. Trying again… {problem}
+          Scores may be out of date. {problem}
         </p>
       )}
       {children}
-      <footer className="site-foot">TriAce Tennis · Powered by Prosper Open</footer>
+      <footer className="site-foot">
+        {app === "ready" && (
+          <button type="button" className="button quiet" id="install" onClick={install}>
+            Install the TriAce app
+          </button>
+        )}
+        {app === "apple" && (
+          <p>To install this as an app, tap Share, then Add to Home Screen.</p>
+        )}
+        <p>TriAce Tennis · Powered by Prosper Open</p>
+      </footer>
       <nav className="tabs" aria-label="Quick menu">
         {links.filter(([id]) => tabs.includes(id)).sort(
           (a, b) => tabs.indexOf(a[0]) - tabs.indexOf(b[0]),

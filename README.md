@@ -72,6 +72,13 @@ In the pages, call web/api instead of fetch:
     const season = useSeason();          // stays fresh by itself
     await saveResults("A2 vs A9\nD1: ..."); // every page part updates
 
+## Phone app
+
+public/manifest.webmanifest and public/sw.js make the site installable. The
+network always comes first. Without a connection the pages open with the last
+scores saved on the device and say so. Saving a score needs a connection. Raise
+cacheName in sw.js if a stored file is renamed or removed.
+
 ## Tests
 
     npm test

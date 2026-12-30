@@ -15,7 +15,10 @@ export async function withSite(run) {
     const [log] = await once(server.stdout, "data");
     const base = log.toString().match(/http:\/\/127[.]0[.]0[.]1:\d+/)[0];
     browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
-    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    const page = await browser.newPage({
+      viewport: { width: 390, height: 844 },
+      serviceWorkers: "block", // Only the app test uses it.
+    });
     page.setDefaultTimeout(5000);
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
@@ -52,7 +55,7 @@ export async function withSite(run) {
         await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
         0,
       );
-    await run({ page, base, api, as, open, signIn, fits });
+    await run({ browser, page, base, api, as, open, signIn, fits });
     assert.deepEqual(errors, []);
   } finally {
     await browser?.close();

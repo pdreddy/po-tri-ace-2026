@@ -43,7 +43,7 @@ function MyTeam({ season, id }) {
         </div>
       </dl>
       {next ? (
-        <div>
+        <div className="next">
           <h3>Next match, due {weeks.find((w) => w.round === next.round).due}</h3>
           <Match match={next} />
         </div>
@@ -60,7 +60,7 @@ export default function Home() {
   const week = weeks.find((w) => w.round === round);
   const played = season?.matches.filter((m) => m.done).length ?? 0;
   const latest = season
-    ? season.latest.slice(0, 4)
+    ? season.latest.slice(0, 6)
     : [];
   return (
     <main className="home">
@@ -89,7 +89,7 @@ export default function Home() {
             </p>
             <progress max={fixtures.length} value={played} />
           </section>
-          <section className="my-team">
+          <section className={mine ? "my-team chosen" : "my-team"}>
             <header>
               <div>
                 <h2>{mine ? <><Tag id={mine} /> Team {mine}</> : "Follow your team"}</h2>
