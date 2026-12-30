@@ -24,7 +24,7 @@ export function parseCodes(text) {
   const seen = new Set();
   for (const role of roles) {
     const code = codes?.[role];
-    if (typeof code !== "string" || normalize(code).length < (role === "ADMIN" ? 16 : 8))
+    if (typeof code !== "string" || normalize(code).length < (role === "ADMIN" ? 16 : 6))
       throw Error("TRIACE_ACCESS_CODES has a missing or short code for " + role);
     if (seen.has(normalize(code)))
       throw Error("TRIACE_ACCESS_CODES repeats the code for " + role);
