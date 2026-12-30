@@ -1,6 +1,8 @@
 node_modules/
 data/
 public/app.js
+public/app.css
+public/*.woff2
 .DS_Store
 dist/
 build/

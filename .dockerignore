@@ -3,10 +3,9 @@
 node_modules
 data
 public/app.js
-*.test.js
-*.test.mjs
-test.mjs
-hosted.mock.mjs
+public/app.css
+public/*.woff2
+tests
 .env*
 dist
 build

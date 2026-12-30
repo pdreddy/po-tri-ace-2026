@@ -10,7 +10,7 @@
 
 [[redirects]]
   from = "/playoff-super-six.html"
-  to = "/standings.html"
+  to = "/playoffs.html"
   status = 302
 
 [[headers]]

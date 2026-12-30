@@ -1,20 +1,14 @@
 // Creates dist (static site) and build/api.js (bundled function code).
 import { cpSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { build } from "esbuild";
-import { firebasePath } from "../firebase.js";
-import { pageHtml } from "../page.js";
-const pages = [
-  "index", "rules", "schedule", "schedule-b", "standings", "playoffs",
-  "scoring", "scorecard", "history", "teams",
-];
+import { assets, pageHtml, pages } from "../server/page.js";
 rmSync("dist", { recursive: true, force: true });
 mkdirSync("dist");
-for (const file of ["app.js", "styles.css", "triace-logo.png"])
-  cpSync("public/" + file, "dist/" + file);
+for (const file of Object.keys(assets)) cpSync("public" + file, "dist" + file);
 for (const page of pages)
-  writeFileSync("dist/" + page + ".html", pageHtml(firebasePath, "Firebase"));
+  writeFileSync("dist/" + page + ".html", pageHtml("Firebase"));
 await build({
-  entryPoints: ["netlify/api.js"],
+  entryPoints: ["server/netlify.js"],
   outfile: "build/api.js",
   bundle: true,
   platform: "node",

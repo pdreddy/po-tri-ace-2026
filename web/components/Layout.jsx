@@ -1,0 +1,136 @@
+// Header, menus, sign-in and the connection notice around every page.
+import React, { useEffect, useRef, useState } from "react";
+import { useProblem, useSeason } from "../api/season.js";
+import { signOut, useRole } from "../api/session.js";
+import SignIn from "./SignIn.jsx";
+import { Icon } from "./ui.jsx";
+
+const links = [
+  ["index", "Home", "home"],
+  ["schedule", "Schedule", "schedule"],
+  ["standings", "Standings", "standings"],
+  ["playoffs", "Playoffs", "playoffs"],
+  ["scoring", "Enter score", "score"],
+  ["history", "Results", "results"],
+  ["teams", "Teams", "teams"],
+  ["rules", "Rules", "rules"],
+];
+const tabs = ["index", "schedule", "scoring", "standings"];
+
+function Dialog({ open, close, title, children }) {
+  const ref = useRef();
+  useEffect(() => {
+    if (open) ref.current.showModal();
+    else ref.current.close();
+  }, [open]);
+  return (
+    <dialog
+      ref={ref}
+      aria-label={title}
+      onClose={close}
+      onClick={(e) => e.target === ref.current && close()}
+    >
+      <div className="dialog-body">
+        <header>
+          <h2>{title}</h2>
+          <button type="button" className="icon-button" aria-label="Close" onClick={close}>
+            <Icon name="close" />
+          </button>
+        </header>
+        {open && children}
+      </div>
+    </dialog>
+  );
+}
+export default function Layout({ page, children }) {
+  const role = useRole();
+  const problem = useProblem();
+  const loaded = useSeason();
+  const [panel, setPanel] = useState("");
+  const close = () => setPanel("");
+  const link = ([id, label, icon]) => (
+    <a
+      key={id}
+      href={id + ".html"}
+      aria-current={page === id ? "page" : undefined}
+    >
+      <Icon name={icon} />
+      {label}
+    </a>
+  );
+  const who = role === "ADMIN" ? "Admin" : "Team " + role;
+  return (
+    <>
+      <header className="site-head">
+        <a className="brand" href="index.html">
+          <span>
+            <img src="/triace-logo.png" alt="" width="60" height="40" />
+          </span>
+          <b>TriAce</b>
+        </a>
+        <nav id="siteNav" aria-label="Main">
+          {links.map(link)}
+        </nav>
+        <button
+          type="button"
+          className="account"
+          id="account"
+          onClick={() => setPanel("account")}
+        >
+          <Icon name="user" />
+          {role ? who : "Sign in"}
+        </button>
+      </header>
+      {problem && loaded && (
+        <p id="connectionStatus" role="status">
+          Scores may be out of date. Trying again… {problem}
+        </p>
+      )}
+      {children}
+      <footer className="site-foot">TriAce Tennis · Powered by Prosper Open</footer>
+      <nav className="tabs" aria-label="Quick menu">
+        {links.filter(([id]) => tabs.includes(id)).sort(
+          (a, b) => tabs.indexOf(a[0]) - tabs.indexOf(b[0]),
+        ).map(link)}
+        <button
+          type="button"
+          id="menuBtn"
+          aria-current={tabs.includes(page) ? undefined : "page"}
+          onClick={() => setPanel("menu")}
+        >
+          <Icon name="more" />
+          More
+        </button>
+      </nav>
+      <Dialog open={panel === "menu"} close={close} title="Menu">
+        <nav className="menu" aria-label="All pages">
+          {links.map(link)}
+        </nav>
+      </Dialog>
+      <Dialog
+        open={panel === "account"}
+        close={close}
+        title={role ? "Signed in" : "Sign in"}
+      >
+        {role ? (
+          <div className="sign-in">
+            <p>
+              {role === "ADMIN"
+                ? "You can enter, edit and delete every score and update every team."
+                : `You can enter scores for ${role} and update its balls and fees.`}
+            </p>
+            <button
+              type="button"
+              className="button quiet"
+              onClick={() => signOut().then(close, close)}
+            >
+              Sign out of {who}
+            </button>
+          </div>
+        ) : (
+          <SignIn onDone={close} />
+        )}
+      </Dialog>
+    </>
+  );
+}
