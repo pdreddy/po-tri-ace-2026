@@ -1,0 +1,78 @@
+import { DatabaseSync } from "node:sqlite";
+import { createServer } from "node:http";
+import { mkdirSync, readFileSync } from "node:fs";
+
+const season = process.env.SEASON || "2026";
+if (!/^[\w-]{1,40}$/.test(season)) throw Error("Invalid season ID");
+mkdirSync("data", { recursive: true });
+const sql = new DatabaseSync("data/" + season + ".sqlite");
+sql.exec(
+  "CREATE TABLE IF NOT EXISTS records(path TEXT PRIMARY KEY, value TEXT NOT NULL)",
+);
+const save = sql.prepare("INSERT OR REPLACE INTO records VALUES(?,?)");
+const drop = sql.prepare("DELETE FROM records WHERE path=?");
+const all = sql.prepare("SELECT * FROM records ORDER BY rowid");
+const port = Number(process.env.PORT || 5173);
+const assets = {
+  "/app.js": "text/javascript",
+  "/styles.css": "text/css",
+  "/triace-logo.png": "image/png",
+};
+createServer(async (req, res) => {
+  try {
+    const path = req.url.split("?")[0];
+    if (!["localhost", "127.0.0.1"].includes(req.headers.host.split(":")[0]))
+      throw Error();
+    res.setHeader("Cache-Control", "no-store");
+    if (path === "/api/" + season) {
+      if (req.method === "POST") {
+        if (
+          req.headers.origin !== "http://" + req.headers.host ||
+          req.headers["content-type"] !== "application/json"
+        )
+          throw Error();
+        let body = "";
+        req.setEncoding("utf8");
+        for await (const chunk of req) {
+          body += chunk;
+          if (body.length > 100000) throw Error();
+        }
+        const { key, value } = JSON.parse(body);
+        if (
+          !/^(?:(regular|playoff|ScheduleB?)\/[a-zA-Z0-9_. -]+|TeamData\/[AB][1-9]\/(balls|fees))$/.test(
+            key,
+          )
+        )
+          throw Error();
+        if (value === null) drop.run(key);
+        else save.run(key, JSON.stringify(value));
+      } else if (req.method !== "GET") throw Error();
+      const data = {};
+      for (const row of all.all()) {
+        const [group, key, field] = row.path.split("/");
+        const table = (data[group] ??= Object.create(null));
+        const value = JSON.parse(row.value);
+        if (field) (table[key] ??= {})[field] = value;
+        else table[key] = value;
+      }
+      res.setHeader("Content-Type", "application/json");
+      return res.end(JSON.stringify(data));
+    }
+    if (Object.hasOwn(assets, path)) {
+      res.setHeader("Content-Type", assets[path]);
+      return res.end(readFileSync("public" + path));
+    }
+    if (path !== "/" && !/^\/[a-z-]+\.html$/.test(path)) throw Error();
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    res.end(
+      '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/styles.css"><body data-season="' +
+        season +
+        '"><div id="root"></div><script src="/app.js"></script></body></html>',
+    );
+  } catch (e) {
+    console.error(e.message);
+    res.writeHead(400).end("Request failed");
+  }
+}).listen(port, "127.0.0.1", () =>
+  console.log("Season " + season + " at http://127.0.0.1:" + port),
+);

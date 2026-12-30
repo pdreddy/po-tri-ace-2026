@@ -1,0 +1,204 @@
+.filter-bar {
+  background: #fff;
+  padding: 1.5rem;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  margin-bottom: 1.5rem;
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.filter-group {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.filter-group label {
+  font-weight: 700;
+  color: #1a202c;
+}
+
+.filter-select {
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--ring);
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  min-width: 150px;
+}
+
+.month-section {
+  margin-bottom: 2rem;
+}
+
+.month-header {
+  background: linear-gradient(135deg, var(--bg1), var(--bg2));
+  color: #fff;
+  padding: 1rem 1.5rem;
+  border-radius: 12px;
+  margin-bottom: 1rem;
+  font-size: 1.3rem;
+  font-weight: 900;
+}
+
+.sunday-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  border-left: 6px solid var(--accent);
+}
+
+.sunday-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 2px solid var(--ring);
+}
+
+.sunday-date {
+  font-size: 1.2rem;
+  font-weight: 900;
+  color: #1a202c;
+}
+
+.round-label {
+  background: linear-gradient(135deg, var(--bg1), var(--bg2));
+  color: #fff;
+  padding: 0.4rem 0.8rem;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  margin-top: 0.5rem;
+  display: inline-block;
+}
+
+.match-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.match-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem;
+  background: #f8fafc;
+  border-radius: 8px;
+  border-left: 4px solid var(--bg1);
+}
+
+.match-teams {
+  flex: 1;
+  font-weight: 600;
+  color: #1a202c;
+}
+
+.home-team {
+  color: var(--bg1);
+  font-weight: 900;
+}
+
+.away-team {
+  color: #4a5568;
+}
+
+.match-status {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.status-checkbox {
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+}
+
+.status-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 0.3rem 0.6rem;
+  border-radius: 6px;
+}
+
+.btn.completed {
+  background: #10b981;
+  color: #fff;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn.completed:hover {
+  background: #059669;
+  transform: scale(1.05);
+}
+
+.btn.pending {
+  background: #ef4444;
+  color: #fff;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn.pending:hover {
+  background: #dc2626;
+  transform: scale(1.05);
+}
+
+.completed {
+  background: #10b981;
+  color: #fff;
+}
+
+.pending {
+  background: #ef4444;
+  color: #fff;
+}
+
+.bye-notice {
+  background: linear-gradient(135deg, #fef3c7, #fde68a);
+  padding: 0.75rem;
+  border-radius: 8px;
+  font-weight: 700;
+  color: #92400e;
+  margin-top: 0.5rem;
+}
+
+.buffer-week {
+  background: linear-gradient(135deg, #fee2e2, #fecaca);
+  border-left-color: #ef4444;
+}
+
+.double-header {
+  background: linear-gradient(135deg, #f0fdff, #e0f2fe);
+  border-left-color: #0ea5e9;
+}
+
+.admin-controls {
+  background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+  border: 2px solid var(--accent);
+  border-radius: 12px;
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+  text-align: center;
+}
+
+.hidden {
+  display: none;
+}

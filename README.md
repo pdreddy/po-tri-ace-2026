@@ -1,174 +1,39 @@
-# TriAce 2025 Tournament Website
+# TriAce 2026 • local tournament
 
-Complete tournament management system with live scoring, standings, and Firebase integration.
+Based on pdreddy/po-tri-ace-2026 at b7cf8e1. Use Node.js 24 LTS.
+Open this folder in IntelliJ or VS Code. In the terminal run
 
-## 🚀 Quick Deploy to Netlify with Auto-Updates
+    npm ci
+    npm start
 
-### **Option 1: Auto-Deploy via GitHub (RECOMMENDED)**
+After the first build, run node server.js to start without rebuilding.
+Open http://127.0.0.1:5173 and stop with Ctrl+C. Set PORT=5174 before the command if needed.
 
-This enables **automatic deployment** - every time you update your code and push to GitHub, Netlify automatically deploys the changes!
+## Season workflow
 
-#### Step 1: Create GitHub Repository
-1. Go to [GitHub](https://github.com) and sign in
-2. Click the **"+"** button → **"New repository"**
-3. Name it `triace-2025` (or any name)
-4. Choose **Public** or **Private**
-5. **Don't** check "Initialize with README"
-6. Click **"Create repository"**
+The first run creates data/2026.sqlite with empty results, schedule completion flags and team payments. No cloud service, account or .env file is needed. The old database is never contacted. To practice separately run
 
-#### Step 2: Push Your Code to GitHub
-Open terminal/command prompt in your `triace-2025` folder and run:
+    SEASON=practice node server.js
 
-```bash
-git init
-git add .
-git commit -m "Initial commit - TriAce 2025 tournament site"
-git branch -M main
-git remote add origin https://github.com/YOUR_USERNAME/triace-2025.git
-git push -u origin main
-```
+Stop the server and run node server.js again to return to 2026. Each ID opens its own file. Back up the data folder with the server stopped. Keep it when upgrading. Changing IDs keeps the 2026 roster, dates, playoff configuration and rules. It does not generate a calendar for another year.
 
-*(Replace `YOUR_USERNAME` with your actual GitHub username)*
+Use team codes such as A1# or the original local admin code ADMIN#2026. Under Score Entry select Regular season or Super Six before saving. Try this regular example in practice
 
-#### Step 3: Connect to Netlify for Auto-Deploy
-1. Go to [Netlify](https://app.netlify.com)
-2. Sign in (or create account)
-3. Click **"Add new site"** → **"Import an existing project"**
-4. Click **"Deploy with GitHub"**
-5. Authorize Netlify (if first time)
-6. Select your **`triace-2025`** repository
-7. **Build settings:**
-   - Build command: *(leave empty)*
-   - Publish directory: `.` or `/`
-8. Click **"Deploy site"**
+    A1 vs A2
+    S1: P1 vs P2 1-0(8-2) (won) A1
+    S2: P2 vs P3 0-1(5-8) (won) A2
+    D1: P1/P3 vs P1/P2 4-0,2-4,1-0 (won) A1
 
-#### Step 4: You're Live! ✅
-- Site deploys in ~1 minute
-- Live URL: `https://random-name-12345.netlify.app`
-- **Auto-deploy is ON!** Every GitHub push triggers deployment
+Check Standings and History. Schedule completion is marked separately. Super Six results go to the playoff table. Use the Teams page for fees and balls.
 
-#### Future Updates (Auto-Deploy)
-```bash
-# Make your changes to files
-# Then:
-git add .
-git commit -m "Updated teams/scores/rules"
-git push
+## Development
 
-# Netlify automatically deploys! No manual work needed.
-```
+React renders each page and the shared navigation. ScheduleView manages both groups. Several pages retain original DOM-based controllers for score parsing, tables and editing. Source changes require npm run build and a browser refresh. Restart after server changes.
 
-#### Customize Your Domain
-1. Go to your Netlify site dashboard
-2. **Site settings** → **Domain management**
-3. Click **"Add custom domain"** or **"Change site name"**
-4. Set it to something like `triace-2025.netlify.app`
+Only run on a trusted personal computer. Access codes control the UI and are visible in the bundle. The local API has no user authentication. Do not publish or tunnel this server. The SQLite file is local to this computer and changes are not synced to other devices.
 
----
+## Browser regression tests
 
-### **Option 2: Manual Drag & Drop (No Auto-Deploy)**
-
-**⚠️ Warning:** You'll need to manually re-upload every time you make changes.
-
-1. Go to [Netlify](https://app.netlify.com)
-2. Drag the entire `triace-2025` folder onto Netlify
-3. Site goes live immediately
-4. For updates: drag & drop again (overwrites)
-
----
-
-## 🔥 Firebase Configuration
-
-The site uses **Firebase Realtime Database** for live scoring and data sync.
-
-**Current Config:** Uses `koc2-20fb8` project (pre-configured)
-
-### To Use Your Own Firebase:
-
-1. Go to [Firebase Console](https://console.firebase.google.com)
-2. Create new project
-3. Enable **Realtime Database**
-4. Set database rules (Database → Rules):
-```json
-{
-  "rules": {
-    ".read": true,
-    ".write": "auth != null"
-  }
-}
-```
-5. Get config: Project Settings → General → Your apps → Config
-6. Update in **4 files**:
-   - `standings.html` (around line 284)
-   - `scoring.html` (around line 284)
-   - `history.html` (around line 284)
-   - `teams.html` (around line 323)
-
----
-
-## 📁 File Structure
-
-```
-triace-2025/
-├── index.html          # Home page
-├── rules.html          # Tournament rules & format
-├── schedule.html       # Match schedule (placeholder)
-├── standings.html      # Live Group A & B standings
-├── scoring.html        # Score entry (password protected)
-├── history.html        # Match history with details
-├── teams.html          # Team rosters (admin edit mode)
-├── styles.css          # Global stylesheet
-├── script.js           # Mobile menu JavaScript
-├── triace-logo.png     # Tournament logo (120px)
-├── netlify.toml        # Netlify configuration
-└── README.md           # This file
-```
-
----
-
-## 🔐 Admin Passwords
-
-### **Score Entry Page:**
-- Admin: `ADMIN#2025`
-- Team passwords: `A1#`, `A2#`, `A3#`, ... `B9#`
-
-### **Teams Page (Edit Mode):**
-- Admin: `ADMIN#2025`
-- Allows editing: Balls Collected & Fees Status
-
----
-
-## 📊 Features
-
-✅ **Live Standings** - Real-time Group A & B tables synced with Firebase  
-✅ **Score Entry** - Password-protected match submission with parser  
-✅ **Match History** - Complete records with expandable details  
-✅ **Team Management** - Track balls collected & fees (admin only)  
-✅ **Mobile Responsive** - Works perfectly on phones/tablets  
-✅ **Auto-Deploy** - Push to GitHub → auto-updates site  
-
----
-
-## 🔄 Git Workflow (for Auto-Deploy)
-
-```bash
-# Make changes to your files
-
-# Check what changed
-git status
-
-# Add all changes
-git add .
-
-# Commit with message
-git commit -m "Updated team rosters and scores"
-
-# Push to GitHub (triggers auto-deploy)
-git push
-
-# Netlify deploys automatically in ~30 seconds!
-```
-
----
-
-**🎾 TriAce 2025 — Powered by Prosper Open**
+Run `npx playwright install chromium` once, then `npm test`. Alternatively set
+`CHROMIUM_PATH` to an installed Chromium executable. The tests use port 5188
+and a temporary SQLite season. They never access Firebase or the active season.

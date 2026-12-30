@@ -1,0 +1,201 @@
+import React, { useState, useEffect } from "react";
+import { ref } from "./store";
+function Filter({ label, id, options, value, change }) {
+  return (
+    <div className="filter-group">
+      <label htmlFor={id}>{label}</label>
+      <select
+        className="filter-select"
+        id={id}
+        value={value}
+        onChange={(e) => change(e.target.value)}
+      >
+        {Object.entries(options).map(([v, text]) => (
+          <option value={v} key={v}>
+            {text}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
+export default function Schedule({ group, fixtures, css }) {
+  const table = group === "A" ? "Schedule" : "ScheduleB";
+  const [status, setStatus] = useState("all"),
+    [month, setMonth] = useState("all"),
+    [team, setTeam] = useState("all");
+  const [account, login] = useState(null),
+    [results, update] = useState(null);
+  useEffect(() => {
+    document.title = "TriAce 2026 – Match Schedule " + group;
+    return ref(table).on("value", (snap) => update(snap.val() || {}));
+  }, [table]);
+  const teams = Object.fromEntries(
+    Array.from({ length: 9 }, (_, i) => [
+      group + (i + 1),
+      "Team " + group + (i + 1),
+    ]),
+  );
+  function verify(e) {
+    e.preventDefault();
+    const code = e.target.elements.password.value.trim().toUpperCase();
+    if (code === "ADMIN#2026") login("ADMIN");
+    else if (/^[AB][1-9]#$/.test(code)) login(code.slice(0, 2));
+    else alert("Invalid team password");
+  }
+  function matches(list, date) {
+    return (
+      <div className="match-list">
+        {list.map(({ home, away }) => {
+          const key = (date + "_" + home + "_vs_" + away).replace(
+            /[^\w]/g,
+            "_",
+          );
+          const done = !!results[key],
+            state = done ? "completed" : "pending";
+          if (
+            (team !== "all" && team !== home && team !== away) ||
+            (status !== "all" && status !== state)
+          )
+            return null;
+          const label = done ? "✅ COMPLETED" : "⏳ PENDING";
+          return (
+            <div className="match-item" key={key}>
+              <div className="match-teams">
+                <span className="home-team">Team {home} (Home)</span> vs{" "}
+                <span className="away-team">Team {away} (Away)</span>
+              </div>
+              <div className="match-status">
+                {[home, away, "ADMIN"].includes(account) ? (
+                  <button
+                    className={"btn " + state}
+                    onClick={() =>
+                      ref(table + "/" + key)
+                        .set(!done)
+                        .catch((e) => alert(e.message))
+                    }
+                  >
+                    {label}
+                  </button>
+                ) : (
+                  <span className={"status-label " + state}>{label}</span>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
+  return (
+    <main className="container">
+      <style>{css}</style>
+      <section className="page-header">
+        <h1>🏟️ GROUP {group} - HOME / AWAY SUNDAY-ONLY SCHEDULE</h1>
+        <p>Complete match schedule for all Sundays - Group {group}</p>
+      </section>
+      <div className="admin-controls">
+        {account ? (
+          <>
+            {account}{" "}
+            <button className="btn secondary" onClick={() => login(null)}>
+              🔒 Logout
+            </button>
+          </>
+        ) : (
+          <form onSubmit={verify}>
+            <input
+              type="password"
+              name="password"
+              placeholder={"Team password (e.g., " + group + "1#)"}
+              style={{ padding: ".5rem", borderRadius: 8 }}
+            />{" "}
+            <button className="btn">✅ Verify Password</button>
+            <p>Enter your team password to mark your matches as completed</p>
+          </form>
+        )}
+      </div>
+      <div className="filter-bar">
+        <Filter
+          label="📅 Month"
+          id="monthFilter"
+          options={{
+            all: "All Months",
+            january: "January",
+            february: "February",
+            march: "March",
+          }}
+          value={month}
+          change={setMonth}
+        />
+        <Filter
+          label="✅ Status"
+          id="statusFilter"
+          options={{
+            all: "All Matches",
+            completed: "Completed Only",
+            pending: "Pending Only",
+          }}
+          value={status}
+          change={setStatus}
+        />
+        <Filter
+          label="👥 Team"
+          id="teamFilter"
+          options={{ all: "All Teams", ...teams }}
+          value={team}
+          change={setTeam}
+        />
+      </div>
+      <div id="scheduleContent">
+        {!results
+          ? "Loading…"
+          : Object.entries(fixtures).map(
+              ([id, m]) =>
+                (month === "all" || month === id) && (
+                  <div className="month-section" key={id}>
+                    <div className="month-header">
+                      🟦 {m.name.toUpperCase()}
+                    </div>
+                    {m.weeks.map((w) => (
+                      <div
+                        key={w.date}
+                        className={
+                          "sunday-card " +
+                          (w.buffer
+                            ? "buffer-week"
+                            : w.doubleHeader
+                              ? "double-header"
+                              : "")
+                        }
+                      >
+                        <div className="sunday-header">
+                          <div className="sunday-date">
+                            {w.date}
+                            {w.buffer ? " — BUFFER (No Matches) 🛑" : ""}
+                          </div>
+                        </div>
+                        {!w.buffer &&
+                          (w.rounds || [w]).map((r) => (
+                            <React.Fragment key={r.round || w.date}>
+                              {r.round && (
+                                <div className="round-label">{r.round}</div>
+                              )}
+                              {matches(r.matches, w.date)}
+                            </React.Fragment>
+                          ))}
+                        {w.bye && (
+                          <div className="bye-notice">🔔 Bye: Team {w.bye}</div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                ),
+            )}
+      </div>
+      <footer className="footer">
+        🎾 TRIACE 2026 — Presented by Prosper Open
+      </footer>
+    </main>
+  );
+}
