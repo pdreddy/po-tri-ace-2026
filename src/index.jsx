@@ -1,6 +1,6 @@
 import React from "react";
 import { season, ref } from "./store";
-import { seasonSchedule } from "./seasonSchedule";
+import { calendar, weekIndex, scoreIndex, fixtureResult } from "./week.js";
 
 function Court() {
   return (
@@ -69,57 +69,191 @@ const paths = {
   history: "M3 10A9 9 0 1 1 4 17M3 4V10H9M12 7V12L16 14",
   rules: "M5 4Q5 2 8 2H19V22H8Q5 22 5 19ZM5 19Q5 16 8 16H19M9 7H15M9 11H14",
 };
-function Draw({ group }) {
-  const [results, setResults] = React.useState(null);
+function Match({ match, showRound = false }) {
+  const { home, away, score, done, label, round } = match;
+  return (
+    <div className="game-row">
+      <span>
+        {showRound && <small>{round}</small>}
+        <b>{home}</b> vs <b>{away}</b>
+      </span>
+      <span className={done ? "finished" : ""}>
+        {score?.courts
+          ? score.winner +
+            " won " +
+            Object.values(score.courts)
+              .sort((a, b) => b - a)
+              .join("–")
+          : label}
+      </span>
+    </div>
+  );
+}
+function Draw({ group, index, scores }) {
+  const [flags, setFlags] = React.useState(null);
+  const [expanded, expand] = React.useState(false);
   const isA = group === "A";
   const url = isA ? "schedule.html" : "schedule-b.html";
+  const active = season === "triace2";
   React.useEffect(
     () =>
-      ref(isA ? "Schedule" : "ScheduleB").on("value", (s) =>
-        setResults(s.val() || {}),
-      ),
-    [isA],
+      active
+        ? ref(isA ? "Schedule" : "ScheduleB").on("value", (s) =>
+            setFlags(s.val() || {}),
+          )
+        : undefined,
+    [isA, active],
   );
-  const weeks = Object.values(seasonSchedule(group))
-    .flatMap((m) => m.weeks)
-    .filter((w) => !w.buffer);
-  const remaining = weeks.map((w) => ({
+  const weeks = calendar(group).map((w) => ({
     ...w,
-    matches: w.matches.filter(
-      ({ home, away }) =>
-        !results?.[
-          (w.date + "_" + home + "_vs_" + away).replace(/[^\w]/g, "_")
-        ],
-    ),
+    games: (w.matches || []).map(({ home, away }) => ({
+      home,
+      away,
+      round: w.date.split(" · ")[0],
+      ...fixtureResult(scores, flags, w.date, home, away),
+    })),
   }));
-  const next = remaining.find((w) => w.matches.length);
-  const completed = 36 - remaining.reduce((n, w) => n + w.matches.length, 0);
+  const completed = weeks
+    .flatMap((w) => w.games)
+    .filter((m) => m.done)
+    .reverse()
+    .sort((a, b) => (b.score?.ts || 0) - (a.score?.ts || 0));
+  const selected = weeks[index];
+  const display = selected?.buffer
+    ? weeks.slice(index + 1).find((w) => !w.buffer)
+    : selected;
   return (
-    <a className={"draw draw-" + group} href={url}>
-      <div className="draw-head">
+    <section className={"draw draw-" + group}>
+      <a className="draw-head" href={url}>
         <b>{group}</b>
         <h3>Group {group}</h3>
         <span>View schedule ↗</span>
-      </div>
-      {season === "triace2" && results && (
-        <>
-          <div className="draw-progress">
-            <span>{next ? next.date.split(" · ")[0] : "Complete"}</span>
-            <span>{completed} / 36 played</span>
-          </div>
-          <progress max="36" value={completed} />
-          {next && (
-            <div className="pairings">
-              {next.matches.map((m) => (
-                <span key={m.home}>
-                  {m.home} <i>vs</i> {m.away}
-                </span>
-              ))}
+      </a>
+      {active &&
+        (!flags || !scores ? (
+          <p>Loading results…</p>
+        ) : (
+          <>
+            <div className="draw-progress">
+              <span>Season progress</span>
+              <span>{completed.length} / 36 played</span>
             </div>
-          )}
-        </>
+            <progress max="36" value={completed.length} />
+            {selected.buffer && (
+              <p className="week-note">
+                {selected.date.split(" · ")[1]}
+                {display ? " · Next round below" : ""}
+              </p>
+            )}
+            {display && (
+              <>
+                <div className="week-meta">
+                  <strong>{display.date.split(" · ")[0]}</strong>
+                  <span>{display.date.split(" · ")[2]}</span>
+                </div>
+                {display.games.map((m) => (
+                  <Match key={m.home} match={m} />
+                ))}
+                <p className="bye-line">Bye · {display.bye}</p>
+              </>
+            )}
+            <div className="week-meta results-head">
+              <strong>Completed ({completed.length})</strong>
+              <a href="history.html">History ↗</a>
+            </div>
+            {!completed.length && (
+              <p className="bye-line">No completed matches yet.</p>
+            )}
+            {completed.slice(0, expanded ? undefined : 3).map((m) => (
+              <Match key={m.home + m.away} match={m} showRound />
+            ))}
+            {completed.length > 3 && (
+              <button
+                className="more-results"
+                aria-expanded={expanded}
+                onClick={() => expand(!expanded)}
+              >
+                {expanded
+                  ? "Show fewer"
+                  : "Show all " + completed.length + " results"}
+              </button>
+            )}
+          </>
+        ))}
+    </section>
+  );
+}
+function GroupSchedules({ second }) {
+  const [today, setToday] = React.useState(() => weekIndex());
+  const [chosen, choose] = React.useState(null);
+  const [scores, setScores] = React.useState(null);
+  React.useEffect(() => {
+    if (!second) return;
+    const timer = setInterval(() => setToday(weekIndex()), 30000);
+    const stop = ref("regular").on("value", (s) =>
+      setScores(scoreIndex(s.val())),
+    );
+    return () => {
+      clearInterval(timer);
+      stop();
+    };
+  }, [second]);
+  const weeks = calendar("A");
+  const last = weeks.length - 1;
+  const current = Math.max(0, Math.min(last, today));
+  const index = chosen ?? current;
+  const week = weeks[index];
+  const period = week.date.split(" · ")[week.buffer ? 0 : 1];
+  const label =
+    index === today
+      ? "This week"
+      : today < 0 && index === 0
+        ? "Season starts"
+        : today > last && index === last
+          ? "Season ended"
+          : "Selected week";
+  return (
+    <>
+      <div className="heading-row">
+        <h2>Group schedules</h2>
+        {second && <span>9 rounds · 72 matches</span>}
+      </div>
+      {second && (
+        <div className="week-bar">
+          <div aria-live="polite">
+            <strong>{label}</strong> · {period}
+          </div>
+          <div className="week-nav">
+            <button
+              aria-label="Previous week"
+              disabled={index === 0}
+              onClick={() => choose(index - 1)}
+            >
+              ←
+            </button>
+            <button disabled={chosen === null} onClick={() => choose(null)}>
+              {today < 0
+                ? "First week"
+                : today > last
+                  ? "Last week"
+                  : "This week"}
+            </button>
+            <button
+              aria-label="Next week"
+              disabled={index === last}
+              onClick={() => choose(index + 1)}
+            >
+              →
+            </button>
+          </div>
+        </div>
       )}
-    </a>
+      <section className="draws">
+        {["A", "B"].map((group) => (
+          <Draw key={group} group={group} index={index} scores={scores} />
+        ))}
+      </section>
+    </>
   );
 }
 export default function Home() {
@@ -148,14 +282,7 @@ export default function Home() {
           </div>
         </div>
       </section>
-      <div className="heading-row">
-        <h2>Group schedules</h2>
-        {second && <span>9 rounds · 72 matches</span>}
-      </div>
-      <section className="draws">
-        <Draw group="A" />
-        <Draw group="B" />
-      </section>
+      <GroupSchedules second={second} />
       <div className="heading-row">
         <h2>Tournament</h2>
       </div>

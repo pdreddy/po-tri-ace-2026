@@ -24,7 +24,7 @@ Use team codes such as A1# or the original local admin code ADMIN#2026. Score En
     S2: P2 vs P3 0-1(5-8) (won) A2
     D1: P1/P3 vs P1/P2 4-0,2-4,1-0 (won) A1
 
-Check Standings and History. Schedule completion is marked separately. Previous playoff results remain in History. Use the Teams page for fees and balls.
+Check Standings and History. Saving a group score automatically marks the fixture complete. You can still mark a match complete manually before a score is available. The home page follows Monday through Sunday in US Central time and shows completed matches across all rounds. Previous playoff results remain in History. Use the Teams page for fees and balls.
 
 ## Development
 

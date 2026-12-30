@@ -156,6 +156,21 @@ D2: Vivek/Dinesh (B2) vs Volkan/Bernard (B1): 4-1,4-2`;
     match.lines.map((l) => l.label),
     ["S1", "D1", "D2"],
   );
+  await p.clock.setFixedTime(new Date("2027-01-12T12:00:00Z"));
+  await p.goto(base + "/index.html");
+  await p.waitForSelector(".draw-B .finished");
+  const groupB = await p.innerText(".draw-B");
+  assert.match(groupB, /Round 5/);
+  assert.match(groupB, /B2 won 3–0/);
+  assert.match(groupB, /1 \/ 36 played/);
+  await p.click('[aria-label="Previous week"]');
+  assert.match(await p.innerText(".draw-B"), /Holiday break/);
+  await p.click(".week-nav button:nth-child(2)");
+  assert.match(await p.innerText(".week-bar"), /Jan 11 to Jan 17/);
+  await p.goto(base + "/schedule-b.html");
+  await p.waitForSelector(".match-status .completed");
+  await p.selectOption("#statusFilter", "completed");
+  assert.equal(await p.locator(".match-item").count(), 1);
   assert.deepEqual(errors, []);
   console.log("Roster entry and server checks passed");
 } finally {

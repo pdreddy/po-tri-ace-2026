@@ -507,3 +507,123 @@ main :is(input, select, textarea, button) {
     grid-column: 2;
   }
 }
+.week-bar,
+.week-nav,
+.game-row,
+.week-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.week-bar {
+  font-size: 15px;
+  color: var(--soft);
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.week-bar strong,
+.game-row .finished {
+  color: var(--lime);
+}
+.week-nav {
+  gap: 6px;
+}
+.week-nav button,
+.more-results {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--text);
+  border-radius: 9px;
+  padding: 9px 13px;
+  font-size: 14px;
+  font-weight: 600;
+  min-height: 40px;
+  cursor: pointer;
+}
+.week-nav button:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+.week-nav button:hover:not(:disabled),
+.more-results:hover {
+  border-color: var(--sky);
+}
+.draw .draw-head {
+  display: flex;
+  color: var(--text);
+}
+.draw .draw-head:hover span {
+  text-decoration: underline;
+}
+.week-meta {
+  font-size: 13px;
+  color: var(--muted);
+  padding: 6px 0;
+}
+.week-meta strong {
+  font-size: 16px;
+  color: var(--text);
+}
+.week-meta a,
+.more-results {
+  color: var(--tone);
+}
+.week-note {
+  padding: 10px 12px;
+  background: #152d44;
+  color: var(--tone);
+  border-radius: 8px;
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+.game-row {
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 14px;
+}
+.game-row b {
+  color: var(--text);
+  font-weight: 600;
+}
+.game-row small {
+  margin-right: 12px;
+}
+.game-row .finished {
+  font-weight: 600;
+}
+.bye-line {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.results-head {
+  margin-top: 20px;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.more-results {
+  width: 100%;
+  margin-top: 10px;
+}
+@media (max-width: 520px) {
+  .week-bar {
+    font-size: 14px;
+  }
+  .week-nav {
+    width: 100%;
+  }
+  .week-nav button:nth-child(2) {
+    flex: 1;
+  }
+  .game-row {
+    font-size: 13px;
+  }
+  .game-row small {
+    margin-right: 6px;
+  }
+  .draw-head h3 {
+    white-space: nowrap;
+  }
+}

@@ -1,3 +1,4 @@
+import { matchKey, scoreIndex, fixtureResult } from "./week.js";
 import fixtureStyles from "./fixtures.css";
 function TeamPanel({ id, side }) {
   const team = roster[id];
@@ -94,11 +95,16 @@ export default function Schedule({ group, fixtures, css }) {
     else if (/^[AB][1-9]#$/.test(code)) login(code.slice(0, 2));
     else alert("Invalid team password");
   }
-  function matchKey(date, home, away) {
-    return (date + "_" + home + "_vs_" + away).replace(/[^\w]/g, "_");
-  }
+  const [scores, setScores] = useState(new Map());
+  useEffect(
+    () =>
+      current
+        ? ref("regular").on("value", (s) => setScores(scoreIndex(s.val())))
+        : undefined,
+    [current],
+  );
   function visible(date, { home, away }) {
-    const done = !!results[matchKey(date, home, away)];
+    const { done } = fixtureResult(scores, results, date, home, away);
     return (
       (team === "all" || home === team || away === team) &&
       (status === "all" || status === (done ? "completed" : "pending"))
@@ -118,9 +124,14 @@ export default function Schedule({ group, fixtures, css }) {
         {list.map(({ home, away }) => {
           if (!visible(date, { home, away })) return null;
           const key = matchKey(date, home, away);
-          const done = !!results[key],
-            state = done ? "completed" : "pending";
-          const label = done ? "Completed" : "Pending";
+          const { done, label, score } = fixtureResult(
+            scores,
+            results,
+            date,
+            home,
+            away,
+          );
+          const state = done ? "completed" : "pending";
           return (
             <div className="match-item" key={key}>
               {current ? (
@@ -136,7 +147,11 @@ export default function Schedule({ group, fixtures, css }) {
                 </div>
               )}
               <div className="match-status">
-                {[home, away, "ADMIN"].includes(account) ? (
+                {score ? (
+                  <span className="status-label completed">
+                    Final · {label}
+                  </span>
+                ) : [home, away, "ADMIN"].includes(account) ? (
                   <button
                     className={"btn " + state}
                     onClick={() =>

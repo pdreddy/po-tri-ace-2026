@@ -24,3 +24,48 @@ for (const group of ["A", "B"])
       for (const field of ["home", "away"])
         assert.equal(games.filter((m) => m[field] === t).length, 4);
   });
+
+import {
+  weekIndex,
+  calendar,
+  fixtureResult,
+  scoreIndex,
+  matchKey,
+} from "./src/week.js";
+test("Central time Monday boundaries, holiday weeks and makeups", () => {
+  const weeks = calendar("A");
+  assert.equal(weekIndex(new Date("2026-11-30T05:59:00Z")), -1);
+  assert.equal(weekIndex(new Date("2026-11-30T06:00:00Z")), 0);
+  assert.equal(weekIndex(new Date("2026-12-07T06:00:00Z")), 1);
+  assert.match(
+    weeks[weekIndex(new Date("2026-12-29T18:00:00Z"))].date,
+    /Holiday/,
+  );
+  assert.match(
+    weeks[weekIndex(new Date("2027-01-11T06:00:00Z"))].date,
+    /Round 5/,
+  );
+  assert.match(
+    weeks[weekIndex(new Date("2027-02-28T21:00:00Z"))].date,
+    /Makeup/,
+  );
+  assert.equal(weekIndex(new Date("2027-03-01T06:00:00Z")), 13);
+});
+test("scores match either fixture order and do not double-count manual flags", () => {
+  const scores = scoreIndex({
+    a: {
+      t1: "Team B2",
+      t2: "Team B1",
+      win: "Team B2",
+      lines: [1, 1, 1].map((winnerTeamNum) => ({ winnerTeamNum })),
+    },
+  });
+  const flags = { [matchKey("date", "B1", "B2")]: true };
+  assert.equal(fixtureResult(scores, flags, "date", "B1", "B2").label, "0–3");
+  assert.equal(fixtureResult(scores, {}, "date", "B1", "B2").done, true);
+  assert.equal(
+    fixtureResult(new Map(), flags, "date", "B1", "B2").label,
+    "Completed",
+  );
+  assert.equal(fixtureResult(new Map(), {}, "date", "B1", "B2").done, false);
+});
