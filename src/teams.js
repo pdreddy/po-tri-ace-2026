@@ -1,6 +1,6 @@
 import { groupA, groupB } from "./roster";
 import * as store from "./store";
-export default function mount(stage) {
+export default function mount() {
   const matchesRef = store.ref("regular");
 
   let authReady = false;
@@ -563,7 +563,7 @@ export default function mount(stage) {
         .map((r, i) => {
           const team = TEAM_LOOKUP.get(r.team);
           const players = team ? team.players.join("/") : "";
-          return `<tr class="${i < 3 ? "qualified" : ""}">
+          return `<tr>
             <td class="rank-cell" data-label="#">${i + 1}</td>
             <td class="team-cell" data-label="Team">${team?.abbreviation || r.team}<br><small style="font-weight:400;color:var(--muted);font-size:.7rem;">${players}</small></td>
             <td data-label="M">${r.matches}</td><td data-label="W">${r.wins}</td><td data-label="L">${r.losses}</td>

@@ -2,16 +2,19 @@ import React from "react";
 import css from "./standings.css";
 import mount from "./standings.js";
 export default function Pagestandings() {
-  const stage = React.useRef("regular");
   React.useLayoutEffect(() => {
-    document.title = "TriAce 2026 – Tournament Scorecard";
-    mount(stage);
+    document.title = "TriAce 2026 – Standings";
+    mount();
   }, []);
   return (
     <>
       <style>{css}</style>
 
-      <main className={"container"}>
+      <main className="container">
+        <div className="page-title">
+          <small>Group rankings</small>
+          <h1>Standings</h1>
+        </div>
         <div id={"standings"} className={"tab-content active"}>
           <div className={"groups-container"}>
             <section
@@ -50,7 +53,7 @@ export default function Pagestandings() {
               </div>
               <p className={"hint"}>
                 {
-                  "Top 3 teams (highlighted) advance. Ranking: Match Points, Game Difference (+ doubles bonus), Singles Game Difference, Head-to-Head."
+                  "Ranking: Match Points, Game Difference (+ doubles bonus), Singles Game Difference, Head-to-Head."
                 }
               </p>
             </section>
@@ -90,7 +93,7 @@ export default function Pagestandings() {
               </div>
               <p className={"hint"}>
                 {
-                  "Top 3 teams (highlighted) advance. Ranking: Match Points, Game Difference (+ doubles bonus), Singles Game Difference, Head-to-Head."
+                  "Ranking: Match Points, Game Difference (+ doubles bonus), Singles Game Difference, Head-to-Head."
                 }
               </p>
             </section>
@@ -161,7 +164,7 @@ export default function Pagestandings() {
         </div>
         <div id={"history"} className={"tab-content"}>
           <section className={"card"}>
-            <h2>{"📜 Match History"}</h2>
+            <h2>{"Results"}</h2>
             <div className={"table-container"}>
               <table className={"responsive-table"}>
                 <thead>

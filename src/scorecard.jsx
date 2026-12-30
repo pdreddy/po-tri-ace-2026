@@ -2,25 +2,10 @@ import React from "react";
 import css from "./scorecard.css";
 import mount from "./scorecard.js";
 export default function Pagescorecard() {
-  const stage = React.useRef("regular");
   React.useLayoutEffect(() => {
     document.title = "TriAce 2026 – Score Entry";
-    mount(stage);
+    mount();
   }, []);
-  function Stage() {
-    return (
-      <label>
-        Competition{" "}
-        <select
-          className="filter-select"
-          onChange={(e) => (stage.current = e.target.value)}
-        >
-          <option value="regular">Regular season</option>
-          <option value="playoff">Super Six</option>
-        </select>
-      </label>
-    );
-  }
   return (
     <>
       <style>{css}</style>
@@ -29,8 +14,7 @@ export default function Pagescorecard() {
         <div id={"accessSection"}>
           <div className={"access-box"}>
             <div className={"access-title"}>
-              <span>{"🔒"}</span>
-              <span>{"Score Entry Access"}</span>
+              <span>{"Score entry"}</span>
             </div>
             <div className={"access-form"}>
               <input
@@ -51,8 +35,6 @@ export default function Pagescorecard() {
         </div>
 
         <div id={"entrySection"} className={"hidden entry-section"}>
-          <Stage />
-
           <div className={"entry-header"}>
             <div className={"entry-title"}>
               <span style={{ fontSize: "1.75rem" }}>{"📝"}</span>

@@ -1,7 +1,6 @@
 import { groupA, groupB } from "./roster";
-import { tier } from "./tiers";
 import * as store from "./store";
-export default function mount(stage) {
+export default function mount() {
   let team = null;
   let admin = false;
   let lastKey = null;
@@ -33,16 +32,6 @@ export default function mount(stage) {
   const TEAMS = new Map(
     [...groupA, ...groupB].map((t) => [t.abbreviation.toUpperCase(), t]),
   );
-
-  // Helper function to get team tier
-  function getTeamTier(teamName) {
-    for (const team of TEAMS.values()) {
-      if (team.name === teamName) {
-        return team.tier;
-      }
-    }
-    return "UNKNOWN";
-  }
 
   document.getElementById("unlockBtn").addEventListener("click", () => {
     const pwd = document
@@ -365,17 +354,10 @@ export default function mount(stage) {
       return;
     }
 
-    // Get tier information
-    const t1Tier = getTeamTier(t1.name);
-    const t2Tier = getTeamTier(t2.name);
-
-    // Format data to match what standings.html and history.html expect
     const data = {
       t1: t1.name, // Full team name (e.g., 'Team A1')
       t2: t2.name, // Full team name
-      t1Tier: t1Tier, // Tier for team 1
-      t2Tier: t2Tier, // Tier for team 2
-      isPlayoff: stage.current === "playoff", // Whether this is a playoff match
+      isPlayoff: false, // Whether this is a playoff match
       win: winner, // Overall match winner (for display/history purposes)
       s1: s1, // Sets won by team 1
       s2: s2, // Sets won by team 2
@@ -386,13 +368,7 @@ export default function mount(stage) {
       submittedBy: admin ? "Admin" : team,
     };
 
-    const group = stage.current;
-    if (group === "playoff") {
-      if (!tier(data.t1) || tier(data.t1) !== tier(data.t2)) {
-        return alert("Super Six requires two teams in the same playoff tier.");
-      }
-      data.t1Tier = data.t2Tier = tier(data.t1);
-    }
+    const group = "regular";
     const ref = store.ref(group).push();
     ref
       .set(data)
@@ -409,7 +385,7 @@ export default function mount(stage) {
         if (admin) {
           document.getElementById("deleteCard").style.display = "block";
           document.getElementById("deleteInfo").textContent =
-            `${data.t1} (${t1Tier}) vs ${data.t2} (${t2Tier}) - Winner: ${data.win}`;
+            `${data.t1} vs ${data.t2} - Winner: ${data.win}`;
         }
       })
       .catch((e) => {

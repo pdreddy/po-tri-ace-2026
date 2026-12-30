@@ -2,16 +2,19 @@ import React from "react";
 import css from "./history.css";
 import mount from "./history.js";
 export default function Pagehistory() {
-  const stage = React.useRef("regular");
   React.useLayoutEffect(() => {
-    document.title = "TriAce 2026 – Tournament Scorecard";
-    mount(stage);
+    document.title = "TriAce 2026 – Match history";
+    mount();
   }, []);
   return (
     <>
       <style>{css}</style>
 
-      <main className={"container"}>
+      <main className="container">
+        <div className="page-title">
+          <small>Results and match details</small>
+          <h1>Match history</h1>
+        </div>
         <div id={"standings"} className={"tab-content"}>
           <div className={"groups-container"}>
             <section
@@ -49,9 +52,7 @@ export default function Pagehistory() {
                   </tbody>
                 </table>
               </div>
-              <p className={"hint"}>
-                {"Top 3 teams (highlighted) advance. Win = 3 pts."}
-              </p>
+              <p className={"hint"}>{"Win = 3 pts."}</p>
             </section>
             <section
               className={"card"}
@@ -88,9 +89,7 @@ export default function Pagehistory() {
                   </tbody>
                 </table>
               </div>
-              <p className={"hint"}>
-                {"Top 3 teams (highlighted) advance. Win = 3 pts."}
-              </p>
+              <p className={"hint"}>{"Win = 3 pts."}</p>
             </section>
           </div>
         </div>
@@ -159,7 +158,7 @@ export default function Pagehistory() {
         </div>
         <div id={"history"} className={"tab-content active"}>
           <section className={"card"}>
-            <h2>{"📜 Match History"}</h2>
+            <h2>{"Results"}</h2>
             <div className={"table-container"}>
               <table className={"responsive-table"} id={"historyTable"}>
                 <thead id={"historyTableHead"}>
@@ -186,7 +185,7 @@ export default function Pagehistory() {
             </div>
           </section>
           <section className={"card access-card"} id={"adminAccessCard"}>
-            <h2>{"🔐 Admin Access"}</h2>
+            <h2>{"Admin access"}</h2>
             <div className={"access-controls"} style={{ margin: ".5rem 0" }}>
               <input
                 type={"password"}

@@ -3,16 +3,19 @@ import React from "react";
 import css from "./teams.css";
 import mount from "./teams.js";
 export default function Pageteams() {
-  const stage = React.useRef("regular");
   React.useLayoutEffect(() => {
-    document.title = "TriAce 2026 – Tournament Scorecard";
-    mount(stage);
+    document.title = "TriAce 2026 – Teams";
+    mount();
   }, []);
   return (
     <>
       <style>{css}</style>
 
-      <main className={"container"}>
+      <main className="container">
+        <div className="page-title">
+          <small>Team directory</small>
+          <h1>Teams</h1>
+        </div>
         <div id={"standings"} className={"tab-content"}>
           <div className={"groups-container"}>
             <section
@@ -51,9 +54,7 @@ export default function Pageteams() {
                   </tbody>
                 </table>
               </div>
-              <p className={"hint"}>
-                {"Top 3 teams (highlighted) advance. Win = 3 pts."}
-              </p>
+              <p className={"hint"}>{"Win = 3 pts."}</p>
             </section>
             <section
               className={"card"}
@@ -91,9 +92,7 @@ export default function Pageteams() {
                   </tbody>
                 </table>
               </div>
-              <p className={"hint"}>
-                {"Top 3 teams (highlighted) advance. Win = 3 pts."}
-              </p>
+              <p className={"hint"}>{"Win = 3 pts."}</p>
             </section>
           </div>
         </div>
@@ -162,7 +161,7 @@ export default function Pageteams() {
         </div>
         <div id={"history"} className={"tab-content"}>
           <section className={"card"}>
-            <h2>{"📜 Match History"}</h2>
+            <h2>{"Results"}</h2>
             <div className={"table-container"}>
               <table className={"responsive-table"}>
                 <thead>
@@ -217,7 +216,7 @@ export default function Pageteams() {
                 style={{ minWidth: "200px" }}
               />
               <button className={"btn"} id={"unlockAdminBtn"}>
-                {"🔓 Unlock Edit Mode"}
+                {"Unlock edit mode"}
               </button>
             </div>
             <div

@@ -1,5 +1,4 @@
 import { backend, season } from "./store";
-import { tier } from "./tiers";
 import players from "./triace2.json";
 
 const previousA = [
@@ -99,7 +98,6 @@ function roster(previous) {
     name,
     abbreviation,
     details: isTriace2 ? players[abbreviation] : null,
-    tier: tier(name) || "GROUP_" + abbreviation[0],
     players:
       backend === "Firebase" || isTriace2
         ? isTriace2

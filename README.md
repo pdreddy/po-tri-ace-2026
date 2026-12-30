@@ -17,14 +17,14 @@ The first run creates data/2026.sqlite with empty results, schedule completion f
 
 Stop the server and run node server.js again to return to 2026. Each ID opens its own file. Back up the data folder with the server stopped. Keep it when upgrading. Changing IDs keeps the 2026 roster, dates, playoff configuration and rules. It does not generate a calendar for another year.
 
-Use team codes such as A1# or the original local admin code ADMIN#2026. Under Score Entry select Regular season or Super Six before saving. Try this regular example in practice
+Use team codes such as A1# or the original local admin code ADMIN#2026. Score Entry saves group matches. Try this regular example in practice
 
     A1 vs A2
     S1: P1 vs P2 1-0(8-2) (won) A1
     S2: P2 vs P3 0-1(5-8) (won) A2
     D1: P1/P3 vs P1/P2 4-0,2-4,1-0 (won) A1
 
-Check Standings and History. Schedule completion is marked separately. Super Six results go to the playoff table. Use the Teams page for fees and balls.
+Check Standings and History. Schedule completion is marked separately. Previous playoff results remain in History. Use the Teams page for fees and balls.
 
 ## Development
 
@@ -35,7 +35,7 @@ Only run on a trusted personal computer. Access codes control the UI and are vis
 ## Browser regression tests
 
 Run `npx playwright install chromium` once, then `npm test`. Alternatively set
-`CHROMIUM_PATH` to an installed Chromium executable. The tests use port 5188
+`CHROMIUM_PATH` to an installed Chromium executable. The tests use a temporary port
 and a temporary SQLite season. They never access Firebase or the active season.
 
 ## TriAce 2

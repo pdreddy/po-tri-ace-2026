@@ -31,12 +31,14 @@ const assets = {
   "/styles.css": "text/css",
   "/triace-logo.png": "image/png",
 };
-createServer(async (req, res) => {
+const server = createServer(async (req, res) => {
   try {
     const path = req.url.split("?")[0];
     if (!["localhost", "127.0.0.1"].includes(req.headers.host.split(":")[0]))
       throw Error();
     res.setHeader("Cache-Control", "no-store");
+    if (path === "/playoff-super-six.html")
+      return res.writeHead(302, { Location: "/standings.html" }).end();
     if (path === "/api/" + (live ? "firebase-" : "") + season) {
       let change;
       if (req.method === "POST") {
@@ -101,5 +103,7 @@ createServer(async (req, res) => {
     res.writeHead(400).end("Request failed");
   }
 }).listen(port, "127.0.0.1", () =>
-  console.log("Season " + season + " at http://127.0.0.1:" + port),
+  console.log(
+    "Season " + season + " at http://127.0.0.1:" + server.address().port,
+  ),
 );

@@ -6,18 +6,19 @@ import { randomUUID } from "node:crypto";
 import { unlinkSync } from "node:fs";
 const season = "qa-" + randomUUID();
 const server = spawn(process.execPath, ["server.js"], {
-  env: { ...process.env, PORT: "5188", SEASON: season },
+  env: { ...process.env, PORT: "0", TRIACE_FIREBASE: "0", SEASON: season },
   stdio: ["ignore", "pipe", "inherit"],
 });
-const base = "http://127.0.0.1:5188/";
 let browser;
 try {
-  await Promise.race([
+  const [startup] = await Promise.race([
     once(server.stdout, "data"),
     once(server, "exit").then(() => {
       throw Error("Test server exited");
     }),
   ]);
+  const base =
+    startup.toString().match(/http:\/\/127[.]0[.]0[.]1:\d+/)[0] + "/";
   browser = await chromium.launch({
     executablePath: process.env.CHROMIUM_PATH,
   });
@@ -43,8 +44,14 @@ try {
     const done = p.waitForResponse((r) => r.request().method() === "POST");
     await p.click(selector);
     assert.ok((await done).ok());
+    if (selector === "#saveBtn")
+      await p.waitForFunction(
+        () => document.querySelector("#scoreText").value === "",
+      );
   };
   assert.deepEqual(await data(), {});
+  await p.goto(base + "playoff-super-six.html");
+  await p.waitForURL("**/standings.html");
   for (const route of [
     "index",
     "rules",
@@ -53,12 +60,15 @@ try {
     "teams",
     "scorecard",
     "scoring",
-    "playoff-super-six",
     "schedule",
     "schedule-b",
   ]) {
     await goto(route);
-    assert.equal(await p.locator("nav a").count(), 9);
+    assert.equal(await p.locator("nav a").count(), 8);
+    assert.doesNotMatch(
+      await p.locator("body").innerText(),
+      /super six|GOAT tier|Rising Aces/i,
+    );
     if (route.startsWith("schedule")) {
       await p.fill("input[name=password]", "ADMIN#2026");
       await p.click("form button");
@@ -92,12 +102,15 @@ try {
       await write(".undo-btn");
       assert.equal(Object.keys((await data()).regular || {}).length, 0);
     } else {
-      await p.selectOption("#entrySection select", "playoff");
-      await p.fill("#scoreText", input.replaceAll("A2", "B1"));
+      assert.equal(await p.locator("#entrySection select").count(), 0);
+      await p.fill(
+        "#scoreText",
+        input.replaceAll("A1", "B1").replaceAll("A2", "B2"),
+      );
       await write("#saveBtn");
     }
   }
-  for (const route of ["standings", "playoff-super-six"]) {
+  for (const route of ["standings"]) {
     await goto(route);
     await p.waitForFunction(
       () =>
@@ -111,23 +124,13 @@ try {
     () => document.querySelectorAll("#historyBody tr").length === 2,
   );
   await admin("adminUnlockBtn");
-  const key = Object.keys((await data()).playoff)[0];
+  const key = Object.keys((await data()).regular)[0];
   await p.selectOption("#adminMatchSelect", key);
   await p.click("#adminLoadBtn");
   const record = JSON.parse(await p.inputValue("#adminJson"));
   await p.fill("#adminJson", JSON.stringify({ ...record, g1: 25 }));
   await write("#adminSaveBtn");
-  assert.equal((await data()).playoff[key].g1, 25);
-  assert.equal((await data()).playoff[key].t1Tier, "GOAT");
-  await goto("playoff-super-six");
-  await p.waitForFunction(
-    () =>
-      document.querySelector("tbody tr td:nth-child(3)")?.textContent.trim() ===
-      "1",
-  );
-  await goto("history");
-  await admin("adminUnlockBtn");
-  await p.selectOption("#adminMatchSelect", key);
+  assert.equal((await data()).regular[key].g1, 25);
   await write("#adminDeleteBtn");
   assert.equal((await data()).playoff, undefined);
   assert.equal(Object.keys((await data()).regular).length, 1);

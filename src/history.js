@@ -1,7 +1,6 @@
 import { groupA, groupB } from "./roster";
-import { tier } from "./tiers";
 import * as store from "./store";
-export default function mount(stage) {
+export default function mount() {
   const matchesRef = store.ref("regular");
   const playMatchesRef = store.ref("playoff");
 
@@ -319,7 +318,7 @@ export default function mount(stage) {
       });
     }
 
-    // Load from playoff (Playoff/Super Six)
+    // Load from playoff (archived results)
     if (snap2 && snap2.val()) {
       Object.entries(snap2.val()).forEach(([id, entry]) => {
         const u = upgradeMatch(entry);
@@ -642,7 +641,7 @@ export default function mount(stage) {
         .map((r, i) => {
           const team = TEAM_LOOKUP.get(r.team);
           const players = team ? team.players.join("/") : "";
-          return `<tr class="${i < 3 ? "qualified" : ""}">
+          return `<tr>
             <td class="rank-cell" data-label="#">${i + 1}</td>
             <td class="team-cell" data-label="Team">${team?.abbreviation || r.team}<br><small style="font-weight:400;color:var(--muted);font-size:.7rem;">${players}</small></td>
             <td data-label="M">${r.matches}</td><td data-label="W">${r.wins}</td><td data-label="L">${r.losses}</td>
@@ -876,11 +875,6 @@ export default function mount(stage) {
       if (!(await guardWriteAccess())) return;
       try {
         record.isPlayoff = getMatchById(matchId).source === "playoff";
-        if (record.isPlayoff) {
-          if (!tier(record.t1) || tier(record.t1) !== tier(record.t2))
-            return alert("Invalid Super Six pairing");
-          record.t1Tier = record.t2Tier = tier(record.t1);
-        }
         await store
           .ref(getMatchById(matchId).source + "/" + matchId)
           .set(record);

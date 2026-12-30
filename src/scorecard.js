@@ -1,7 +1,6 @@
 import { groupA, groupB } from "./roster";
-import { tier } from "./tiers";
 import * as store from "./store";
-export default function mount(stage) {
+export default function mount() {
   let team = null;
   let admin = false;
   let lastKey = null;
@@ -370,14 +369,7 @@ export default function mount(stage) {
       submittedBy: admin ? "Admin" : team,
     };
 
-    data.isPlayoff = stage.current === "playoff";
-    const group = stage.current;
-    if (group === "playoff") {
-      if (!tier(data.t1) || tier(data.t1) !== tier(data.t2)) {
-        return alert("Super Six requires two teams in the same playoff tier.");
-      }
-      data.t1Tier = data.t2Tier = tier(data.t1);
-    }
+    const group = "regular";
     const ref = store.ref(group).push();
     ref
       .set(data)

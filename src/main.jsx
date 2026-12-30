@@ -1,3 +1,4 @@
+import design from "./design.css";
 import theme from "./theme.css";
 import heading from "@fontsource/barlow-condensed/files/barlow-condensed-latin-700-normal.woff2";
 import body from "@fontsource/inter/files/inter-latin-400-normal.woff2";
@@ -14,7 +15,6 @@ const fonts = [
   .join("");
 import Pagehistory from "./history.jsx";
 import Pageindex from "./index.jsx";
-import Pageplayoffsupersix from "./playoff-super-six.jsx";
 import Pagerules from "./rules.jsx";
 import Pagescheduleb from "./schedule-b.jsx";
 import Pageschedule from "./schedule.jsx";
@@ -25,7 +25,6 @@ import Pageteams from "./teams.jsx";
 const pages = {
   "history.html": Pagehistory,
   "index.html": Pageindex,
-  "playoff-super-six.html": Pageplayoffsupersix,
   "rules.html": Pagerules,
   "schedule-b.html": Pagescheduleb,
   "schedule.html": Pageschedule,
@@ -43,7 +42,6 @@ const links = {
   rules: "Rules",
   schedule: "Schedule A",
   "schedule-b": "Schedule B",
-  "playoff-super-six": "Super Six",
   standings: "Standings",
   scoring: "Score Entry",
   history: "History",
@@ -54,15 +52,15 @@ function Header() {
   return (
     <header className="header">
       <div className="header-bar">
-        <div className="brand">
+        <a href="index.html" className="brand">
           <img src="/triace-logo.png" alt="TriAce Tennis" height="120" />
           <div>
             <strong>TRIACE 2026</strong>
             <div className="tagline">
-              18 Teams · 2 Groups · {backend} season {season}
+              {season === "triace2" ? "Season 02" : "Prosper Open"} · {backend}
             </div>
           </div>
-        </div>
+        </a>
         <button
           aria-label="Menu"
           aria-expanded={open}
@@ -92,7 +90,7 @@ createRoot(document.getElementById("root")).render(
   <>
     <Header />
     <Page />
-    <style>{fonts + theme}</style>
+    <style>{fonts + theme + design}</style>
   </>,
 );
 
