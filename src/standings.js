@@ -1,5 +1,6 @@
 import { groupA, groupB } from "./roster";
 import * as store from "./store";
+import { countedGames } from "./games.js";
 export default function mount() {
   const matchesRef = store.ref("regular");
 
@@ -281,7 +282,7 @@ export default function mount() {
       s2: Number(m.s2) || 0,
     };
     if (Array.isArray(m.lines)) upgraded.lines = m.lines;
-    return upgraded;
+    return store.season === "triace2" ? countedGames(upgraded) : upgraded;
   }
 
   function handleSnapshot(snapshot) {

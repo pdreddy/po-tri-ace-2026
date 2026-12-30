@@ -1,3 +1,4 @@
+import { countedGames } from "./src/games.js";
 import { parseReport } from "./src/scoreReport.js";
 import { mergeBatch, editScore } from "./src/bulk.js";
 import assert from "node:assert/strict";
@@ -102,4 +103,20 @@ S1: Raja vs Rajib: 8-7(7-5)`;
   assert.equal(editScore(saved, "a", old.replace("8-1", "8-3")).a.lines[1].g2, 3);
   const valid = { a: { ...saved.a, lines: parseReport(good).res } };
   assert.throws(() => editScore(valid, "a", old), /D1, D2 and S1/);
+});
+
+test("a deciding tiebreak counts as no games", () => {
+  const { res } = parseReport(`B2 vs B1
+D1: Vivek/Raja vs Rajib/Bernard: 4-1,1-4,1-0(10-7)
+D2: Vivek/Dinesh vs Volkan/Bernard: 4-1,1-4,4-2
+S1: Raja vs Rajib: 8-6`);
+  const games = (lines) => lines.map((l) => [l.g1, l.g2, l.winnerTeamNum]);
+  const expected = [[5, 5, 1], [9, 7, 1], [8, 6, 1]];
+  assert.deepEqual(games(res), expected);
+  // Saved while the tiebreak still counted as a game.
+  const old = { g1: 23, g2: 18, lines: [{ ...res[0], g1: 6 }, res[1], res[2]] };
+  const fixed = countedGames(old);
+  assert.deepEqual([fixed.g1, fixed.g2], [22, 18]);
+  assert.deepEqual(games(fixed.lines), expected);
+  assert.deepEqual(countedGames(fixed), fixed); // Never subtracted twice.
 });

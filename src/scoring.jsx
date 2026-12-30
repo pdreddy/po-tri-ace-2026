@@ -94,7 +94,8 @@ export default function Pagescoring() {
                   <li>2–1 win: +1, and −1 for the other team</li>
                   <li>
                     Ties: game difference (straight-set doubles add 5), then
-                    singles game difference
+                    singles game difference. A deciding 10-point tiebreak
+                    counts as no games.
                   </li>
                 </ul>
               </div>

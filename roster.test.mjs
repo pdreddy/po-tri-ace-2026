@@ -316,6 +316,10 @@ D2: Karthik/Dinesh vs Sankara/Anand: 0-4,4-1,1-0(10-5)`;
     },
   });
   assert.equal(stale.status(), 422);
+  // B4: 6-8, 6-6 and 4-5 in games. Both deciding tiebreaks count as none.
+  await p.goto(base + "/standings.html");
+  const row = p.locator("tr", { has: p.locator(".team-cell", { hasText: /^B4/ }) });
+  assert.equal(await row.locator('[data-label="Game +/-"]').innerText(), "-3");
   assert.deepEqual(errors, []);
   console.log("Roster entry and server checks passed");
 } finally {

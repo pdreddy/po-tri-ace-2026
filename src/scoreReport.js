@@ -1,4 +1,5 @@
 import { validateLine, lineupErrors } from "./playerValidation.js";
+import { setGames } from "./games.js";
 import { seasonSchedule } from "./seasonSchedule.js";
 
 const heading = /^(?:t?riace\s*2\s+)?group\s+([AB])(?:\s+round\s+(\d+))?$/i;
@@ -69,9 +70,7 @@ function court(row, ids) {
   if (singles ? parts.length !== 1 : ![2, 3].includes(parts.length))
     throw Error("Check the number of sets.");
   let sets1 = 0,
-    sets2 = 0,
-    g1 = 0,
-    g2 = 0;
+    sets2 = 0;
   const sets = parts.map((part, i) => {
     const match = part.match(
       /^(\d{1,2})-(\d{1,2})(?:\((\d{1,2})-(\d{1,2})\))?$/,
@@ -104,8 +103,6 @@ function court(row, ids) {
       );
     if (a > b) sets1++;
     else sets2++;
-    g1 += a;
-    g2 += b;
     return {
       set: i + 1,
       team1: a,
@@ -127,8 +124,7 @@ function court(row, ids) {
       type: singles ? "singles" : "doubles",
       players: { team1: sides[0], team2: sides[1] },
       sets,
-      g1,
-      g2,
+      ...setGames(sets),
       sets1,
       sets2,
       winnerTeamNum,
