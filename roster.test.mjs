@@ -40,12 +40,26 @@ try {
       .locator(".picker-row select")
       .first()
       .selectOption("Durga Kalavakolanu");
-    assert.match(await p.inputValue("#scoreText"), /S1: Durga Kalavakolanu vs/);
+    assert.match(await p.inputValue("#scoreText"), /D1: Durga Kalavakolanu\/\? vs/);
+    // D2 blocks the D1 pair and fills in singles with the player who sat out.
+    const pick = (court, n) =>
+      p.getByLabel(court + " A2 player " + n, { exact: true });
+    await pick("D1", 2).selectOption("Srinath Elitem");
+    await pick("D2", 1).selectOption("Durga Kalavakolanu");
+    assert(
+      await pick("D2", 2).locator('option:text("Srinath Elitem")').isDisabled(),
+    );
+    await pick("D2", 2).selectOption("Satish Orugunta");
+    assert.equal(await pick("S1", 1).inputValue(), "Srinath Elitem");
     const input = await p.getAttribute("#scoreText", "placeholder");
     for (const bad of [
       input.replace("Durga", "Vikas"),
       input.replace("Srinath", "Durga"),
       input.replace("S1: Durga", "S1: Durga/Satish"),
+      input.replace("D2: Satish", "D2: Durga"),
+      input.replace("S1: Durga", "S1: Satish"),
+      input.replace("6-8", "6-9"),
+      input.replace("D2: Satish/Srinath vs Sivaji/Vinod", "S2: Satish vs Sivaji"),
       input.replace("Durga", "Durgga"),
     ]) {
       await p.fill("#scoreText", bad);
@@ -69,15 +83,15 @@ try {
   const api = base + "/api/triace2";
   const data = await (await p.request.get(api)).json();
   const saved = Object.values(data.regular)[0];
-  assert.deepEqual(saved.lines[2].players.team1, [
+  assert.deepEqual(saved.lines[0].players.team1, [
     "Durga Kalavakolanu",
     "Srinath Elitem",
   ]);
-  assert.deepEqual(saved.lines[2].players.team2, [
+  assert.deepEqual(saved.lines[0].players.team2, [
     "Vikas Reddy",
     "Vinod Reddy",
   ]);
-  saved.lines[0].players.team1 = ["Vikas"];
+  saved.lines[2].players.team1 = ["Satish"]; // Satish played D2.
   assert.equal(
     (
       await p.request.post(api, {
@@ -96,9 +110,9 @@ B2 vs B1
 B2 won 3-0
 S1: Vivek(B2) vs Volkan (B1): 8-4
 
-D1: Raja/Dinesh (B2) vs Rajib/Bernard(B1): 4-1,4-2
+D1: Vivek/Dinesh (B2) vs Volkan/Bernard (B1): 4-1,4-2
 
-D2: Vivek/Dinesh (B2) vs Volkan/Bernard (B1): 4-1,4-2`;
+D2: Raja/Dinesh (B2) vs Rajib/Bernard(B1): 4-1,4-2`;
   await p.goto(base + "/scoring.html");
   await p.fill("#passwordInput", "B2#");
   await p.press("#passwordInput", "Enter");
@@ -152,7 +166,7 @@ D2: Vivek/Dinesh (B2) vs Volkan/Bernard (B1): 4-1,4-2`;
     ],
     ["B", 1, "Team B2", 5, 0, 24, 10],
   );
-  assert.deepEqual(match.lines[1].players.team1, [
+  assert.deepEqual(match.lines[2].players.team1, [
     "Rajasekhar Mangalampally",
     "Dinesh Reddy Timmareddy",
   ]);
@@ -201,8 +215,8 @@ D2: Yogesh/Dinkar vs Manish/Biju: 4-2,4-1
 
 B4 vs B3
 S1: Ganesh vs Ravi: 8-6
-D1: Karthik/Dinesh vs Sankara/Anand: 0-4,4-1,1-0(10-5)
-D2: Karthik/Ganesh vs Sankara/Ravi: 2-4,4-2,1-0(10-5)`;
+D1: Karthik/Ganesh vs Sankara/Ravi: 2-4,4-2,1-0(10-5)
+D2: Karthik/Dinesh vs Sankara/Anand: 0-4,4-1,1-0(10-5)`;
   const post = (text, password = "test-bulk-only") =>
     p.request.post(api, {
       headers: { origin: base },
@@ -213,6 +227,7 @@ D2: Karthik/Ganesh vs Sankara/Ravi: 2-4,4-2,1-0(10-5)`;
     batch + "\n" + batch,
     batch.replace("Ganesh", "Unknown"),
     batch.replace("10-5", "5-10"),
+    batch.replace("S1: Ganesh", "S1: Dinesh"),
   ])
     assert.equal((await post(invalid)).status(), 422);
   const records = async () =>

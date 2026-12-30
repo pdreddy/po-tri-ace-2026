@@ -45,12 +45,36 @@ export default function PlayerPicker() {
       team +
         " vs " +
         opponent +
-        "\nS1: ? vs ?: [score]\nD1: ?/? vs ?/?: [score]\nD2: ?/? vs ?/?: [score]",
+        "\nD1: ?/? vs ?/?: [score]\nD2: ?/? vs ?/?: [score]\nS1: ? vs ?: [score]",
     );
   }
   const parsed = readRows(text);
+  const resolvedSide = (label, side) =>
+    parsed.rows
+      .find((r) => r.label === label)
+      ?.sides[side].map((p) => resolvePlayer(parsed.ids[side], p)) ?? [];
+  // D2 cannot repeat the D1 pair.
+  function repeatsPair(row, side, slot, name) {
+    if (row.label !== "D2") return false;
+    const d1 = resolvedSide("D1", side);
+    const partner = resolvePlayer(parsed.ids[side], row.sides[side][1 - slot]);
+    return partner && d1.includes(partner) && d1.includes(name);
+  }
   function choose(row, side, slot, value) {
     row.sides[side][slot] = value;
+    write(row);
+    // The player who sits out D2 plays singles.
+    const d2 = resolvedSide("D2", side);
+    const single = parsed.rows.find((r) => r.label === "S1");
+    if (row.label === "D2" && single && !d2.includes(null)) {
+      single.sides[side] = [
+        names(parsed.ids[side]).find((n) => !d2.includes(n)),
+      ];
+      write(single);
+    }
+    update(parsed.lines.join("\n"));
+  }
+  function write(row) {
     parsed.lines[row.index] =
       row.prefix +
       row.sides
@@ -59,7 +83,6 @@ export default function PlayerPicker() {
         )
         .join(" vs ") +
       row.suffix;
-    update(parsed.lines.join("\n"));
   }
   return (
     <section className="picker">
@@ -106,8 +129,8 @@ export default function PlayerPicker() {
       {parsed?.rows.length > 0 && (
         <>
           <p>
-            Check the matched names. Choose a replacement if needed. Winners are
-            calculated from scores.
+            Choose D1, then D2. Singles fills in with the player who sat out D2.
+            Winners are calculated from scores.
           </p>
           {parsed.rows.map((row) => (
             <div key={row.index} className="picker-row">
@@ -135,11 +158,13 @@ export default function PlayerPicker() {
                         {names(parsed.ids[i]).map((name) => (
                           <option
                             key={name}
-                            disabled={players.some(
-                              (other, k) =>
-                                k !== j &&
-                                resolvePlayer(parsed.ids[i], other) === name,
-                            )}
+                            disabled={
+                              players.some(
+                                (other, k) =>
+                                  k !== j &&
+                                  resolvePlayer(parsed.ids[i], other) === name,
+                              ) || repeatsPair(row, i, j, name)
+                            }
                           >
                             {name}
                           </option>

@@ -80,6 +80,25 @@ export default function Pagescoring() {
               </button>
             </div>
 
+            {isTriace2 ? (
+              <div className="scoring-box">
+                <strong>🎾 Lineup</strong>
+                <ul>
+                  <li>D1: any two players</li>
+                  <li>D2: the third player with either D1 player</li>
+                  <li>S1: the player who sat out D2</li>
+                </ul>
+                <strong>📊 Points</strong>
+                <ul>
+                  <li>3–0 win: +3, and −3 for the other team</li>
+                  <li>2–1 win: +1, and −1 for the other team</li>
+                  <li>
+                    Ties: game difference (straight-set doubles add 5), then
+                    singles game difference
+                  </li>
+                </ul>
+              </div>
+            ) : (
             <div className={"scoring-box"}>
               <strong>{"📊 TriAce Scoring System:"}</strong>
               <br />
@@ -95,6 +114,7 @@ export default function Pagescoring() {
                 "\n            • Singles Game Difference (3rd tiebreaker)\n        "
               }
             </div>
+            )}
 
             <div
               id={"deleteCard"}
@@ -139,7 +159,7 @@ export default function Pagescoring() {
                   className={"score-textarea"}
                   placeholder={
                     isTriace2
-                      ? "A2 vs A9\nS1: Durga vs Vikas 1-0(8-5) (won) A2\nS2: Satish vs Sivaji 0-1(6-8) (won) A9\nD1: Durga/Srinath vs Vikas/Vinod 4-2,2-4,4-1 (won) A2"
+                      ? "A2 vs A9\nD1: Durga/Srinath vs Vikas/Vinod: 4-2,2-4,1-0(10-7)\nD2: Satish/Srinath vs Sivaji/Vinod: 4-1,4-2\nS1: Durga vs Vikas: 6-8"
                       : "A1 vs A2\nS1: P1 vs P2 1-0(8-2) (won) A1\nS2: P2 vs P3 0-1(5-8) (won) A2\nD1: P1/P3 vs P1/P2 4-0,2-4,1-0 (won) A1"
                   }
                 />

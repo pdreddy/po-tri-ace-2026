@@ -74,13 +74,16 @@ The nine weekly rounds use Sunday deadlines from December 6, 2026 through Februa
 ### Season 2 score entry
 
 Unlock Score Entry, choose an opponent, and select Start scorecard. Select
-players from each team's roster. Replace [score] and the winner placeholders
-in the draft before submitting. Or paste the entire scorecard directly.
+players from each team's roster. Replace [score] in the draft before submitting. Or paste the entire scorecard directly.
 
     A2 vs A9
-    S1: Durga vs Vikas 1-0(8-5) (won) A2
-    S2: Satish vs Sivaji 0-1(6-8) (won) A9
-    D1: Durga/Srinath vs Vikas/Vinod 4-2,2-4,4-1 (won) A2
+    D1: Durga/Srinath vs Vikas/Vinod: 4-2,2-4,1-0(10-7)
+    D2: Satish/Srinath vs Sivaji/Vinod: 4-1,4-2
+    S1: Durga vs Vikas: 6-8
+
+Every match is two doubles and one singles. D2 cannot repeat the D1 pair, and
+S1 is the player who sat out D2. Single entry, Bulk Entry and the server all
+check this. Results saved earlier in another format stay valid and editable.
 
 Unique first names and full names are matched within each team, ignoring
 case and extra spaces. Review the expanded names in Live Preview. Use the
@@ -95,8 +98,8 @@ and a singles court followed by two doubles courts. For example
     B2 vs B1
     B2 won 3-0
     S1: Vivek(B2) vs Volkan (B1): 8-4
-    D1: Raja/Dinesh (B2) vs Rajib/Bernard(B1): 4-1,4-2
-    D2: Vivek/Dinesh (B2) vs Volkan/Bernard (B1): 4-1,4-2
+    D1: Vivek/Dinesh (B2) vs Volkan/Bernard (B1): 4-1,4-2
+    D2: Raja/Dinesh (B2) vs Rajib/Bernard(B1): 4-1,4-2
 
 Scores are in the order of the pairing. The preview checks the group and
 round if given, derives the court winners and compares the summary with

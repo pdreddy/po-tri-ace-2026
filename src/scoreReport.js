@@ -1,4 +1,4 @@
-import { validateLine } from "./playerValidation.js";
+import { validateLine, lineupErrors } from "./playerValidation.js";
 import { seasonSchedule } from "./seasonSchedule.js";
 
 const heading = /^(?:t?riace\s*2\s+)?group\s+([AB])(?:\s+round\s+(\d+))?$/i;
@@ -93,6 +93,15 @@ function court(row, ids) {
         throw Error("Check tiebreak points and winner.");
     }
     if (a === b) throw Error("A set cannot be tied.");
+    const high = Math.max(a, b);
+    if (
+      singles
+        ? high !== 8
+        : high !== 4 && !(i === 2 && high === 1 && tb)
+    )
+      throw Error(
+        "Use 8 games for singles, 4 for doubles or a deciding tiebreak such as 1-0(10-5).",
+      );
     if (a > b) sets1++;
     else sets2++;
     g1 += a;
@@ -128,7 +137,8 @@ function court(row, ids) {
   );
 }
 
-export function parseReport(text) {
+// anyLineup accepts results saved before the lineup rules, so they can be edited.
+export function parseReport(text, { anyLineup = false } = {}) {
   const draft = readRows(text);
   if (!draft)
     return {
@@ -162,12 +172,14 @@ export function parseReport(text) {
       errs.push(row.label + " · " + e.message);
     }
   }
-  const labels = rows
-    .map((r) => r.label)
-    .sort()
-    .join();
-  if (!["D1,D2,S1", "D1,S1,S2"].includes(labels))
-    errs.push("Include S1, D1 and either D2 or S2 exactly once.");
+  if (anyLineup) {
+    const labels = rows
+      .map((r) => r.label)
+      .sort()
+      .join();
+    if (!["D1,D2,S1", "D1,S1,S2"].includes(labels))
+      errs.push("Include S1, D1 and either D2 or S2 exactly once.");
+  } else if (res.length === rows.length) errs.push(...lineupErrors(res, ids));
   if (!errs.length && result) {
     const wins = res.filter((r) => r.winnerTeamNum === 1).length;
     if (

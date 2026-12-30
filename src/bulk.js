@@ -1,7 +1,8 @@
 import { parseReport } from "./scoreReport.js";
+import { lineupErrors } from "./playerValidation.js";
 import { scoreIndex } from "./week.js";
 
-export function previewBatch(text, existing) {
+export function previewBatch(text, existing, options) {
   const blocks = [];
   for (const line of text.split(/\r?\n/)) {
     if (!line.trim()) continue;
@@ -17,21 +18,7 @@ export function previewBatch(text, existing) {
   const saved = scoreIndex(existing),
     seen = new Set();
   return blocks.map((block) => {
-    const report = parseReport(block);
-    for (const line of report.res) {
-      for (const set of line.sets) {
-        const high = Math.max(set.team1, set.team2);
-        if (
-          line.type === "singles"
-            ? high !== 8
-            : high !== 4 && !(set.set === 3 && high === 1 && set.tieBreak)
-        )
-          report.errs.push(
-            line.label +
-              " · Use 8 games for singles, 4 for doubles or a deciding tiebreak such as 1-0(10-5).",
-          );
-      }
-    }
+    const report = parseReport(block, options);
     const key = [...report.ids].sort().join("-");
     report.block = block;
     if (key && saved.has(key)) {
@@ -45,8 +32,8 @@ export function previewBatch(text, existing) {
   });
 }
 
-export function mergeBatch(text, existing, stats = {}) {
-  const reports = previewBatch(text, existing);
+export function mergeBatch(text, existing, stats = {}, options) {
+  const reports = previewBatch(text, existing, options);
   if (!reports.length || reports.length > 72)
     throw Error("Enter 1 to 72 matches.");
   stats.skipped = reports.filter((r) => r.skipped).length;
@@ -116,9 +103,15 @@ export function addSingle(existing, id, record) {
   return { ...existing, [id]: record };
 }
 
+// Results saved before the lineup rules stay editable in their old format.
+export function editOptions({ t1, t2, lines }) {
+  const ids = [t1, t2].map((t) => t.slice(5));
+  return { anyLineup: lineupErrors(lines, ids).length > 0 };
+}
+
 export function editScore(existing, id, text) {
   const original = existing[id];
-  const records = Object.values(mergeBatch(text, {}));
+  const records = Object.values(mergeBatch(text, {}, {}, editOptions(original)));
   const [next] = records;
   if (
     records.length !== 1 ||

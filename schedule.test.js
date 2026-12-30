@@ -1,3 +1,5 @@
+import { parseReport } from "./src/scoreReport.js";
+import { mergeBatch, editScore } from "./src/bulk.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { seasonSchedule } from "./src/seasonSchedule.js";
@@ -68,4 +70,36 @@ test("scores match either fixture order and do not double-count manual flags", (
     "Completed",
   );
   assert.equal(fixtureResult(new Map(), {}, "date", "B1", "B2").done, false);
+});
+
+test("round robin lineups follow the rules", () => {
+  const good = `B2 vs B1
+D1: Vivek/Raja vs Rajib/Bernard: 4-1,4-1
+D2: Vivek/Dinesh vs Volkan/Bernard: 4-1,1-4,4-2
+S1: Raja vs Rajib: 8-7(7-5)`;
+  const errors = (text) => parseReport(text).errs.join(" ");
+  assert.equal(errors(good), "");
+  assert.match(
+    errors(good.replace("D2: Vivek/Dinesh", "D2: Raja/Vivek")),
+    /B2 used the same pair/,
+  );
+  assert.match(
+    errors(good.replace("S1: Raja", "S1: Dinesh")),
+    /B2 singles must be Rajasekhar Mangalampally/,
+  );
+  assert.match(
+    errors(good.replace("D1:", "DX:").replace("D2:", "D1:").replace("DX:", "D2:")),
+    /look swapped/,
+  );
+  assert.match(errors(good.replace(/D2: .*/, "S2: Vivek vs Volkan: 8-1")), /D1, D2 and S1/);
+  assert.match(errors(good.replace("8-7(7-5)", "9-7")), /Use 8 games/);
+
+  // A result saved in the old format can be corrected, a new one cannot be saved.
+  const old = good.replace(/D2: .*/, "S2: Dinesh vs Volkan: 8-1");
+  assert.throws(() => mergeBatch(old, {}), /D1, D2 and S1/);
+  const lines = parseReport(old, { anyLineup: true }).res;
+  const saved = { a: { t1: "Team B2", t2: "Team B1", lines, ts: 1 } };
+  assert.equal(editScore(saved, "a", old.replace("8-1", "8-3")).a.lines[1].g2, 3);
+  const valid = { a: { ...saved.a, lines: parseReport(good).res } };
+  assert.throws(() => editScore(valid, "a", old), /D1, D2 and S1/);
 });

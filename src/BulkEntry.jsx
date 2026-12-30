@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { previewBatch, scoreText } from "./bulk";
+import { previewBatch, scoreText, editOptions } from "./bulk";
 import { storageKey, ref, backend } from "./store";
 
 async function submit(password, text, id, original) {
@@ -32,7 +32,9 @@ export default function BulkEntry() {
     setEditing(id);
     setDraft(id ? scoreText(records[id]) : "");
   }
-  const reports = previewBatch(editing ? draft : text, editing ? {} : existing);
+  const reports = editing
+    ? previewBatch(draft, {}, editOptions(original))
+    : previewBatch(text, existing);
   const fresh = reports.filter((r) => !r.skipped);
   const ready =
     fresh.length &&
