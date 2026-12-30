@@ -1,3 +1,47 @@
+import fixtureStyles from "./fixtures.css";
+function TeamPanel({ id, side }) {
+  const team = roster[id];
+  const rating = (value) => value?.toFixed(2) ?? "—";
+  return (
+    <section className="fixture-side" aria-label={side + " team " + id}>
+      <div className="fixture-title">
+        <b>{id}</b>
+        {side}
+        <span>
+          Combined <strong>{rating(team.combined)}</strong>
+        </span>
+      </div>
+      {team.players.map((player) => (
+        <div key={player.role} className="fixture-player">
+          <span title={player.role}>
+            {player.role === "Captain" ? (
+              <strong>{player.name}</strong>
+            ) : (
+              player.name
+            )}
+          </span>
+          <strong aria-label={"Rating " + rating(player.rating)}>
+            {rating(player.rating)}
+          </strong>
+          <span aria-label={"PPRC " + rating(player.pprc)}>
+            {rating(player.pprc)}
+          </span>
+        </div>
+      ))}
+    </section>
+  );
+}
+function RoundHeading({ date }) {
+  const [round, range, due] = date.split(" · ");
+  return (
+    <div className="fixture-round">
+      <span>Round</span>
+      <b>{round.split(" ")[1]}</b>
+      <strong>{range}</strong>
+      <span>{due}</span>
+    </div>
+  );
+}
 import { seasonSchedule } from "./seasonSchedule";
 import roster from "./triace2.json";
 import React, { useState, useEffect } from "react";
@@ -76,13 +120,21 @@ export default function Schedule({ group, fixtures, css }) {
           const key = matchKey(date, home, away);
           const done = !!results[key],
             state = done ? "completed" : "pending";
-          const label = done ? "✅ COMPLETED" : "⏳ PENDING";
+          const label = done ? "Completed" : "Pending";
           return (
             <div className="match-item" key={key}>
-              <div className="match-teams">
-                <span className="home-team">{teamLabel(home)} (Home)</span>
-                <span className="away-team">{teamLabel(away)} (Away)</span>
-              </div>
+              {current ? (
+                <div className="fixture-pair">
+                  <TeamPanel id={home} side="Home" />
+                  <span className="fixture-vs">VS</span>
+                  <TeamPanel id={away} side="Away" />
+                </div>
+              ) : (
+                <div className="match-teams">
+                  <span className="home-team">{teamLabel(home)} (Home)</span>
+                  <span className="away-team">{teamLabel(away)} (Away)</span>
+                </div>
+              )}
               <div className="match-status">
                 {[home, away, "ADMIN"].includes(account) ? (
                   <button
@@ -106,8 +158,8 @@ export default function Schedule({ group, fixtures, css }) {
     );
   }
   return (
-    <main className="container">
-      <style>{css}</style>
+    <main className={current ? "container team-schedule" : "container"}>
+      <style>{css + fixtureStyles}</style>
       <section className="page-header">
         <h1>Group {group} schedule</h1>
         <p>
@@ -180,6 +232,11 @@ export default function Schedule({ group, fixtures, css }) {
                   (month === "all" || month === id) && (
                     <div className="month-section" key={id}>
                       <div className="month-header">{m.name.toUpperCase()}</div>
+                      {current && (
+                        <div className="fixture-key">
+                          Captain in bold · Rating / PPRC · — Unrated
+                        </div>
+                      )}
                       {m.weeks.filter(showWeek).map((w) => (
                         <div
                           key={w.date}
@@ -192,14 +249,18 @@ export default function Schedule({ group, fixtures, css }) {
                                 : "")
                           }
                         >
-                          <div className="sunday-header">
-                            <div className="sunday-date">
-                              {w.date}
-                              {w.buffer && !current
-                                ? " — BUFFER (No Matches) 🛑"
-                                : ""}
+                          {current && !w.buffer ? (
+                            <RoundHeading date={w.date} />
+                          ) : (
+                            <div className="sunday-header">
+                              <div className="sunday-date">
+                                {w.date}
+                                {w.buffer && !current
+                                  ? " — BUFFER (No Matches) 🛑"
+                                  : ""}
+                              </div>
                             </div>
-                          </div>
+                          )}
                           {!w.buffer &&
                             (w.rounds || [w]).map((r) => (
                               <React.Fragment key={r.round || w.date}>
@@ -213,7 +274,8 @@ export default function Schedule({ group, fixtures, css }) {
                             (team === "all" || team === w.bye) &&
                             status === "all" && (
                               <div className="bye-notice">
-                                Bye: {teamLabel(w.bye)}
+                                Bye week for {teamLabel(w.bye)}. No match this
+                                round.
                               </div>
                             )}
                         </div>
