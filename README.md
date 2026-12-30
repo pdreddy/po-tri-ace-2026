@@ -41,9 +41,7 @@ and a temporary SQLite season. They never access Firebase or the active season.
 ## TriAce 2
 
 On macOS or Linux run `npm run triace2:local` to use data/triace2.sqlite.
-Team slots A1–A9 and B1–B9 start with pending rosters. The CSV is a
-collection template. Populate src/triace2.json with team IDs mapped to
-arrays of player names, then rebuild. The previous season stays separate.
+The triace2 roster in src/triace2.json contains 18 teams and 54 players. Missing ratings are null. The Teams page shows the supplied group averages. The group B total is incomplete. Firebase mode initializes /triace2/teams only when absent. Existing cloud rosters are preserved. The display uses the bundled roster. Firebase Analytics runs only in supported browsers in Firebase mode.
 
 ### Shared Firebase season
 

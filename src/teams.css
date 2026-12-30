@@ -485,3 +485,30 @@ tbody tr:hover {
     color: var(--muted);
   }
 }
+.roster-summary {
+  margin: 0.5rem 0 1rem;
+  color: var(--muted);
+}
+.roster-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+  margin: 0.4rem 0;
+}
+.roster-line small {
+  min-width: 4rem;
+  color: var(--muted);
+}
+.roster-line span {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 720px) {
+  .roster-line {
+    display: grid;
+    gap: 0.1rem;
+    margin-bottom: 0.8rem;
+  }
+}

@@ -3,7 +3,8 @@ import test from "node:test";
 import { connectFirebase, firebaseRoot } from "./firebase.js";
 test("only initializes an empty triace2 and scopes reads, writes and deletes", async () => {
   const writes = [];
-  let metadata = null;
+  let metadata = null,
+    teams = null;
   const mock = async (url, options) => {
     const u = new URL(url);
     if (u.hostname === "identitytoolkit.googleapis.com")
@@ -11,6 +12,13 @@ test("only initializes an empty triace2 and scopes reads, writes and deletes", a
     assert.equal(u.hostname, "koc2-20fb8-default-rtdb.firebaseio.com");
     assert.equal(u.searchParams.get("auth"), "mock");
     assert.match(u.pathname, /^\/triace2(\/.*)?\.json$/);
+    if (u.pathname === "/triace2/teams.json") {
+      if (options.method === "GET") return Response.json(teams);
+      assert.equal(options.headers["if-match"], "null_etag");
+      teams = JSON.parse(options.body);
+      assert.equal(Object.keys(teams).length, 18);
+      assert.equal(teams.B9.players[2].rating, null);
+    }
     if (options.method === "GET") return Response.json(metadata);
     writes.push([options.method, u.pathname]);
     if (u.pathname === "/triace2/metadata.json") {
@@ -26,6 +34,7 @@ test("only initializes an empty triace2 and scopes reads, writes and deletes", a
   await assert.rejects(api({ key: "regular/../../old", value: null }));
   assert.deepEqual(writes, [
     ["PUT", "/triace2/metadata.json"],
+    ["PUT", "/triace2/teams.json"],
     ["PUT", "/triace2/regular/123.json"],
     ["DELETE", "/triace2/regular/123.json"],
   ]);

@@ -1,3 +1,4 @@
+import { isTriace2 } from "./roster";
 import React from "react";
 import css from "./teams.css";
 import mount from "./teams.js";
@@ -22,6 +23,12 @@ export default function Pageteams() {
                 <span className={"group-badge a"}>{"GROUP A"}</span>
                 {" Standings"}
               </h2>
+              {isTriace2 && (
+                <p className="roster-summary">
+                  9 teams · Reported average 14.8 ·{" "}
+                  <a href="schedule.html">Open schedule</a>
+                </p>
+              )}
               <div className={"table-container"}>
                 <table className={"standings-table responsive-table"}>
                   <thead>
@@ -61,6 +68,12 @@ export default function Pageteams() {
                 <span className={"group-badge b"}>{"GROUP B"}</span>
                 {" Standings"}
               </h2>
+              {isTriace2 && (
+                <p className="roster-summary">
+                  9 teams · Reported average 14.9 ·{" "}
+                  <a href="schedule-b.html">Open schedule</a>
+                </p>
+              )}
               <div className={"table-container"}>
                 <table className={"standings-table responsive-table"}>
                   <thead>

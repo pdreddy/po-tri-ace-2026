@@ -22,7 +22,6 @@ export default function mount(stage) {
     }
   }
 
-
   const allTeams = [...groupA, ...groupB];
   const TEAM_PASSWORDS = {};
   allTeams.forEach((t) => {
@@ -628,6 +627,18 @@ export default function mount(stage) {
 
   let isAdminMode = false;
 
+  function ratings(team) {
+    if (!team.details) return team.players.join(", ");
+    const number = (n) => n?.toFixed(2) ?? "—";
+    return (
+      team.details.players
+        .map(
+          (p) =>
+            `<div class="roster-line"><small>${p.role}</small><strong>${p.name}</strong><span>${number(p.rating)} · PPRC ${number(p.pprc)}</span></div>`,
+        )
+        .join("") + `<strong>Combined ${number(team.details.combined)}</strong>`
+    );
+  }
   function renderTeamLists() {
     const teamTableA = document.getElementById("teamTableA");
     const teamTableB = document.getElementById("teamTableB");
@@ -639,7 +650,7 @@ export default function mount(stage) {
           <tr>
             <td class="rank-cell" data-label="#">${i + 1}</td>
             <td class="team-cell" data-label="Team">${t.abbreviation}</td>
-            <td data-label="Players" style="text-align:left;padding-left:1rem;">${t.players.join(", ")}</td>
+            <td data-label="Players" style="text-align:left;padding-left:1rem;">${ratings(t)}</td>
             <td data-label="Balls Collected" style="text-align:center;">
               <input type="number" id="balls_${t.abbreviation}" 
                      min="0" max="100" value="0"
@@ -670,7 +681,7 @@ export default function mount(stage) {
           <tr>
             <td class="rank-cell" data-label="#">${i + 1}</td>
             <td class="team-cell" data-label="Team">${t.abbreviation}</td>
-            <td data-label="Players" style="text-align:left;padding-left:1rem;">${t.players.join(", ")}</td>
+            <td data-label="Players" style="text-align:left;padding-left:1rem;">${ratings(t)}</td>
             <td data-label="Balls Collected" style="text-align:center;">
               <input type="number" id="balls_${t.abbreviation}" 
                      min="0" max="100" value="0"

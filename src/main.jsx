@@ -80,3 +80,19 @@ createRoot(document.getElementById("root")).render(
     <Page />
   </>,
 );
+
+if (backend === "Firebase") {
+  Promise.all([
+    import("firebase/app"),
+    import("firebase/analytics"),
+    import("../firebase.config.json"),
+  ])
+    .then(
+      async ([{ initializeApp }, { getAnalytics, isSupported }, config]) => {
+        const { path, ...options } = config.default;
+        const app = initializeApp(options);
+        if (await isSupported()) getAnalytics(app);
+      },
+    )
+    .catch(() => console.warn("Firebase Analytics unavailable"));
+}

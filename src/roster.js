@@ -93,14 +93,18 @@ const previousB = [
   },
 ];
 
+export const isTriace2 = season === "triace2";
 function roster(previous) {
   return previous.map(({ name, abbreviation, players: original }) => ({
     name,
     abbreviation,
+    details: isTriace2 ? players[abbreviation] : null,
     tier: tier(name) || "GROUP_" + abbreviation[0],
     players:
-      backend === "Firebase" || season === "triace2"
-        ? (players[abbreviation] ?? ["Roster pending"])
+      backend === "Firebase" || isTriace2
+        ? isTriace2
+          ? players[abbreviation].players.map((p) => p.name)
+          : ["Roster pending"]
         : original,
   }));
 }

@@ -1,3 +1,4 @@
+import roster from "./src/triace2.json" with { type: "json" };
 // The public web API key identifies the original tournament Firebase project.
 // Access is controlled by Firebase Auth and Realtime Database rules.
 import config from "./firebase.config.json" with { type: "json" };
@@ -96,6 +97,15 @@ export async function connectFirebase(send = fetch, settings = config) {
     );
     if ((await call("/metadata")) === null)
       throw Error("Firebase season setup could not be verified");
+  }
+  if (season === "triace2" && (await call("/teams")) === null) {
+    await call("/teams", "PUT", roster, true);
+    const uploaded = await call("/teams");
+    if (
+      !uploaded ||
+      !Object.keys(roster).every((id) => uploaded[id]?.players?.length === 3)
+    )
+      throw Error("Could not verify all 18 teams in /triace2/teams");
   }
   return async (change) => {
     if (change) {
