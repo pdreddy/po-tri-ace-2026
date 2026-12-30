@@ -211,14 +211,17 @@ export default function Pageteams() {
               <input
                 type={"password"}
                 id={"adminAccessCode"}
-                placeholder={"Admin password to edit"}
-                aria-label="Admin password"
+                placeholder={"Team password"}
+                aria-label="Team password"
                 className={"access-input"}
                 style={{ minWidth: "200px" }}
               />
               <button className={"btn"} id={"unlockAdminBtn"}>
-                {"Unlock edit mode"}
+                {"Edit my team"}
               </button>
+              <p className="edit-hint">
+                Captains can update balls and fees for their own team only.
+              </p>
             </div>
             <div
               id={"adminUnlockControls"}
@@ -231,9 +234,10 @@ export default function Pageteams() {
                 flexWrap: "wrap",
               }}
             >
-              <span style={{ fontWeight: "700", color: "var(--groupA)" }}>
-                {"✅ Edit Mode Active"}
-              </span>
+              <span
+                id="editModeLabel"
+                style={{ fontWeight: "700", color: "var(--groupA)" }}
+              />
               <button className={"btn secondary"} id={"lockAdminBtn"}>
                 {"🔒 Lock"}
               </button>

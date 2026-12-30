@@ -101,11 +101,12 @@ function safe(value) {
 }
 
 // Admin may write anything the API accepts. A team may only add its own new
-// result or change the completion flag on its own fixture.
+// result, change the completion flag on its own fixture, or update its own
+// balls and fees.
 export function authorize(role, key, value) {
   if (!role) throw fail(401, "Session expired. Unlock with your password again.");
   if (role === "ADMIN") return value;
-  const [table, id] = key.split("/");
+  const [table, id, field] = key.split("/");
   if (table === "regular" && value && typeof value === "object") {
     const teams = [value.t1, value.t2];
     if (
@@ -118,6 +119,11 @@ export function authorize(role, key, value) {
   if (table === "Schedule" || table === "ScheduleB") {
     const pair = id.match(/_([AB][1-9])_vs_([AB][1-9])$/);
     if (typeof value === "boolean" && pair?.slice(1).includes(role)) return value;
+  }
+  if (table === "TeamData" && id === role) {
+    if (field === "fees" && typeof value === "boolean") return value;
+    if (field === "balls" && Number.isInteger(value) && value >= 0 && value <= 100)
+      return value;
   }
   throw fail(403, "Not allowed for team " + role + ".");
 }

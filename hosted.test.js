@@ -34,12 +34,17 @@ test("teams only write their own results and fixtures", () => {
     ["A1", "regular/x", null],
     ["A1", "regular/x", { ...match, win: "<img src=x>" }],
     ["A1", "playoff/x", match],
-    ["A1", "TeamData/A1/fees", true],
+    ["A1", "TeamData/A2/fees", true],
+    ["A1", "TeamData/A1/fees", null],
+    ["A1", "TeamData/A1/balls", 101],
+    ["A1", "TeamData/A1/balls", "3"],
     ["A3", "Schedule/Dec_6_A1_vs_A2", true],
     ["A1", "Schedule/Dec_6_A1_vs_A2", "<b>"],
   ])
     assert.throws(() => authorize(role, key, value), { status: 403 }, key);
   assert.throws(() => authorize(undefined, "regular/x", match), { status: 401 });
+  assert.equal(authorize("A1", "TeamData/A1/fees", true), true);
+  assert.equal(authorize("A1", "TeamData/A1/balls", 3), 3);
   assert.equal(authorize("ADMIN", "regular/x", null), null);
 });
 
@@ -115,7 +120,8 @@ test("hosted server accepts public hosts and checks every write", async () => {
     assert.equal((await call(api, flag, { cookie: a1 })).status, 200);
     assert.deepEqual(JSON.parse((await call(api)).text), { Schedule: { Dec_6_A1_vs_A2: true } });
     const fees = { key: "TeamData/A1/fees", value: true };
-    assert.equal((await call(api, fees, { cookie: a1 })).status, 403);
+    assert.equal((await call(api, fees, { cookie: a3 })).status, 403);
+    assert.equal((await call(api, fees, { cookie: a1 })).status, 200);
     assert.equal((await call(api, fees, { cookie: admin })).status, 200);
     const bulk = { action: "bulk", password: codes.ADMIN };
     assert.equal((await call(api, bulk)).status, 200);

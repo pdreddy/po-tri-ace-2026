@@ -101,12 +101,8 @@ main .balls-input {
   border: 1px solid var(--line);
   border-radius: 8px;
 }
-main .balls-input:read-only {
-  background: transparent;
-  border-color: transparent;
-  color: var(--text);
-}
-main .fees-toggle-btn {
+main :is(.fees-toggle-btn, .fees-status) {
+  display: inline-block;
   min-width: 80px;
   padding: 6px 14px;
   border: 1px solid #a45252;
@@ -117,14 +113,19 @@ main .fees-toggle-btn {
   cursor: pointer;
   opacity: 1;
 }
-main .fees-toggle-btn[data-paid="true"] {
+main :is(.fees-toggle-btn, .fees-status)[data-paid="true"] {
   background: #0f3a30;
   border-color: #2b8a6c;
   color: #9ff0d0;
 }
-main .fees-toggle-btn:disabled {
-  min-height: 0;
+main .fees-status {
   cursor: default;
+  font-size: 13px;
+}
+main .edit-hint {
+  width: 100%;
+  font-size: 13px;
+  color: var(--muted);
 }
 
 /* Rules */

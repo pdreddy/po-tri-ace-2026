@@ -76,7 +76,7 @@ test("Netlify function reports missing setup, then signs in and saves", async ()
   const saved = await call(api, flag, { cookie });
   assert.deepEqual(await saved.json(), { Schedule: { Dec_6_A1_vs_A2: true } });
   assert.equal(
-    (await call(api, { key: "TeamData/A1/fees", value: true }, { cookie })).status,
+    (await call(api, { key: "TeamData/A2/fees", value: true }, { cookie })).status,
     403,
   );
 });

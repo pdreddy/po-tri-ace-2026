@@ -173,8 +173,8 @@ View the codes and send each captain only their own:
 
 ADMIN is also the Bulk Entry password. The local codes such as A1# do not work
 online. To change codes, add a new secret version and deploy again. That signs
-everyone out. Teams can add their own results and mark their own fixtures. Edits,
-deletes, fees and balls need the admin code.
+everyone out. Teams can add their own results, mark their own fixtures and
+update their own balls and fees. Edits and deletes need the admin code.
 
 ### Close direct database access
 

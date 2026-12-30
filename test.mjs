@@ -81,8 +81,18 @@ try {
     }
   }
   await goto("teams");
+  const editable = () =>
+    p.locator("[id^=balls_]:is(input), [id^=fees_]:is(button)").count();
+  assert.equal(await editable(), 0); // Read-only until unlocked.
   await admin("unlockAdminBtn");
-  await p.waitForTimeout(200);
+  await p.waitForSelector("input#balls_B9");
+  assert.equal(await editable(), 36);
+  await p.click("#lockAdminBtn");
+  assert.equal(await editable(), 0);
+  await p.fill("#adminAccessCode", "A1#");
+  await p.click("#unlockAdminBtn");
+  await p.waitForSelector("input#balls_A1");
+  assert.equal(await editable(), 2); // Only the captain's own row.
   await write("#fees_A1");
   await p.fill("#balls_A1", "3");
   await p.press("#balls_A1", "Tab");
@@ -90,7 +100,7 @@ try {
   assert.deepEqual((await data()).TeamData.A1, { balls: 3, fees: true });
   await p.reload();
   await p.waitForFunction(
-    () => document.querySelector("#balls_A1")?.value === "3",
+    () => document.querySelector("#balls_A1")?.textContent === "3",
   );
   for (const route of ["scorecard", "scoring"]) {
     await goto(route);

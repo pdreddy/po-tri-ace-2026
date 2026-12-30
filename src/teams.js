@@ -609,7 +609,9 @@ export default function mount() {
     panel.classList.toggle("open", !expanded);
   });
 
-  let isAdminMode = false;
+  // "ADMIN" edits every team. A captain edits only their own.
+  let editor = null;
+  const canEdit = (id) => editor === "ADMIN" || editor === id;
 
   function ratings(team) {
     if (!team.details) return team.players.join(", ");
@@ -631,15 +633,22 @@ export default function mount() {
         <td class="team-cell" data-label="Team">${id}</td>
         <td class="roster-cell" data-label="Players">${ratings(t)}</td>
         <td data-label="Balls Collected">
-          <input type="number" id="balls_${id}" class="balls-input"
-                 aria-label="Balls collected from ${id}" min="0" max="100" value="0"
-                 onchange="saveTeamData('${id}', 'balls', this.value)"
-                 ${isAdminMode ? "" : "readonly"}>
+          ${
+            canEdit(id)
+              ? `<input type="number" id="balls_${id}" class="balls-input"
+                   aria-label="Balls collected from ${id}" min="0" max="100" value="0"
+                   onchange="saveTeamData('${id}', 'balls', this.value)">`
+              : `<strong id="balls_${id}">0</strong>`
+          }
         </td>
         <td data-label="Fees Status">
-          <button id="fees_${id}" onclick="toggleFees('${id}')"
-                  class="fees-toggle-btn" aria-label="Fees for ${id}: unpaid"
-                  data-paid="false" ${isAdminMode ? "" : "disabled"}>Unpaid</button>
+          ${
+            canEdit(id)
+              ? `<button id="fees_${id}" onclick="toggleFees('${id}')"
+                   class="fees-toggle-btn" aria-label="Fees for ${id}: unpaid"
+                   data-paid="false">Unpaid</button>`
+              : `<span id="fees_${id}" class="fees-status" data-paid="false">Unpaid</span>`
+          }
         </td>
       </tr>`;
   }
@@ -660,13 +669,14 @@ export default function mount() {
     const label = paid ? "Paid" : "Unpaid";
     btn.dataset.paid = String(paid);
     btn.textContent = label;
-    btn.setAttribute(
-      "aria-label",
-      "Fees for " + teamAbbr + ": " + label.toLowerCase(),
-    );
+    if (btn.matches("button"))
+      btn.setAttribute(
+        "aria-label",
+        "Fees for " + teamAbbr + ": " + label.toLowerCase(),
+      );
   }
   function toggleFees(teamAbbr) {
-    if (!isAdminMode) return;
+    if (!canEdit(teamAbbr)) return;
 
     const btn = document.getElementById("fees_" + teamAbbr);
     const isPaid = btn.dataset.paid === "true";
@@ -680,7 +690,9 @@ export default function mount() {
   function saveTeamData(teamAbbr, field, value) {
     const teamDataRef = store.ref("TeamData/" + teamAbbr + "/" + field);
     teamDataRef
-      .set(field === "balls" ? parseInt(value) || 0 : value)
+      .set(field === "balls"
+          ? Math.min(100, Math.max(0, parseInt(value) || 0))
+          : value)
       .then(() => {
         console.log("Saved:", teamAbbr, field, value);
       })
@@ -702,7 +714,8 @@ export default function mount() {
           const feesBtn = document.getElementById("fees_" + teamAbbr);
 
           if (ballsInput && teamData.balls !== undefined) {
-            ballsInput.value = teamData.balls;
+            if (ballsInput.matches("input")) ballsInput.value = teamData.balls;
+            else ballsInput.textContent = teamData.balls;
           }
 
           if (feesBtn && teamData.fees !== undefined) {
@@ -716,23 +729,24 @@ export default function mount() {
   // Admin unlock functionality
   document.getElementById("unlockAdminBtn").addEventListener("click", async () => {
     const code = document.getElementById("adminAccessCode").value;
-    if (await store.login(code, true)) {
-      isAdminMode = true;
+    const role = await store.login(code);
+    if (role) {
+      editor = role;
+      document.getElementById("editModeLabel").textContent =
+        role === "ADMIN" ? "Editing all teams" : "Editing team " + role;
       document.getElementById("adminLockControls").classList.add("hidden");
       document.getElementById("adminUnlockControls").classList.remove("hidden");
       renderTeamLists();
-      alert("✅ Admin edit mode enabled");
     }
   });
 
   document.getElementById("lockAdminBtn").addEventListener("click", () => {
     store.logout();
-    isAdminMode = false;
+    editor = null;
     document.getElementById("adminLockControls").classList.remove("hidden");
     document.getElementById("adminUnlockControls").classList.add("hidden");
     document.getElementById("adminAccessCode").value = "";
     renderTeamLists();
-    alert("🔒 Edit mode locked");
   });
 
   function renderAll() {
