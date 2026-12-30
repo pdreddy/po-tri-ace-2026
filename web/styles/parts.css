@@ -162,7 +162,7 @@ textarea { font: 16px/1.6 ui-monospace, Menlo, Consolas, monospace; resize: vert
 }
 .save-bar .feedback { flex-basis: 100%; }
 .previews > li { border-top: 1px solid var(--line); padding: 10px 0; }
-@media (max-width: 1020px) {
+@media (max-width: 1130px) {
   .save-bar { bottom: calc(63px + env(safe-area-inset-bottom)); }
 }
 @media (max-width: 600px) {

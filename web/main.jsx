@@ -7,6 +7,7 @@ import Layout from "./components/Layout.jsx";
 import { startAnalytics } from "./lib/analytics.js";
 import { startApp } from "./lib/install.js";
 import Home from "./pages/Home.jsx";
+import Performance from "./pages/Performance.jsx";
 import Playoffs from "./pages/Playoffs.jsx";
 import Results from "./pages/Results.jsx";
 import Rules from "./pages/Rules.jsx";
@@ -25,6 +26,7 @@ const pages = {
   scoring: ["Enter score", Score],
   scorecard: ["Enter score", Score],
   history: ["Results", Results],
+  performance: ["Performance", Performance],
   teams: ["Teams", Teams],
   rules: ["Rules", Rules],
 };

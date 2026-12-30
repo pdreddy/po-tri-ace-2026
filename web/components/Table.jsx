@@ -1,9 +1,8 @@
 // Group table with the playoff tiers marked.
 import React from "react";
 import { ShareStandings } from "./Share.jsx";
-import { TeamLabel } from "./ui.jsx";
+import { TeamLabel, signed } from "./ui.jsx";
 
-const signed = (n) => (n > 0 ? "+" + n : String(n).replace("-", "−"));
 export default function Table({ group, rows, seeds, mine }) {
   const tier = (id) => {
     const place = seeds.teams.indexOf(id);

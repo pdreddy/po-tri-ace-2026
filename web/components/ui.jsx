@@ -10,6 +10,7 @@ const paths = {
   standings: "M5 20v-8M12 20V4M19 20v-5",
   playoffs: "M8 4h8v5a4 4 0 0 1-8 0zM8 6H4c0 3 1.5 5 4 5M16 6h4c0 3-1.5 5-4 5M12 13v4M8 20h8",
   results: "M5 4h14v16H5zM9 9h6M9 13h6M9 17h3",
+  performance: "M3 17l6-6 4 4 8-9M15 6h6v6",
   teams: "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14.5a6 6 0 0 1 3.5 5.5",
   rules: "M12 6c-2-2-5-2-8-2v14c3 0 6 0 8 2 2-2 5-2 8-2V4c-3 0-6 0-8 2zM12 6v14",
   more: "M4 7h16M4 12h16M4 17h16",
@@ -19,6 +20,7 @@ const paths = {
   share: "M4 20l1.2-4A8 8 0 1 1 8.2 19zM9 9c0 3.5 2.5 6 6 6M9 9l1.5-.5M15 15l.5-1.5",
   close: "M6 6l12 12M18 6 6 18",
 };
+export const signed = (n) => (n > 0 ? "+" + n : String(n).replace("-", "−"));
 export const Icon = ({ name }) => (
   <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
     <path d={paths[name]} />

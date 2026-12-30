@@ -1,7 +1,7 @@
 // The one HTML page. The script picks the content from the address.
 export const pages = [
   "index", "schedule", "schedule-b", "standings", "playoffs",
-  "scoring", "scorecard", "history", "teams", "rules",
+  "scoring", "scorecard", "history", "performance", "teams", "rules",
 ];
 export const pageHtml = (backend) => `<!doctype html>
 <html lang="en">

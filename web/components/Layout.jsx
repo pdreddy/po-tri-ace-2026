@@ -15,6 +15,7 @@ const links = [
   ["playoffs", "Playoffs", "playoffs"],
   ["scoring", "Enter score", "score"],
   ["history", "Results", "results"],
+  ["performance", "Performance", "performance"],
   ["teams", "Teams", "teams"],
   ["rules", "Rules", "rules"],
 ];

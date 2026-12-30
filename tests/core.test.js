@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { countedGames } from "../core/games.js";
+import { playerStats, rankPlayers, teamGrid } from "../core/performance.js";
 import {
   playoffSeeds, playoffState, readPlayoff, removePlayoff, savePlayoff,
 } from "../core/playoffs.js";
@@ -295,4 +296,34 @@ https://site/history.html`,
   const link = new URL(whatsappLink(table));
   assert.equal(link.origin + link.pathname, "https://wa.me/");
   assert.equal(link.searchParams.get("text"), table);
+});
+test("performance counts courts for players and teams", () => {
+  const card =
+    "A9 vs A2\nD1: Vikas/Vinod vs Durga/Srinath: 2-4,4-2,0-1(7-10)\n" +
+    "D2: Sivaji/Vinod vs Satish/Srinath: 1-4,3-4\nS1: Vikas vs Durga: 8-6";
+  const season = summarize({
+    results: mergeBatch(card, {}), playoffs: {}, completed: {}, teams: {},
+  });
+  const players = playerStats(season.latest);
+  assert.equal(players.length, 54);
+  const find = (first) => players.find((p) => p.name.startsWith(first));
+  // Durga won D1 on a tiebreak, 6-6 in games, and lost S1 6-8.
+  assert.deepEqual(find("Durga").doubles, { won: 1, lost: 0, games: 0 });
+  assert.deepEqual(find("Durga").singles, { won: 0, lost: 1, games: -2 });
+  assert.deepEqual(find("Durga").all, { won: 1, lost: 1, games: -2 });
+  assert.deepEqual(find("Srinath").all, { won: 2, lost: 0, games: 4 });
+
+  const all = rankPlayers(players, "all");
+  assert.deepEqual([all[0].name, all[0].place, all[0].percent], ["Srinath Elitem", 1, 100]);
+  assert.deepEqual([all[6].place, all[6].percent], [null, null]);
+  assert.deepEqual(
+    rankPlayers(players, "singles").slice(0, 2).map((p) => p.name),
+    ["Vikas Reddy", "Durga Kalavakolanu"],
+  );
+  const grid = teamGrid(season.matches, "A");
+  const cell = (a, b) => grid.find((r) => r.team === a).cells.find((c) => c.team === b);
+  assert.deepEqual(cell("A2", "A9").score, [2, 1]);
+  assert.deepEqual(cell("A9", "A2").score, [1, 2]);
+  assert.equal(cell("A1", "A2").score, null);
+  assert.equal(cell("A2", "A2").self, true);
 });

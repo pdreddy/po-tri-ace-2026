@@ -175,6 +175,18 @@ await withSite(async ({ page, api, as, open, signIn, fits }) => {
   const b2 = (await page.innerText('.singles-days [data-team="B2"]')).replace(/\s+/g, " ");
   assert.match(b2, /5 to go 7 matches left Vivekvardhan Mereddy 1 of 2/);
 
+  // Performance follows the saved scores.
+  await open("performance.html");
+  await page.waitForSelector("#players");
+  assert.equal(await page.locator("#players tbody tr").count(), 54);
+  await fits();
+  await page.selectOption("#teamFilter", "B2");
+  assert.equal(await page.locator("#players tbody tr").count(), 3);
+  await page.click('.choice button:text-is("Team vs team")');
+  assert.equal(await page.locator('[aria-label="Team B2 against Team B1: 3 to 0"].won').count(), 1);
+  assert.equal(await page.locator('[aria-label="Team B1 against Team B2: 0 to 3"].lost').count(), 1);
+  await fits();
+
   await open("standings.html");
   await page.waitForSelector("#tableB");
   assert.match(await shared(".standings"), /Group A standings/);

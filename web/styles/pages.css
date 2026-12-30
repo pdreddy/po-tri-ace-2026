@@ -153,3 +153,37 @@ button.pill { min-height: 44px; text-decoration: underline; text-underline-offse
 }
 @media (max-width: 350px) { .hero h1 { font-size: 33px; } }
 @media (min-width: 601px) and (max-width: 1000px) { .court-art { width: 62%; height: 72%; } }
+/* Performance */
+.player-table :is(td, thead th) { text-align: right; padding: 0 0 0 10px; white-space: nowrap; }
+.player-table thead th { color: var(--soft); font-size: 13px; padding-bottom: 6px; }
+.player-table th:nth-child(2) { text-align: left; }
+.player-table :is(td, thead th):first-child { width: 34px; padding: 0; text-align: center; color: var(--soft); }
+.player-table tbody tr { height: 46px; border-top: 1px solid var(--line); }
+.player-table tbody th { font-weight: 500; font-size: 15px; white-space: normal; padding: 6px 0 6px 8px; }
+.player-table td:nth-child(4) { font-weight: 800; }
+:is(.player-table, .team-matrix) tr.mine { outline: 0; background: light-dark(#f6fad5, #2b3a1c); }
+.matrices { display: grid; gap: 28px; }
+.matrices h2 { margin-bottom: 10px; }
+.team-matrix { table-layout: fixed; }
+.team-matrix :is(th, td) { height: 44px; border: 1px solid var(--line); text-align: center; padding: 0; color: var(--soft); font-size: 15px; }
+.team-matrix th:first-child { width: 260px; text-align: left; padding: 0 10px; font-weight: 500; color: var(--ink); }
+.team-matrix .won { background: var(--good-bg); color: var(--good); font-weight: 700; }
+.team-matrix .lost { background: var(--bad-bg); color: var(--bad); font-weight: 700; }
+.team-matrix .self { background: var(--line); }
+.matrix-key { display: none; }
+@media (max-width: 760px) {
+  /* No room for names in the grid, so the teams are listed below it. */
+  .team-matrix th:first-child { width: 11%; padding: 0; font-size: 0; text-align: center; }
+  .team-matrix .team-label { justify-content: center; }
+  .team-matrix .team-label > span { display: none; }
+  .team-matrix .tag { min-width: 0; padding: 0 5px; font-size: 13px; }
+  .team-matrix td { font-size: 14px; }
+  .matrix-key { display: grid; gap: 8px; margin-top: 12px; font-size: 15px; }
+}
+@media (max-width: 480px) {
+  .player-table th:nth-child(3), .player-table td:nth-child(3) { display: none; }
+  .player-table tbody th { font-size: 14px; }
+}
+@media (max-width: 350px) { .team-matrix td { font-size: 12.5px; } .team-matrix .tag { font-size: 12px; padding: 0 3px; } }
+@media (max-width: 350px) { .player-table :is(td, thead th) { padding-left: 6px; } .player-table :is(td, thead th):first-child { width: 24px; padding: 0; } }
+@media (max-width: 350px) { .player-table :is(td, th):nth-child(5) { display: none; } }

@@ -17,7 +17,7 @@ await withSite(async ({ page, base, api, as, open, signIn, fits }) => {
       await fits();
     }
   }
-  assert.equal(await page.locator("#siteNav a").count(), 8);
+  assert.equal(await page.locator("#siteNav a").count(), 9);
   assert.equal((await page.goto(base + "/nothing.html")).status(), 404);
   await page.goto(base + "/playoff-super-six.html");
   await page.waitForURL("**/playoffs.html");
