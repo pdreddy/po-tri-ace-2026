@@ -11,11 +11,12 @@ const generated = spawnSync(process.execPath, ["scripts/access-codes.js"], {
 
 test("generated codes are accepted and local codes are refused", () => {
   assert.equal(Object.keys(parseCodes(generated)).length, 19);
-  assert.throws(() => parseCodes(JSON.stringify(localCodes)), /short code/);
+  assert.throws(() => parseCodes(JSON.stringify(localCodes)), /default code for ADMIN/);
   assert.throws(() => parseCodes(undefined));
   const simple = Object.fromEntries(roles.map((r) => [r, r + "#Dhad"]));
+  simple.ADMIN = "K7M2QX9TW"; // One character too short.
   assert.throws(() => parseCodes(JSON.stringify(simple)), /ADMIN/);
-  simple.ADMIN = "A-LONG-PRIVATE-ADMIN-CODE";
+  simple.ADMIN = "K7M2QX9TWP";
   assert.equal(parseCodes(JSON.stringify(simple)).A1, "A1#Dhad");
   const same = Object.fromEntries(roles.map((r) => [r, "SAME-SAME-SAME-SAME"]));
   assert.throws(() => parseCodes(JSON.stringify(same)), /repeats/);

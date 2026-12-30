@@ -6,7 +6,9 @@ const block = () => Array.from({ length: 4 }, () => letters[randomInt(letters.le
 const codes = Object.fromEntries(
   roles.map((r) => [
     r,
-    [r, ...Array.from({ length: r === "ADMIN" ? 5 : 3 }, block)].join("-"),
+    r === "ADMIN"
+      ? (block() + block() + block()).slice(0, 10)
+      : [r, block(), block(), block()].join("-"),
   ]),
 );
 console.log(JSON.stringify(codes));
