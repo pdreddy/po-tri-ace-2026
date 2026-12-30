@@ -65,11 +65,18 @@ try {
     "schedule-b",
   ]) {
     await goto(route);
-    assert.equal(await p.locator("nav a").count(), 8);
-    assert.doesNotMatch(
-      await p.locator("body").innerText(),
-      /super six|GOAT tier|Rising Aces/i,
-    );
+    assert.equal(await p.locator("#siteNav a").count(), 8);
+    const words = await p.locator("body").innerText();
+    assert.doesNotMatch(words, /super six/i);
+    if (route === "rules") {
+      const tiers = await p.locator(".tier").allInnerTexts();
+      const flat = tiers.map((t) => t.replace(/\s+/g, " "));
+      // First round, then each group winner meets a first-round winner.
+      assert.match(flat[0], /Match 1 A 3rd B 2nd Match 2 A 2nd B 3rd/);
+      assert.match(flat[0], /Semi 1 A 1st Winner M1 Semi 2 B 1st Winner M2/);
+      assert.match(flat[1], /Match 1 A 6th B 5th Match 2 A 5th B 6th/);
+      assert.match(flat[1], /Semi 1 A 4th Winner M1 Semi 2 B 4th Winner M2/);
+    }
     if (route.startsWith("schedule")) {
       await p.fill("input[name=password]", "ADMIN#2026");
       await p.click("form button");

@@ -128,22 +128,6 @@ main .edit-hint {
   color: var(--muted);
 }
 
-/* Rules */
-main .section-title span {
-  background: none !important;
-  -webkit-text-fill-color: currentColor !important;
-  text-shadow: none !important;
-  animation: none !important;
-}
-main .alert-box,
-main .alert-box strong {
-  color: #ffc4c4 !important;
-}
-main .section-title {
-  color: var(--lime) !important;
-  text-shadow: none !important;
-}
-
 @media (max-width: 760px) {
   /* Smaller text makes iPhones zoom in when a field is tapped. */
   main :is(input, select, textarea) {
