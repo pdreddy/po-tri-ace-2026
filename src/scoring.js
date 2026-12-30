@@ -1,4 +1,4 @@
-import { validateLine } from "./playerValidation.js";
+import { parseReport } from "./scoreReport.js";
 import { isTriace2 } from "./roster";
 import { groupA, groupB } from "./roster";
 import * as store from "./store";
@@ -67,6 +67,13 @@ export default function mount() {
   });
 
   function parse(txt) {
+    if (isTriace2) {
+      const report = parseReport(txt);
+      const [t1, t2] = report.ids.map((id) => TEAMS.get(id));
+      if (t1 && !admin && !report.ids.includes(team))
+        report.errs.push("Select your team " + team + ".");
+      return { ...report, t1, t2 };
+    }
     const res = [],
       errs = [];
     const rawLines = txt
@@ -91,12 +98,6 @@ export default function mount() {
     if (!t2) errs.push(`Unknown: ${tm[2]}`);
     if (errs.length) return { res: [], errs, t1: null, t2: null };
 
-    if (isTriace2) {
-      if (t1 === t2 || t1.abbreviation[0] !== t2.abbreviation[0])
-        errs.push("Choose two different teams in the same group.");
-      if (!admin && ![t1.abbreviation, t2.abbreviation].includes(team))
-        errs.push("Select your team " + team + ".");
-    }
     // Merge lines where "(won) TEAM" is on the next line
     const mergedLines = [];
     for (let i = 1; i < rawLines.length; i++) {
@@ -119,24 +120,12 @@ export default function mount() {
     for (let i = 0; i < mergedLines.length; i++) {
       try {
         const p = parseLine(mergedLines[i], t1, t2);
-        if (p)
-          res.push(
-            isTriace2 ? validateLine(p, [t1.abbreviation, t2.abbreviation]) : p,
-          );
+        if (p) res.push(p);
       } catch (e) {
         errs.push(`Line ${i + 2}: ${e.message}`); // +2 because line 1 is the team vs team line
       }
     }
 
-    if (
-      isTriace2 &&
-      !errs.length &&
-      res
-        .map((r) => r.label)
-        .sort()
-        .join() !== "D1,S1,S2"
-    )
-      errs.push("Include S1, S2 and D1 exactly once.");
     return { res, errs, t1, t2 };
   }
 
@@ -258,13 +247,13 @@ export default function mount() {
       return;
     }
 
-    const { res, errs, t1, t2 } = parse(txt);
+    const { res, errs, t1, t2, round } = parse(txt);
     if (isTriace2) save.disabled = !!errs.length || !res.length;
     let h = "";
 
     if (t1 && t2) {
       h += `<div style="font-weight:700;font-size:1.1rem;color:var(--text);margin-bottom:.75rem;padding-bottom:.5rem;border-bottom:1px solid #e2e8f0;">
-                ${t1.abbreviation} vs ${t2.abbreviation}
+                ${round ? "Group " + t1.abbreviation[0] + " · Round " + round + " · " : ""}${t1.abbreviation} vs ${t2.abbreviation}
             </div>`;
     }
 
@@ -275,7 +264,7 @@ export default function mount() {
       h += "</ul></div>";
     }
 
-    if (res.length > 0 && t1 && t2) {
+    if (!errs.length && res.length > 0 && t1 && t2) {
       // Calculate summary
       let s1 = 0,
         s2 = 0,
@@ -302,9 +291,9 @@ export default function mount() {
 
       h += `<div style="background:var(--raised);border-radius:6px;padding:.875rem;margin-bottom:.75rem;border-left:3px solid #3b82f6;font-size:.875rem;">
                 <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:.5rem;">
-                    <div><strong>Points:</strong> ${t1.abbreviation} ${courtsWon1} - ${courtsWon2} ${t2.abbreviation}</div>
+                    <div><strong>Courts:</strong> ${t1.abbreviation} ${courtsWon1} - ${courtsWon2} ${t2.abbreviation}</div>
                     <div><strong>Sets:</strong> ${s1}-${s2} | <strong>Games:</strong> ${g1}-${g2}</div>
-                    <div style="grid-column:1/-1;margin-top:.5rem;padding-top:.5rem;border-top:1px solid #bae6fd;"><strong>Winner:</strong> <span style="color:var(--lime);font-weight:700;">${winner}</span></div>
+                    <div style="grid-column:1/-1;margin-top:.5rem;padding-top:.5rem;border-top:1px solid #bae6fd;"><strong>Winner:</strong> <span style="color:var(--lime);font-weight:700;">${winner} ${Math.max(courtsWon1, courtsWon2)}–${Math.min(courtsWon1, courtsWon2)}</span></div>
                 </div>
             </div>`;
     }
@@ -321,7 +310,7 @@ export default function mount() {
                     <span class="winner-tag">${w}</span>
                 </div>
                 <div style="color:var(--soft);font-size:.85rem;">
-                    ${r.players.team1.join("/")} vs ${r.players.team2.join("/")}<br>
+                    ${r.players.team1.join(" / ")} vs ${r.players.team2.join(" / ")}<br>
                     <strong>${ss}</strong>
                 </div>
             </div>`;
@@ -335,7 +324,7 @@ export default function mount() {
   }
 
   document.getElementById("saveBtn").addEventListener("click", () => {
-    const { res, errs, t1, t2 } = parse(scoreText.value);
+    const { res, errs, t1, t2, round } = parse(scoreText.value);
 
     if (errs.length) {
       alert("❌ Errors:\n\n" + errs.join("\n"));
@@ -380,6 +369,7 @@ export default function mount() {
     }
 
     const data = {
+      ...(round ? { round, group: t1.abbreviation[0] } : {}),
       t1: t1.name, // Full team name (e.g., 'Team A1')
       t2: t2.name, // Full team name
       isPlayoff: false, // Whether this is a playoff match

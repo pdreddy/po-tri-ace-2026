@@ -89,3 +89,11 @@ main.score-container #preview .error-box {
   color: #ffcfb4;
   background: #34202a;
 }
+main.score-container #preview {
+  font-style: normal;
+  line-height: 1.55;
+}
+main.score-container #preview .winner-tag {
+  background: #163f38;
+  color: #9bf3c6;
+}

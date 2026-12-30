@@ -87,3 +87,18 @@ case and extra spaces. Review the expanded names in Live Preview. Use the
 lineup selectors to replace unknown names. Doubles partners must be distinct.
 The server validates regular match rosters against src/triace2.json before
 writing to SQLite or Firebase. This does not secure direct Firebase access.
+
+For pasted team reports you can also use a heading, optional overall result,
+and a singles court followed by two doubles courts. For example
+
+    TriAce 2 Group B Round 1
+    B2 vs B1
+    B2 won 3-0
+    S1: Vivek(B2) vs Volkan (B1): 8-4
+    D1: Raja/Dinesh (B2) vs Rajib/Bernard(B1): 4-1,4-2
+    D2: Vivek/Dinesh (B2) vs Volkan/Bernard (B1): 4-1,4-2
+
+Scores are in the order of the pairing. The preview checks the group and
+round if given, derives the court winners and compares the summary with
+the results. B2 recognizes Vivek and Raja. Review the expanded names and
+click Save Match to submit. Pasting alone does not submit a score.

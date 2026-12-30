@@ -2,38 +2,21 @@ import React, { useState, useEffect } from "react";
 import { teamIds, names, resolvePlayer } from "./playerValidation.js";
 import css from "./picker.css";
 
-// Keep the score text as the single draft. Replacing a name preserves the score and winner.
-function readRows(text) {
-  const lines = text.split("\n");
-  const header = lines
-    .find((l) => l.trim())
-    ?.trim()
-    .match(/^([AB][1-9])\s+vs\.?\s+([AB][1-9])$/i);
-  if (!header) return null;
-  const ids = header.slice(1).map((id) => id.toUpperCase());
-  const rows = [];
-  lines.forEach((line, index) => {
-    const m = line.match(
-      /^(\s*([SD]\d+):\s*)(.+?)\s+vs\.?\s+(.+?)(\s+(?:\d+-\d+|\[score\]).*)$/i,
-    );
-    if (m)
-      rows.push({
-        index,
-        label: m[2],
-        prefix: m[1],
-        sides: [m[3].split("/"), m[4].split("/")],
-        suffix: m[5],
-      });
-  });
-  return { lines, ids, rows };
-}
+import { readRows } from "./scoreReport.js";
 export default function PlayerPicker() {
   const [text, setText] = useState(""),
     [team, setTeam] = useState(""),
     [opponent, setOpponent] = useState("");
   useEffect(() => {
     const input = document.getElementById("scoreText");
-    const sync = () => setText(input.value);
+    const sync = () => {
+      setText(input.value);
+      const draft = readRows(input.value);
+      if (draft) {
+        setTeam(draft.ids[0]);
+        setOpponent(draft.ids[1]);
+      }
+    };
     const reset = () => {
       sync();
       const id = document.getElementById("teamBadge").textContent;
@@ -62,7 +45,7 @@ export default function PlayerPicker() {
       team +
         " vs " +
         opponent +
-        "\nS1: ? vs ? [score] (won) ?\nS2: ? vs ? [score] (won) ?\nD1: ?/? vs ?/? [score] (won) ?",
+        "\nS1: ? vs ?: [score]\nD1: ?/? vs ?/?: [score]\nD2: ?/? vs ?/?: [score]",
     );
   }
   const parsed = readRows(text);
@@ -71,7 +54,9 @@ export default function PlayerPicker() {
     parsed.lines[row.index] =
       row.prefix +
       row.sides
-        .map((players) => players.map((p) => p.trim()).join("/"))
+        .map(
+          (players, i) => players.map((p) => p.trim()).join("/") + row.tags[i],
+        )
         .join(" vs ") +
       row.suffix;
     update(parsed.lines.join("\n"));
@@ -121,8 +106,8 @@ export default function PlayerPicker() {
       {parsed?.rows.length > 0 && (
         <>
           <p>
-            Choose players to correct the draft. Replace [score] and the winner
-            placeholder with the actual result.
+            Check the matched names. Choose a replacement if needed. Winners are
+            calculated from scores.
           </p>
           {parsed.rows.map((row) => (
             <div key={row.index} className="picker-row">
@@ -169,9 +154,9 @@ export default function PlayerPicker() {
         </>
       )}
       <p>
-        Singles example <code>1-0(8-5) (won) A2</code>
+        Singles example <code>8-5</code>
         <br />
-        Doubles example <code>4-2,2-4,4-1 (won) A2</code>
+        Doubles example <code>4-1,4-2</code>
       </p>
     </section>
   );

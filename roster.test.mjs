@@ -87,6 +87,75 @@ try {
     Object.keys((await (await p.request.get(api)).json()).regular),
     Object.keys(data.regular),
   );
+  const report = `riace 2 Group B Round 1
+B2 vs B1
+B2 won 3-0
+S1: Vivek(B2) vs Volkan (B1): 8-4
+
+D1: Raja/Dinesh (B2) vs Rajib/Bernard(B1): 4-1,4-2
+
+D2: Vivek/Dinesh (B2) vs Volkan/Bernard (B1): 4-1,4-2`;
+  await p.goto(base + "/scoring.html");
+  await p.fill("#passwordInput", "B2#");
+  await p.click("#unlockBtn");
+  for (const invalid of [
+    report.replace("won 3-0", "won 2-1"),
+    report.replace("Round 1", "Round 2"),
+    report.replace("Vivek(B2)", "Vivek(B1)"),
+    report.replace("4-1,4-2", "4-1,2-4"),
+    report.replace("Raja/", "Raj/"),
+  ]) {
+    await p.fill("#scoreText", invalid);
+    assert(await p.isDisabled("#saveBtn"));
+  }
+  await p.fill("#scoreText", report);
+  assert.equal(
+    await p.locator(".picker-teams select").last().inputValue(),
+    "B1",
+  );
+  assert.equal(await p.locator(".picker-row select").count(), 10);
+  const preview = await p.innerText("#preview");
+  for (const name of [
+    "Vivekvardhan Mereddy",
+    "Rajasekhar Mangalampally",
+    "Dinesh Reddy Timmareddy",
+    "Rajib Sarkar",
+    "Volkan Bal",
+    "Bernard Salvosa",
+    "B2 3–0",
+    "Group B · Round 1",
+    "24-10",
+    "5-0",
+  ])
+    assert(preview.includes(name), name);
+  assert(await p.isEnabled("#saveBtn"));
+  await p.click("#saveBtn");
+  await p.waitForFunction(
+    () => document.querySelector("#scoreText").value === "",
+  );
+  const match = Object.values(
+    (await (await p.request.get(api)).json()).regular,
+  ).find((m) => m.t1 === "Team B2");
+  assert.deepEqual(
+    [
+      match.group,
+      match.round,
+      match.win,
+      match.s1,
+      match.s2,
+      match.g1,
+      match.g2,
+    ],
+    ["B", 1, "Team B2", 5, 0, 24, 10],
+  );
+  assert.deepEqual(match.lines[1].players.team1, [
+    "Rajasekhar Mangalampally",
+    "Dinesh Reddy Timmareddy",
+  ]);
+  assert.deepEqual(
+    match.lines.map((l) => l.label),
+    ["S1", "D1", "D2"],
+  );
   assert.deepEqual(errors, []);
   console.log("Roster entry and server checks passed");
 } finally {

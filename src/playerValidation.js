@@ -8,6 +8,13 @@ export function names(id) {
 export function resolvePlayer(id, input) {
   if (typeof input !== "string" || !input.trim()) return null;
   const value = normalized(input);
+  // Confirmed B2 short names. Never guess a player based on spelling similarity.
+  if (id === "B2" && ["vivek", "raja"].includes(value)) {
+    const matches = names(id).filter((name) =>
+      normalized(name).startsWith(value),
+    );
+    return matches.length === 1 ? matches[0] : null;
+  }
   const candidates = names(id).filter(
     (name) =>
       normalized(name) === value || normalized(name).split(" ")[0] === value,
