@@ -1,3 +1,5 @@
+import PlayerPicker from "./PlayerPicker";
+import { isTriace2 } from "./roster";
 import React from "react";
 import css from "./scoring.css";
 import mount from "./scoring.js";
@@ -86,6 +88,7 @@ export default function Pagescoring() {
           </div>
 
           <div className={"form-card"}>
+            {isTriace2 && <PlayerPicker />}
             <div style={{ marginBottom: "1rem" }}>
               <label
                 htmlFor={"scoreText"}
@@ -105,7 +108,9 @@ export default function Pagescoring() {
                 id={"scoreText"}
                 className={"score-textarea"}
                 placeholder={
-                  "A1 vs A2\nS1: P1 vs P2 1-0(8-2) (won) A1\nS2: P2 vs P3 0-1(5-8) (won) A2\nD1: P1/P3 vs P1/P2 4-0,2-4,1-0 (won) A1"
+                  isTriace2
+                    ? "A2 vs A9\nS1: Durga vs Vikas 1-0(8-5) (won) A2\nS2: Satish vs Sivaji 0-1(6-8) (won) A9\nD1: Durga/Srinath vs Vikas/Vinod 4-2,2-4,4-1 (won) A2"
+                    : "A1 vs A2\nS1: P1 vs P2 1-0(8-2) (won) A1\nS2: P2 vs P3 0-1(5-8) (won) A2\nD1: P1/P3 vs P1/P2 4-0,2-4,1-0 (won) A1"
                 }
               />
             </div>

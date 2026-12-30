@@ -1,3 +1,5 @@
+import { validateLine } from "./playerValidation.js";
+import { isTriace2 } from "./roster";
 import { groupA, groupB } from "./roster";
 import * as store from "./store";
 export default function mount() {
@@ -27,8 +29,6 @@ export default function mount() {
     "ADMIN#2026": "ADMIN",
   };
 
-
-
   const TEAMS = new Map(
     [...groupA, ...groupB].map((t) => [t.abbreviation.toUpperCase(), t]),
   );
@@ -48,6 +48,7 @@ export default function mount() {
       document.getElementById("entrySection").classList.remove("hidden");
       document.getElementById("teamBadge").textContent = admin ? "ADMIN" : t;
 
+      updatePreview();
       loadLast();
     } else {
       alert("❌ Invalid password");
@@ -90,6 +91,12 @@ export default function mount() {
     if (!t2) errs.push(`Unknown: ${tm[2]}`);
     if (errs.length) return { res: [], errs, t1: null, t2: null };
 
+    if (isTriace2) {
+      if (t1 === t2 || t1.abbreviation[0] !== t2.abbreviation[0])
+        errs.push("Choose two different teams in the same group.");
+      if (!admin && ![t1.abbreviation, t2.abbreviation].includes(team))
+        errs.push("Select your team " + team + ".");
+    }
     // Merge lines where "(won) TEAM" is on the next line
     const mergedLines = [];
     for (let i = 1; i < rawLines.length; i++) {
@@ -112,12 +119,24 @@ export default function mount() {
     for (let i = 0; i < mergedLines.length; i++) {
       try {
         const p = parseLine(mergedLines[i], t1, t2);
-        if (p) res.push(p);
+        if (p)
+          res.push(
+            isTriace2 ? validateLine(p, [t1.abbreviation, t2.abbreviation]) : p,
+          );
       } catch (e) {
         errs.push(`Line ${i + 2}: ${e.message}`); // +2 because line 1 is the team vs team line
       }
     }
 
+    if (
+      isTriace2 &&
+      !errs.length &&
+      res
+        .map((r) => r.label)
+        .sort()
+        .join() !== "D1,S1,S2"
+    )
+      errs.push("Include S1, S2 and D1 exactly once.");
     return { res, errs, t1, t2 };
   }
 
@@ -228,6 +247,11 @@ export default function mount() {
 
   function updatePreview() {
     const txt = scoreText.value;
+    const save = document.getElementById("saveBtn");
+    if (isTriace2) {
+      save.disabled = true;
+      if (!txt.trim()) scoreText.dispatchEvent(new Event("roster-reset"));
+    }
     if (!txt.trim()) {
       preview.innerHTML =
         '<div class="preview-content">Enter scores above to see preview</div>';
@@ -235,10 +259,11 @@ export default function mount() {
     }
 
     const { res, errs, t1, t2 } = parse(txt);
+    if (isTriace2) save.disabled = !!errs.length || !res.length;
     let h = "";
 
     if (t1 && t2) {
-      h += `<div style="font-weight:700;font-size:1.1rem;color:#1a202c;margin-bottom:.75rem;padding-bottom:.5rem;border-bottom:1px solid #e2e8f0;">
+      h += `<div style="font-weight:700;font-size:1.1rem;color:var(--text);margin-bottom:.75rem;padding-bottom:.5rem;border-bottom:1px solid #e2e8f0;">
                 ${t1.abbreviation} vs ${t2.abbreviation}
             </div>`;
     }
@@ -275,11 +300,11 @@ export default function mount() {
             ? t2.abbreviation
             : "TIE";
 
-      h += `<div style="background:#e0f2fe;border-radius:6px;padding:.875rem;margin-bottom:.75rem;border-left:3px solid #3b82f6;font-size:.875rem;">
+      h += `<div style="background:var(--raised);border-radius:6px;padding:.875rem;margin-bottom:.75rem;border-left:3px solid #3b82f6;font-size:.875rem;">
                 <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:.5rem;">
                     <div><strong>Points:</strong> ${t1.abbreviation} ${courtsWon1} - ${courtsWon2} ${t2.abbreviation}</div>
                     <div><strong>Sets:</strong> ${s1}-${s2} | <strong>Games:</strong> ${g1}-${g2}</div>
-                    <div style="grid-column:1/-1;margin-top:.5rem;padding-top:.5rem;border-top:1px solid #bae6fd;"><strong>Winner:</strong> <span style="color:#059669;font-weight:700;">${winner}</span></div>
+                    <div style="grid-column:1/-1;margin-top:.5rem;padding-top:.5rem;border-top:1px solid #bae6fd;"><strong>Winner:</strong> <span style="color:var(--lime);font-weight:700;">${winner}</span></div>
                 </div>
             </div>`;
     }
@@ -292,10 +317,10 @@ export default function mount() {
       h += `<div class="match-item">
                 <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.5rem;flex-wrap:wrap;">
                     <span>${typeIcon}</span>
-                    <strong style="color:#667eea;">${r.label}</strong>
+                    <strong style="color:var(--sky);">${r.label}</strong>
                     <span class="winner-tag">${w}</span>
                 </div>
-                <div style="color:#64748b;font-size:.85rem;">
+                <div style="color:var(--soft);font-size:.85rem;">
                     ${r.players.team1.join("/")} vs ${r.players.team2.join("/")}<br>
                     <strong>${ss}</strong>
                 </div>
@@ -370,12 +395,17 @@ export default function mount() {
 
     const group = "regular";
     const ref = store.ref(group).push();
+    const save = document.getElementById("saveBtn");
+    save.disabled = true;
     ref
       .set(data)
       .then(() => {
         lastKey = group + "/" + ref.key;
         localStorage.setItem(store.storageKey + ":lastKey", lastKey);
-        localStorage.setItem(store.storageKey + ":lastData", JSON.stringify(data));
+        localStorage.setItem(
+          store.storageKey + ":lastData",
+          JSON.stringify(data),
+        );
 
         alert("✅ Match saved!");
         scoreText.value = "";
@@ -390,6 +420,10 @@ export default function mount() {
       })
       .catch((e) => {
         alert("❌ Failed: " + e.message);
+      })
+      .finally(() => {
+        save.disabled = false;
+        updatePreview();
       });
   });
 

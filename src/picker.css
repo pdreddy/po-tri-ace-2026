@@ -1,0 +1,91 @@
+.picker {
+  margin-bottom: 22px;
+}
+.picker p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 10px 0;
+}
+.picker code,
+.picker-row b {
+  color: var(--lime);
+}
+.picker-row,
+.picker-teams {
+  display: grid;
+  grid-template-columns: 32px repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+.picker-teams {
+  grid-template-columns: 1fr 1fr auto;
+  align-items: end;
+}
+.picker select,
+.picker button {
+  display: block;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin-top: 6px;
+  font-size: 14px;
+}
+.picker button {
+  background: var(--lime);
+  color: var(--bg);
+  font-weight: 700;
+  cursor: pointer;
+}
+.picker select[aria-invalid="true"] {
+  border-color: #ff996b;
+}
+main.score-container button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+main.score-container .preview-content .error-box {
+  color: #ffcfb4;
+  background: #34202a;
+}
+main.score-container .preview-content .match-item {
+  display: block;
+}
+main.score-container .score-textarea {
+  min-height: 185px;
+  font-size: 16px;
+}
+@media (max-width: 600px) {
+  .picker-teams {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .picker-teams button {
+    grid-column: 1/-1;
+  }
+  .picker-row {
+    grid-template-columns: 26px minmax(0, 1fr);
+  }
+  .picker-row b {
+    grid-row: span 2;
+  }
+  .picker-row select {
+    font-size: 16px;
+  }
+}
+main.score-container #preview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  overflow-wrap: anywhere;
+}
+main.score-container #preview .match-item {
+  display: block;
+  width: 100%;
+}
+main.score-container #preview .error-box {
+  color: #ffcfb4;
+  background: #34202a;
+}

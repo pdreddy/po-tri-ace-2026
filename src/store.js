@@ -5,6 +5,7 @@ export const storageKey =
 const endpoint = "/api/" + storageKey;
 async function request(options) {
   const res = await fetch(endpoint, options);
+  if (res.status === 422) throw Error(await res.text());
   if (!res.ok)
     throw Error("Cannot access season " + season + ". Check the local server.");
   return res.json();

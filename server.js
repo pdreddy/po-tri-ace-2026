@@ -1,3 +1,4 @@
+import { validateRecord } from "./src/playerValidation.js";
 import { connectFirebase, firebasePath } from "./firebase.js";
 import { DatabaseSync } from "node:sqlite";
 import { createServer } from "node:http";
@@ -17,7 +18,9 @@ if (live) {
   }
 } else {
   mkdirSync("data", { recursive: true });
-  const sql = new DatabaseSync("data/" + season + ".sqlite");
+  const sql = new DatabaseSync(
+    process.env.NODE_ENV === "test" ? ":memory:" : "data/" + season + ".sqlite",
+  );
   sql.exec(
     "CREATE TABLE IF NOT EXISTS records(path TEXT PRIMARY KEY, value TEXT NOT NULL)",
   );
@@ -53,13 +56,24 @@ const server = createServer(async (req, res) => {
           body += chunk;
           if (body.length > 100000) throw Error();
         }
-        const { key, value } = JSON.parse(body);
+        let { key, value } = JSON.parse(body);
         if (
           !/^(?:(regular|playoff|ScheduleB?)\/[a-zA-Z0-9_. -]+|TeamData\/[AB][1-9]\/(balls|fees))$/.test(
             key,
           )
         )
           throw Error();
+        if (
+          season === "triace2" &&
+          key.startsWith("regular/") &&
+          value !== null
+        ) {
+          try {
+            value = validateRecord(value);
+          } catch (error) {
+            return res.writeHead(422).end(error.message);
+          }
+        }
         if (live) change = { key, value };
         else if (value === null) drop.run(key);
         else save.run(key, JSON.stringify(value));

@@ -1,7 +1,12 @@
 import React from "react";
 import css from "./scorecard.css";
 import mount from "./scorecard.js";
+import Scoring from "./scoring.jsx";
+import { isTriace2 } from "./roster";
 export default function Pagescorecard() {
+  return isTriace2 ? <Scoring /> : <LegacyCard />;
+}
+function LegacyCard() {
   React.useLayoutEffect(() => {
     document.title = "TriAce 2026 – Score Entry";
     mount();

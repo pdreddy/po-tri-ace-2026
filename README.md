@@ -70,3 +70,20 @@ set to the string triace2. Skip this step if the path already exists.
 ## TriAce 2 schedule
 
 The nine weekly rounds use Sunday deadlines from December 6, 2026 through February 14, 2027. Two holiday weeks follow round four. February 15–28 is reserved for makeups. In each group the hosts for 5 vs 4, 3 vs 7 and 5 vs 8 are reversed to give every team four home and four away matches. See src/seasonSchedule.js. Earlier seasons retain the old fixtures.
+
+### Season 2 score entry
+
+Unlock Score Entry, choose an opponent, and select Start scorecard. Select
+players from each team's roster. Replace [score] and the winner placeholders
+in the draft before submitting. Or paste the entire scorecard directly.
+
+    A2 vs A9
+    S1: Durga vs Vikas 1-0(8-5) (won) A2
+    S2: Satish vs Sivaji 0-1(6-8) (won) A9
+    D1: Durga/Srinath vs Vikas/Vinod 4-2,2-4,4-1 (won) A2
+
+Unique first names and full names are matched within each team, ignoring
+case and extra spaces. Review the expanded names in Live Preview. Use the
+lineup selectors to replace unknown names. Doubles partners must be distinct.
+The server validates regular match rosters against src/triace2.json before
+writing to SQLite or Firebase. This does not secure direct Firebase access.
