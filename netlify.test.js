@@ -53,7 +53,11 @@ test("Netlify function reports missing setup, then signs in and saves", async ()
     spawnSync(process.execPath, ["scripts/access-codes.js"]).stdout,
   );
   process.env.TRIACE_ACCESS_CODES = JSON.stringify(codes);
+  const wrong = { client_email: "x", private_key: privateKey, project_id: "other" };
+  process.env.FIREBASE_SERVICE_ACCOUNT = JSON.stringify(wrong);
+  assert.match(await (await call(api)).text(), /for project other/);
   process.env.FIREBASE_SERVICE_ACCOUNT = JSON.stringify({
+    project_id: "koc2-20fb8",
     client_email: "triace@example.com",
     private_key: privateKey,
   });

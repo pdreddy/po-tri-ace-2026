@@ -51,13 +51,20 @@ export function serviceAccountToken(send = fetch) {
   };
 }
 // Netlify has no attached account, so a key from the Firebase Console signs in.
-export function serviceKeyToken(text, send = fetch) {
+export function serviceKeyToken(text, send = fetch, project = config.projectId) {
   let key;
   try {
     key = JSON.parse(text);
   } catch {}
   if (!key?.client_email || !key.private_key)
     throw Error("FIREBASE_SERVICE_ACCOUNT is not a service account JSON key");
+  if (key.project_id !== project)
+    throw Error(
+      "FIREBASE_SERVICE_ACCOUNT is for project " +
+        key.project_id +
+        ". Use a key from " +
+        project,
+    );
   const url = "https://oauth2.googleapis.com/token";
   const encode = (v) => Buffer.from(JSON.stringify(v)).toString("base64url");
   let current;
@@ -170,7 +177,8 @@ export async function connectFirebase(
         Error("Results changed. Refresh the preview and retry."),
         { status: 409 },
       );
-    if (!response.ok)
+    if (!response.ok) {
+      const { error } = await response.json().catch(() => ({}));
       throw Error(
         "Firebase " +
           method +
@@ -178,8 +186,13 @@ export async function connectFirebase(
           season +
           " failed (" +
           response.status +
-          "). Check database rules.",
+          (typeof error === "string" ? " " + error.slice(0, 100) : "") +
+          "). " +
+          (serviceToken
+            ? "Signed in with the service account. Check its database access."
+            : "Signed in anonymously because no service account is set. Check database rules or set FIREBASE_SERVICE_ACCOUNT."),
       );
+    }
     if (condition === "read") {
       const tag = response.headers.get("etag");
       if (!tag) throw Error("Missing Firebase ETag");

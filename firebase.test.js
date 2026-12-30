@@ -44,9 +44,9 @@ test("permission denial stops startup", async () => {
     connectFirebase(async (url) =>
       url.includes("googleapis.com")
         ? Response.json({ idToken: "mock", refreshToken: "mock" })
-        : new Response(null, { status: 403 }),
+        : Response.json({ error: "Permission denied" }, { status: 401 }),
     ),
-    /403/,
+    /401 Permission denied.*anonymously.*FIREBASE_SERVICE_ACCOUNT/,
   );
 });
 
