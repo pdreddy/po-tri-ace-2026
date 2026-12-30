@@ -1,14 +1,21 @@
 import React, { useState } from "react";
-import { previewBatch } from "./bulk";
+import { previewBatch, scoreText } from "./bulk";
 import { storageKey, ref, backend } from "./store";
 
-async function submit(password, text) {
+async function submit(password, text, id, original) {
   const response = await fetch("/api/" + storageKey, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ action: "bulk", password, text }),
+    body: JSON.stringify({
+      action: id ? "edit" : "bulk",
+      password,
+      text,
+      id,
+      original,
+    }),
   });
   if (!response.ok) throw Error(await response.text());
+  return response.json();
 }
 
 export default function BulkEntry() {
@@ -17,35 +24,57 @@ export default function BulkEntry() {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
-  const reports = previewBatch(text, existing);
+  const [editing, setEditing] = useState("");
+  const [draft, setDraft] = useState("");
+  const original = existing?.[editing];
+  function select(id, records = existing) {
+    setMessage("");
+    setEditing(id);
+    setDraft(id ? scoreText(records[id]) : "");
+  }
+  const reports = previewBatch(editing ? draft : text, editing ? {} : existing);
+  const fresh = reports.filter((r) => !r.skipped);
   const ready =
-    reports.length &&
+    fresh.length &&
     reports.length <= 72 &&
-    reports.every((r) => !r.errs.length);
+    fresh.every((r) => !r.errs.length) &&
+    (!editing ||
+      (fresh.length === 1 &&
+        fresh[0].ids.join(" vs ") === scoreText(original).split("\n")[0]));
+  const action = editing
+    ? "Save changes"
+    : "Save " + fresh.length + " new matches";
   async function run() {
     setMessage("");
     setBusy(true);
     try {
       if (!existing) {
         await submit(password);
-        setExisting((await ref("regular").once("value")).val() || {});
-      } else if (
-        ready &&
-        confirm(
-          "Save all " +
-            reports.length +
-            " matches to " +
-            backend +
-            " · triace2?",
-        )
-      ) {
-        await submit(password, text);
-        setMessage(
-          "Saved " + reports.length + " matches. View results in History.",
+        const records = (await ref("regular").once("value")).val() || {};
+        setExisting(records);
+        const id = new URLSearchParams(location.search).get("edit");
+        if (id && Object.hasOwn(records, id)) select(id, records);
+      } else if (ready && confirm(action + " in " + backend + " · triace2?")) {
+        const result = await submit(
+          password,
+          editing ? draft : fresh.map((r) => r.block).join("\n\n"),
+          editing,
+          original,
         );
-        setText("");
+        if (!editing) setText("");
+        setEditing("");
+        setDraft("");
         setPassword("");
         setExisting(null);
+        setMessage(
+          editing
+            ? "Score updated. View results in History."
+            : "Saved " +
+                result.saved +
+                " matches. Skipped " +
+                (reports.length - result.saved) +
+                " existing. View results in History.",
+        );
       }
     } catch (e) {
       setMessage(e.message);
@@ -80,10 +109,41 @@ export default function BulkEntry() {
         </>
       ) : (
         <>
-          <p>
-            Paste one scorecard per pairing. Start each with a group heading or
-            team pairing. Omit the round to look it up automatically.
-          </p>
+          <label>
+            Edit saved score
+            <select
+              style={{
+                display: "block",
+                maxWidth: "100%",
+                padding: 10,
+                margin: "10px 0",
+              }}
+              disabled={busy}
+              value={editing}
+              onChange={(e) => select(e.target.value)}
+            >
+              <option value="">New matches</option>
+              {Object.entries(existing)
+                .filter(([, m]) => m?.lines?.length)
+                .map(([id, m]) => (
+                  <option key={id} value={id}>
+                    {m.t1} vs {m.t2} · {m.win} won
+                  </option>
+                ))}
+            </select>
+          </label>
+          {editing ? (
+            <p>
+              Change the scores or players below. Keep teams in their original
+              order. The winner updates automatically. Choose New matches to
+              return to your batch.
+            </p>
+          ) : (
+            <p>
+              Paste one scorecard per pairing. Start each with a group heading
+              or team pairing. Omit the round to look it up automatically.
+            </p>
+          )}
           <textarea
             aria-label="Match reports"
             rows={12}
@@ -96,9 +156,9 @@ export default function BulkEntry() {
               borderRadius: 12,
             }}
             disabled={busy}
-            value={text}
+            value={editing ? draft : text}
             onChange={(e) => {
-              setText(e.target.value);
+              (editing ? setDraft : setText)(e.target.value);
               setMessage("");
             }}
             placeholder={
@@ -106,10 +166,32 @@ export default function BulkEntry() {
             }
           />
           <h3>
-            {reports.length} matches ·{" "}
-            {reports.filter((r) => r.errs.length).length} need review
+            {fresh.length} {editing ? "selected" : "new"} ·{" "}
+            {reports.length - fresh.length} skipped ·{" "}
+            {fresh.filter((r) => r.errs.length).length} need review
           </h3>
-          {reports.map(({ ids, errs, res, round }, i) => {
+          {reports.map(({ ids, errs, res, round, skipped }, i) => {
+            if (skipped) {
+              const id = Object.keys(existing).find(
+                (k) =>
+                  [existing[k].t1, existing[k].t2]
+                    .map((t) => t.replace(/^Team /, ""))
+                    .sort()
+                    .join() === [...ids].sort().join(),
+              );
+              return (
+                <article key={i}>
+                  <p>{ids.join(" vs ")} · Already saved · Skipped</p>
+                  <button
+                    className="btn-clear"
+                    disabled={busy}
+                    onClick={() => select(id)}
+                  >
+                    Edit saved score
+                  </button>
+                </article>
+              );
+            }
             const wins = res.filter((l) => l.winnerTeamNum === 1).length;
             return (
               <article
@@ -163,7 +245,7 @@ export default function BulkEntry() {
             );
           })}
           <button className="btn-save" disabled={busy || !ready} onClick={run}>
-            Save all {reports.length} matches
+            {action}
           </button>
         </>
       )}

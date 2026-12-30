@@ -1,4 +1,5 @@
-import { mergeBatch } from "./src/bulk.js";
+import { isDeepStrictEqual } from "node:util";
+import { mergeBatch, addSingle, editScore } from "./src/bulk.js";
 import { validateRecord } from "./src/playerValidation.js";
 import { connectFirebase, firebasePath } from "./firebase.js";
 import { DatabaseSync } from "node:sqlite";
@@ -59,14 +60,45 @@ const server = createServer(async (req, res) => {
           if (body.length > 100000) throw Error();
         }
         const input = JSON.parse(body);
-        if (season === "triace2" && input.action === "bulk") {
+        const adminAction =
+          season === "triace2" && ["bulk", "edit"].includes(input.action);
+        if (adminAction) {
           if (bulkPassword.length < 8 || input.password !== bulkPassword)
             return res.writeHead(403).end("Check the server admin password.");
-          if (input.text === undefined) return res.end("{}");
+          if (input.action === "bulk" && input.text === undefined)
+            return res.end("{}");
           if (typeof input.text !== "string") throw Error();
-          const merge = (existing) => {
+        }
+        let { key, value } = input;
+        if (
+          !adminAction &&
+          (typeof key !== "string" ||
+            !/^(?:(regular|playoff|ScheduleB?)\/[a-zA-Z0-9_. -]+|TeamData\/[AB][1-9]\/(balls|fees))$/.test(
+              key,
+            ))
+        )
+          throw Error();
+        if (
+          adminAction ||
+          (season === "triace2" && key.startsWith("regular/") && value !== null)
+        ) {
+          const stats = {};
+          const merge = (records) => {
+            const existing = records ?? {};
             try {
-              return mergeBatch(input.text, existing);
+              if (!adminAction)
+                return addSingle(existing, key.slice(8), validateRecord(value));
+              if (input.action === "bulk")
+                return mergeBatch(input.text, existing, stats);
+              if (
+                typeof input.id !== "string" ||
+                !Object.hasOwn(existing, input.id) ||
+                !isDeepStrictEqual(input.original, existing[input.id])
+              )
+                throw Error(
+                  "Saved score changed or was removed. Reload before editing.",
+                );
+              return editScore(existing, input.id, input.text);
             } catch (e) {
               throw Object.assign(e, { status: 422 });
             }
@@ -83,17 +115,17 @@ const server = createServer(async (req, res) => {
                     .map((r) => [r.path.slice(8), JSON.parse(r.value)]),
                 );
                 const merged = merge(existing);
-                const insert = sql.prepare("INSERT INTO records VALUES(?,?)");
+
                 for (const [id, record] of Object.entries(merged))
-                  if (!Object.hasOwn(existing, id))
-                    insert.run("regular/" + id, JSON.stringify(record));
+                  if (existing[id] !== record)
+                    save.run("regular/" + id, JSON.stringify(record));
                 sql.exec("COMMIT");
               } catch (e) {
                 sql.exec("ROLLBACK");
                 throw e;
               }
             }
-            return res.end("{}");
+            if (adminAction) return res.end(JSON.stringify(stats));
           } catch (e) {
             return res
               .writeHead(e.status || 502)
@@ -103,26 +135,7 @@ const server = createServer(async (req, res) => {
                   : "Save unconfirmed. Check History before retrying.",
               );
           }
-        }
-        let { key, value } = input;
-        if (
-          !/^(?:(regular|playoff|ScheduleB?)\/[a-zA-Z0-9_. -]+|TeamData\/[AB][1-9]\/(balls|fees))$/.test(
-            key,
-          )
-        )
-          throw Error();
-        if (
-          season === "triace2" &&
-          key.startsWith("regular/") &&
-          value !== null
-        ) {
-          try {
-            value = validateRecord(value);
-          } catch (error) {
-            return res.writeHead(422).end(error.message);
-          }
-        }
-        if (live) change = { key, value };
+        } else if (live) change = { key, value };
         else if (value === null) drop.run(key);
         else save.run(key, JSON.stringify(value));
       } else if (req.method !== "GET") throw Error();

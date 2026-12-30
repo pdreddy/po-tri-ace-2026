@@ -193,7 +193,6 @@ D2: Karthik/Ganesh vs Sankara/Ravi: 2-4,4-2,1-0(10-5)`;
   assert.equal((await post(batch, "wrong")).status(), 403);
   for (const invalid of [
     batch + "\n" + batch,
-    batch + "\n" + report,
     batch.replace("Ganesh", "Unknown"),
     batch.replace("10-5", "5-10"),
   ])
@@ -204,10 +203,9 @@ D2: Karthik/Ganesh vs Sankara/Ravi: 2-4,4-2,1-0(10-5)`;
   await p.fill(".bulk input", "test-bulk-only");
   await p.click(".bulk button");
   await p.fill(".bulk textarea", batch + "\n" + report);
-  assert(await p.isDisabled(".bulk button"));
-  await p.fill(".bulk textarea", batch);
+  assert.match(await p.innerText(".bulk"), /Already saved/);
   assert.match(await p.innerText(".bulk"), /Round 6/);
-  await p.click(".bulk button");
+  await p.click(".bulk .btn-save");
   await p.waitForSelector("text=Saved 2 matches");
   assert.equal((await post(batch)).status(), 422);
   const results = await records();
@@ -216,6 +214,52 @@ D2: Karthik/Ganesh vs Sankara/Ravi: 2-4,4-2,1-0(10-5)`;
     team1: 10,
     team2: 5,
   });
+  const before = (await (await p.request.get(api)).json()).regular;
+  const id = Object.keys(before).find((k) => before[k].t1 === "Team B4");
+  const original = before[id];
+  const duplicate = {
+    ...original,
+    t1: original.t2,
+    t2: original.t1,
+    lines: original.lines.map((l) => ({
+      ...l,
+      players: { team1: l.players.team2, team2: l.players.team1 },
+    })),
+  };
+  assert.equal(
+    (
+      await p.request.post(api, {
+        headers: { origin: base },
+        data: { key: "regular/new", value: duplicate },
+      })
+    ).status(),
+    422,
+  );
+  await p.fill(".bulk input", "test-bulk-only");
+  await p.click(".bulk button");
+  await p.selectOption(".bulk select", id);
+  const draft = await p.inputValue(".bulk textarea");
+  assert.match(draft, /10-5/);
+  const text = draft.replace("8-6", "6-8");
+  await p.fill(".bulk textarea", text);
+  await p.click(".bulk .btn-save");
+  await p.waitForSelector("text=Score updated");
+  const after = (await (await p.request.get(api)).json()).regular;
+  assert.deepEqual(Object.keys(after), Object.keys(before));
+  assert.equal(after[id].ts, original.ts);
+  assert.equal(after[id].g1, original.g1 - 2);
+  assert.equal(after[id].lines[0].winnerTeamNum, 2);
+  const stale = await p.request.post(api, {
+    headers: { origin: base },
+    data: {
+      action: "edit",
+      password: "test-bulk-only",
+      id,
+      original,
+      text: draft,
+    },
+  });
+  assert.equal(stale.status(), 422);
   assert.deepEqual(errors, []);
   console.log("Roster entry and server checks passed");
 } finally {

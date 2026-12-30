@@ -33,8 +33,11 @@ export function previewBatch(text, existing) {
       }
     }
     const key = [...report.ids].sort().join("-");
-    if (key && saved.has(key))
-      report.errs.push("Already saved. Remove this match from the batch.");
+    report.block = block;
+    if (key && saved.has(key)) {
+      report.skipped = true;
+      return report;
+    }
     if (key && seen.has(key))
       report.errs.push("Repeated pairing in this batch.");
     if (key) seen.add(key);
@@ -42,12 +45,17 @@ export function previewBatch(text, existing) {
   });
 }
 
-export function mergeBatch(text, existing) {
+export function mergeBatch(text, existing, stats = {}) {
   const reports = previewBatch(text, existing);
   if (!reports.length || reports.length > 72)
     throw Error("Enter 1 to 72 matches.");
+  stats.skipped = reports.filter((r) => r.skipped).length;
+  stats.saved = reports.length - stats.skipped;
+  if (!stats.saved)
+    throw Error("All pairings already saved. Use Edit saved score.");
   const merged = { ...existing };
-  for (const [i, { ids, res, errs, round }] of reports.entries()) {
+  for (const [i, { ids, res, errs, round, skipped }] of reports.entries()) {
+    if (skipped) continue;
     if (errs.length) throw Error("Match " + (i + 1) + " · " + errs.join(" "));
     const [t1, t2] = ids.map((id) => "Team " + id);
     const sum = (k) => res.reduce((n, line) => n + line[k], 0);
@@ -69,4 +77,64 @@ export function mergeBatch(text, existing) {
     };
   }
   return merged;
+}
+
+export function scoreText(record) {
+  const { t1, t2, lines } = record;
+  return [
+    t1.replace(/^Team /, "") + " vs " + t2.replace(/^Team /, ""),
+    ...lines.map((l) => {
+      const scores = l.sets.map(
+        (s) =>
+          s.team1 +
+          "-" +
+          s.team2 +
+          (s.tieBreak
+            ? "(" + s.tieBreak.team1 + "-" + s.tieBreak.team2 + ")"
+            : ""),
+      );
+      return (
+        l.label +
+        ": " +
+        l.players.team1.join("/") +
+        " vs " +
+        l.players.team2.join("/") +
+        ": " +
+        scores.join(",")
+      );
+    }),
+  ].join("\n");
+}
+
+export function addSingle(existing, id, record) {
+  const pair = [record.t1, record.t2]
+    .map((t) => t.slice(5))
+    .sort()
+    .join("-");
+  if (Object.hasOwn(existing, id) || scoreIndex(existing).has(pair))
+    throw Error("Score already saved. Use Bulk Entry → Edit saved score.");
+  return { ...existing, [id]: record };
+}
+
+export function editScore(existing, id, text) {
+  const original = existing[id];
+  const records = Object.values(mergeBatch(text, {}));
+  const [next] = records;
+  if (
+    records.length !== 1 ||
+    next.t1 !== original.t1 ||
+    next.t2 !== original.t2
+  )
+    throw Error("Keep the original team pairing and order.");
+  return {
+    ...existing,
+    [id]: {
+      ...original,
+      ...next,
+      ts: original.ts ?? next.ts,
+      submittedBy: original.submittedBy ?? "Admin",
+      editedAt: Date.now(),
+      editedBy: "Admin",
+    },
+  };
 }

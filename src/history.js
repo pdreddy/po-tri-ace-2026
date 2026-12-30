@@ -23,7 +23,6 @@ export default function mount() {
     }
   }
 
-
   const allTeams = [...groupA, ...groupB];
   const TEAM_PASSWORDS = {};
   allTeams.forEach((t) => {
@@ -820,6 +819,13 @@ export default function mount() {
       adminSelectedMatchId = adminMatchSelect.value;
     }
     const selectedMatch = getMatchById(adminSelectedMatchId);
+    if (store.season === "triace2") {
+      const regular = selectedMatch?.source === "regular";
+      document.getElementById("adminSaveBtn").textContent = regular
+        ? "Edit saved score"
+        : "Save Changes";
+      adminJson.readOnly = regular;
+    }
     adminMatchMeta.textContent = selectedMatch
       ? `Record ID: ${selectedMatch.id} • Games ${selectedMatch.g1}-${selectedMatch.g2}`
       : "Select a record to view details.";
@@ -828,6 +834,13 @@ export default function mount() {
   adminMatchSelect?.addEventListener("change", () => {
     adminSelectedMatchId = adminMatchSelect.value;
     const selectedMatch = getMatchById(adminSelectedMatchId);
+    if (store.season === "triace2") {
+      const regular = selectedMatch?.source === "regular";
+      document.getElementById("adminSaveBtn").textContent = regular
+        ? "Edit saved score"
+        : "Save Changes";
+      adminJson.readOnly = regular;
+    }
     adminMatchMeta.textContent = selectedMatch
       ? `Record ID: ${selectedMatch.id} • Games ${selectedMatch.g1}-${selectedMatch.g2}`
       : "Select a record to view details.";
@@ -860,6 +873,13 @@ export default function mount() {
       if (!isAdmin) return alert("❌ Only admins can save records.");
       const matchId = adminMatchSelect.value;
       if (!matchId) return alert("Please select a match record.");
+      if (
+        store.season === "triace2" &&
+        getMatchById(matchId)?.source === "regular"
+      ) {
+        location.href = "scoring.html?edit=" + encodeURIComponent(matchId);
+        return;
+      }
       let parsed;
       try {
         parsed = JSON.parse(adminJson.value);

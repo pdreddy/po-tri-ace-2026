@@ -115,7 +115,13 @@ Paste multiple plain-text scorecards in the format above. Start each with a
 group heading or a pairing like B2 vs B1. Missing rounds come from the draw.
 Use 4-3(7-3) for a set tiebreak and 1-0(10-5) or 0-1(8-10) for a deciding
 match tiebreak. Review expanded names, rounds and winners. Edit the pasted
-text to fix errors or remove existing matches. Save all and confirm the
-season and backend. SQLite uses a transaction. Firebase conditionally writes
-the regular results using their ETag. A stale snapshot or duplicate blocks
-the whole batch. Reopen Bulk Entry to reload saved results before retrying.
+text to fix errors. Existing pairings in either order are skipped. Repeated
+new pairings within one paste require review. Confirm the new results to
+save them together. SQLite uses a transaction and Firebase uses a conditional
+write with the regular results ETag. Single entry also rejects saved pairings.
+
+To correct a result, unlock Bulk Entry and choose a pairing under Edit saved
+score, or use the edit button on a skipped match. Update the prefilled
+scorecard, review the calculated winner, and choose Save changes. The
+original ID, submission time and submitter stay attached. A concurrent
+change blocks the edit. Reload the saved score before retrying.

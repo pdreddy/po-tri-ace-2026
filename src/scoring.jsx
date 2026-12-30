@@ -5,7 +5,9 @@ import React from "react";
 import css from "./scoring.css";
 import mount from "./scoring.js";
 export default function Pagescoring() {
-  const [bulk, setBulk] = React.useState(false);
+  const [bulk, setBulk] = React.useState(
+    isTriace2 && new URLSearchParams(location.search).has("edit"),
+  );
   React.useLayoutEffect(() => {
     document.title = "TriAce 2026 – Score Entry";
     mount();
