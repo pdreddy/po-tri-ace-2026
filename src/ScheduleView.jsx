@@ -1,5 +1,7 @@
+import { seasonSchedule } from "./seasonSchedule";
+import roster from "./triace2.json";
 import React, { useState, useEffect } from "react";
-import { ref } from "./store";
+import { season, ref } from "./store";
 function Filter({ label, id, options, value, change }) {
   return (
     <div className="filter-group">
@@ -20,6 +22,11 @@ function Filter({ label, id, options, value, change }) {
   );
 }
 export default function Schedule({ group, fixtures, css }) {
+  const current = season === "triace2";
+  if (current) fixtures = seasonSchedule(group);
+  function teamLabel(id) {
+    return current ? id + " · " + roster[id].players[0].name : "Team " + id;
+  }
   const table = group === "A" ? "Schedule" : "ScheduleB";
   const [status, setStatus] = useState("all"),
     [month, setMonth] = useState("all"),
@@ -43,27 +50,38 @@ export default function Schedule({ group, fixtures, css }) {
     else if (/^[AB][1-9]#$/.test(code)) login(code.slice(0, 2));
     else alert("Invalid team password");
   }
+  function matchKey(date, home, away) {
+    return (date + "_" + home + "_vs_" + away).replace(/[^\w]/g, "_");
+  }
+  function visible(date, { home, away }) {
+    const done = !!results[matchKey(date, home, away)];
+    return (
+      (team === "all" || home === team || away === team) &&
+      (status === "all" || status === (done ? "completed" : "pending"))
+    );
+  }
+  function showWeek(w) {
+    if (!current) return true;
+    if (w.buffer) return status === "all" && team === "all";
+    return (
+      (status === "all" && team === w.bye) ||
+      w.matches.some((match) => visible(w.date, match))
+    );
+  }
   function matches(list, date) {
     return (
       <div className="match-list">
         {list.map(({ home, away }) => {
-          const key = (date + "_" + home + "_vs_" + away).replace(
-            /[^\w]/g,
-            "_",
-          );
+          if (!visible(date, { home, away })) return null;
+          const key = matchKey(date, home, away);
           const done = !!results[key],
             state = done ? "completed" : "pending";
-          if (
-            (team !== "all" && team !== home && team !== away) ||
-            (status !== "all" && status !== state)
-          )
-            return null;
           const label = done ? "✅ COMPLETED" : "⏳ PENDING";
           return (
             <div className="match-item" key={key}>
               <div className="match-teams">
-                <span className="home-team">Team {home} (Home)</span> vs{" "}
-                <span className="away-team">Team {away} (Away)</span>
+                <span className="home-team">{teamLabel(home)} (Home)</span>
+                <span className="away-team">{teamLabel(away)} (Away)</span>
               </div>
               <div className="match-status">
                 {[home, away, "ADMIN"].includes(account) ? (
@@ -91,8 +109,12 @@ export default function Schedule({ group, fixtures, css }) {
     <main className="container">
       <style>{css}</style>
       <section className="page-header">
-        <h1>🏟️ GROUP {group} - HOME / AWAY SUNDAY-ONLY SCHEDULE</h1>
-        <p>Complete match schedule for all Sundays - Group {group}</p>
+        <h1>Group {group} schedule</h1>
+        <p>
+          {current
+            ? "9 rounds · Nov 30, 2026 to Feb 14, 2027 · Matches due Sundays"
+            : "Sunday matches"}
+        </p>
       </section>
       <div className="admin-controls">
         {account ? (
@@ -117,13 +139,14 @@ export default function Schedule({ group, fixtures, css }) {
       </div>
       <div className="filter-bar">
         <Filter
-          label="📅 Month"
+          label={current ? "📅 Due month" : "📅 Month"}
           id="monthFilter"
           options={{
             all: "All Months",
+            ...(current ? { december: "December" } : {}),
             january: "January",
             february: "February",
-            march: "March",
+            ...(!current ? { march: "March" } : {}),
           }}
           value={month}
           change={setMonth}
@@ -150,48 +173,54 @@ export default function Schedule({ group, fixtures, css }) {
       <div id="scheduleContent">
         {!results
           ? "Loading…"
-          : Object.entries(fixtures).map(
-              ([id, m]) =>
-                (month === "all" || month === id) && (
-                  <div className="month-section" key={id}>
-                    <div className="month-header">
-                      🟦 {m.name.toUpperCase()}
-                    </div>
-                    {m.weeks.map((w) => (
-                      <div
-                        key={w.date}
-                        className={
-                          "sunday-card " +
-                          (w.buffer
-                            ? "buffer-week"
-                            : w.doubleHeader
-                              ? "double-header"
-                              : "")
-                        }
-                      >
-                        <div className="sunday-header">
-                          <div className="sunday-date">
-                            {w.date}
-                            {w.buffer ? " — BUFFER (No Matches) 🛑" : ""}
+          : Object.entries(fixtures)
+              .filter(([, m]) => m.weeks.some(showWeek))
+              .map(
+                ([id, m]) =>
+                  (month === "all" || month === id) && (
+                    <div className="month-section" key={id}>
+                      <div className="month-header">{m.name.toUpperCase()}</div>
+                      {m.weeks.filter(showWeek).map((w) => (
+                        <div
+                          key={w.date}
+                          className={
+                            "sunday-card " +
+                            (w.buffer
+                              ? "buffer-week"
+                              : w.doubleHeader
+                                ? "double-header"
+                                : "")
+                          }
+                        >
+                          <div className="sunday-header">
+                            <div className="sunday-date">
+                              {w.date}
+                              {w.buffer && !current
+                                ? " — BUFFER (No Matches) 🛑"
+                                : ""}
+                            </div>
                           </div>
+                          {!w.buffer &&
+                            (w.rounds || [w]).map((r) => (
+                              <React.Fragment key={r.round || w.date}>
+                                {r.round && (
+                                  <div className="round-label">{r.round}</div>
+                                )}
+                                {matches(r.matches, w.date)}
+                              </React.Fragment>
+                            ))}
+                          {w.bye &&
+                            (team === "all" || team === w.bye) &&
+                            status === "all" && (
+                              <div className="bye-notice">
+                                Bye: {teamLabel(w.bye)}
+                              </div>
+                            )}
                         </div>
-                        {!w.buffer &&
-                          (w.rounds || [w]).map((r) => (
-                            <React.Fragment key={r.round || w.date}>
-                              {r.round && (
-                                <div className="round-label">{r.round}</div>
-                              )}
-                              {matches(r.matches, w.date)}
-                            </React.Fragment>
-                          ))}
-                        {w.bye && (
-                          <div className="bye-notice">🔔 Bye: Team {w.bye}</div>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                ),
-            )}
+                      ))}
+                    </div>
+                  ),
+              )}
       </div>
       <footer className="footer">
         🎾 TRIACE 2026 — Presented by Prosper Open

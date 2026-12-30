@@ -391,7 +391,7 @@
     ]
   },
   "B9": {
-    "combined": null,
+    "combined": 12,
     "players": [
       {
         "name": "Mayur Patel",
@@ -408,7 +408,7 @@
       {
         "name": "Manohar Veligeti",
         "role": "Ace 2",
-        "rating": null,
+        "rating": 3.5,
         "pprc": null
       }
     ]

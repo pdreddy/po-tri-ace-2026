@@ -1,3 +1,17 @@
+import theme from "./theme.css";
+import heading from "@fontsource/barlow-condensed/files/barlow-condensed-latin-700-normal.woff2";
+import body from "@fontsource/inter/files/inter-latin-400-normal.woff2";
+import bold from "@fontsource/inter/files/inter-latin-700-normal.woff2";
+const fonts = [
+  ["Barlow Condensed", 700, heading],
+  ["Inter", 400, body],
+  ["Inter", 700, bold],
+]
+  .map(
+    ([name, weight, file]) =>
+      `@font-face{font-family:"${name}";font-weight:${weight};font-display:swap;src:url(${file}) format("woff2")}`,
+  )
+  .join("");
 import Pagehistory from "./history.jsx";
 import Pageindex from "./index.jsx";
 import Pageplayoffsupersix from "./playoff-super-six.jsx";
@@ -25,15 +39,15 @@ import { createRoot } from "react-dom/client";
 import { season, backend } from "./store";
 const current = location.pathname.slice(1) || "index.html";
 const links = {
-  index: "🏠 Home",
-  rules: "📋 Rules",
-  schedule: "📅 Schedule A",
-  "schedule-b": "📅 Schedule B",
-  "playoff-super-six": "🏆 Super Six",
-  standings: "📊 Standings",
-  scoring: "📝 Score Entry",
-  history: "📜 History",
-  teams: "👥 Teams",
+  index: "Home",
+  rules: "Rules",
+  schedule: "Schedule A",
+  "schedule-b": "Schedule B",
+  "playoff-super-six": "Super Six",
+  standings: "Standings",
+  scoring: "Score Entry",
+  history: "History",
+  teams: "Teams",
 };
 function Header() {
   const [open, setOpen] = React.useState(false);
@@ -78,6 +92,7 @@ createRoot(document.getElementById("root")).render(
   <>
     <Header />
     <Page />
+    <style>{fonts + theme}</style>
   </>,
 );
 

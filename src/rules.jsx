@@ -17,7 +17,7 @@ export default function Pagerules() {
         </section>
 
         <section id={"format"}>
-          <h2 className={"section-title"} style={{ color: "#1a202c" }}>
+          <h2 className={"section-title"} style={{ color: "var(--text)" }}>
             <span
               style={{
                 background:
@@ -37,17 +37,17 @@ export default function Pagerules() {
             <article className={"card"}>
               <div className={"card-head"}>
                 <span className={"card-emoji"}>{"📅"}</span>
-                <div className={"card-title"} style={{ color: "#1a202c" }}>
+                <div className={"card-title"} style={{ color: "var(--text)" }}>
                   {"DAILY MATCH STRUCTURE"}
                 </div>
               </div>
               <div className={"item"}>
                 <span>{"👥"}</span>
                 <div>
-                  <div className={"lbl"} style={{ color: "#1a202c" }}>
+                  <div className={"lbl"} style={{ color: "var(--text)" }}>
                     {"Team Size"}
                   </div>
-                  <div className={"val"} style={{ color: "#1a202c" }}>
+                  <div className={"val"} style={{ color: "var(--text)" }}>
                     {"Each team plays with 2 players in a single day"}
                   </div>
                 </div>
@@ -55,10 +55,10 @@ export default function Pagerules() {
               <div className={"item"}>
                 <span>{"🎾"}</span>
                 <div>
-                  <div className={"lbl"} style={{ color: "#1a202c" }}>
+                  <div className={"lbl"} style={{ color: "var(--text)" }}>
                     {"Singles"}
                   </div>
-                  <div className={"val"} style={{ color: "#1a202c" }}>
+                  <div className={"val"} style={{ color: "var(--text)" }}>
                     {"2 matches × 1 set of 8 games each"}
                   </div>
                 </div>
@@ -66,10 +66,10 @@ export default function Pagerules() {
               <div className={"item"}>
                 <span>{"🤝"}</span>
                 <div>
-                  <div className={"lbl"} style={{ color: "#1a202c" }}>
+                  <div className={"lbl"} style={{ color: "var(--text)" }}>
                     {"Doubles"}
                   </div>
-                  <div className={"val"} style={{ color: "#1a202c" }}>
+                  <div className={"val"} style={{ color: "var(--text)" }}>
                     {"1 match × 3 sets of 4 games each"}
                   </div>
                 </div>
@@ -78,17 +78,17 @@ export default function Pagerules() {
             <article className={"card"}>
               <div className={"card-head"}>
                 <span className={"card-emoji"}>{"🧍‍♂️"}</span>
-                <div className={"card-title"} style={{ color: "#1a202c" }}>
+                <div className={"card-title"} style={{ color: "var(--text)" }}>
                   {"SINGLES (2 Matches)"}
                 </div>
               </div>
               <div className={"item"}>
                 <span>{"🎾"}</span>
                 <div>
-                  <div className={"lbl"} style={{ color: "#1a202c" }}>
+                  <div className={"lbl"} style={{ color: "var(--text)" }}>
                     {"Format"}
                   </div>
-                  <div className={"val"} style={{ color: "#1a202c" }}>
+                  <div className={"val"} style={{ color: "var(--text)" }}>
                     {"1 set to 8 games"}
                   </div>
                 </div>
@@ -96,10 +96,10 @@ export default function Pagerules() {
               <div className={"item"}>
                 <span>{"⚡"}</span>
                 <div>
-                  <div className={"lbl"} style={{ color: "#1a202c" }}>
+                  <div className={"lbl"} style={{ color: "var(--text)" }}>
                     {"No Deuces"}
                   </div>
-                  <div className={"val"} style={{ color: "#1a202c" }}>
+                  <div className={"val"} style={{ color: "var(--text)" }}>
                     {"Sudden-death at 40–40"}
                   </div>
                 </div>
@@ -108,17 +108,17 @@ export default function Pagerules() {
             <article className={"card"}>
               <div className={"card-head"}>
                 <span className={"card-emoji"}>{"🤝"}</span>
-                <div className={"card-title"} style={{ color: "#1a202c" }}>
+                <div className={"card-title"} style={{ color: "var(--text)" }}>
                   {"DOUBLES (1 Match)"}
                 </div>
               </div>
               <div className={"item"}>
                 <span>{"🎾"}</span>
                 <div>
-                  <div className={"lbl"} style={{ color: "#1a202c" }}>
+                  <div className={"lbl"} style={{ color: "var(--text)" }}>
                     {"Format"}
                   </div>
-                  <div className={"val"} style={{ color: "#1a202c" }}>
+                  <div className={"val"} style={{ color: "var(--text)" }}>
                     {"Best of 3 mini-sets (each to 4 points)"}
                   </div>
                 </div>
@@ -126,10 +126,10 @@ export default function Pagerules() {
               <div className={"item"}>
                 <span>{"🚫"}</span>
                 <div>
-                  <div className={"lbl"} style={{ color: "#1a202c" }}>
+                  <div className={"lbl"} style={{ color: "var(--text)" }}>
                     {"Rules"}
                   </div>
-                  <div className={"val"} style={{ color: "#1a202c" }}>
+                  <div className={"val"} style={{ color: "var(--text)" }}>
                     {"No deuces · No super tie-break"}
                   </div>
                 </div>
@@ -143,7 +143,7 @@ export default function Pagerules() {
             className={"card"}
             style={{
               border: "3px solid var(--accent)",
-              background: "linear-gradient(135deg,#f0fdff,#e0f2fe)",
+              background: "var(--surface)",
             }}
           >
             <div
@@ -188,7 +188,7 @@ export default function Pagerules() {
         </section>
 
         <section id={"tiers"} className={"tier-section"}>
-          <h2 className={"section-title"} style={{ color: "#1a202c" }}>
+          <h2 className={"section-title"} style={{ color: "var(--text)" }}>
             <span
               style={{
                 background:
@@ -207,14 +207,14 @@ export default function Pagerules() {
           <div className={"tier-grid"}>
             <div className={"tier-card goat"}>
               <div className={"tier-badge"}>{"🐐 GOAT TIER"}</div>
-              <div className={"tier-content"} style={{ color: "#1a202c" }}>
-                <strong style={{ color: "#1a202c" }}>
+              <div className={"tier-content"} style={{ color: "var(--text)" }}>
+                <strong style={{ color: "var(--text)" }}>
                   {"Top 3 teams from each group:"}
                 </strong>
                 {" A1, A2, A3 & B1, B2, B3 (6 teams total)"}
                 <br />
                 <br />
-                <strong style={{ color: "#1a202c" }}>{"Format:"}</strong>
+                <strong style={{ color: "var(--text)" }}>{"Format:"}</strong>
                 {" Super 6 → Playoffs → Final\n                    "}
                 <br />
                 <br />
@@ -227,7 +227,7 @@ export default function Pagerules() {
                 }
                 <br />
                 <br />
-                <strong style={{ color: "#1a202c" }}>{"Playoffs:"}</strong>
+                <strong style={{ color: "var(--text)" }}>{"Playoffs:"}</strong>
                 <br />
                 {
                   "\n                    • Qualifier 1: Rank 1 vs Rank 2 → Winner → FINAL"
@@ -243,7 +243,7 @@ export default function Pagerules() {
                 <br />
                 <br />
                 {"\n\n                    🏆 "}
-                <strong style={{ color: "#1a202c" }}>
+                <strong style={{ color: "var(--text)" }}>
                   {"Winner = TriAce 2026 GOAT Champion"}
                 </strong>
               </div>
@@ -251,14 +251,14 @@ export default function Pagerules() {
 
             <div className={"tier-card rising"}>
               <div className={"tier-badge"}>{"🚀 RISING ACES"}</div>
-              <div className={"tier-content"} style={{ color: "#1a202c" }}>
-                <strong style={{ color: "#1a202c" }}>
+              <div className={"tier-content"} style={{ color: "var(--text)" }}>
+                <strong style={{ color: "var(--text)" }}>
                   {"Next 3 teams from each group:"}
                 </strong>
                 {" A4, A5, A6 & B4, B5, B6\n                    "}
                 <br />
                 <br />
-                <strong style={{ color: "#1a202c" }}>{"Format:"}</strong>
+                <strong style={{ color: "var(--text)" }}>{"Format:"}</strong>
                 {
                   " Super 6 → Playoffs → Rising Aces Final\n                    "
                 }
@@ -273,7 +273,7 @@ export default function Pagerules() {
                 }
                 <br />
                 <br />
-                <strong style={{ color: "#1a202c" }}>{"Playoffs:"}</strong>
+                <strong style={{ color: "var(--text)" }}>{"Playoffs:"}</strong>
                 <br />
                 {
                   "\n                    • Qualifier 1: Rank 1 vs Rank 2 → Winner → FINAL"
@@ -289,7 +289,7 @@ export default function Pagerules() {
                 <br />
                 <br />
                 {"\n\n                    🏆 "}
-                <strong style={{ color: "#1a202c" }}>
+                <strong style={{ color: "var(--text)" }}>
                   {"Winner = TriAce 2026 Rising Aces Champion"}
                 </strong>
               </div>
@@ -298,7 +298,7 @@ export default function Pagerules() {
         </section>
 
         <section id={"participation"}>
-          <h2 className={"section-title"} style={{ color: "#1a202c" }}>
+          <h2 className={"section-title"} style={{ color: "var(--text)" }}>
             <span
               style={{
                 background:
@@ -320,17 +320,17 @@ export default function Pagerules() {
             <article className={"card"}>
               <div className={"card-head"}>
                 <span className={"card-emoji"}>{"👥"}</span>
-                <div className={"card-title"} style={{ color: "#1a202c" }}>
+                <div className={"card-title"} style={{ color: "var(--text)" }}>
                   {"WEEKLY PARTICIPATION"}
                 </div>
               </div>
               <div className={"item"}>
                 <span>{"🎾"}</span>
                 <div>
-                  <div className={"lbl"} style={{ color: "#1a202c" }}>
+                  <div className={"lbl"} style={{ color: "var(--text)" }}>
                     {"Players"}
                   </div>
-                  <div className={"val"} style={{ color: "#1a202c" }}>
+                  <div className={"val"} style={{ color: "var(--text)" }}>
                     {"Only 2 players play each week"}
                   </div>
                 </div>
@@ -338,10 +338,10 @@ export default function Pagerules() {
               <div className={"item"}>
                 <span>{"🔁"}</span>
                 <div>
-                  <div className={"lbl"} style={{ color: "#1a202c" }}>
+                  <div className={"lbl"} style={{ color: "var(--text)" }}>
                     {"Flexibility"}
                   </div>
-                  <div className={"val"} style={{ color: "#1a202c" }}>
+                  <div className={"val"} style={{ color: "var(--text)" }}>
                     {"Players may play 2 matches in the same week"}
                   </div>
                 </div>
@@ -349,10 +349,10 @@ export default function Pagerules() {
               <div className={"item"}>
                 <span>{"📆"}</span>
                 <div>
-                  <div className={"lbl"} style={{ color: "#1a202c" }}>
+                  <div className={"lbl"} style={{ color: "var(--text)" }}>
                     {"Scheduling"}
                   </div>
-                  <div className={"val"} style={{ color: "#1a202c" }}>
+                  <div className={"val"} style={{ color: "var(--text)" }}>
                     {"Teams may play early, late, or multiple matches"}
                   </div>
                 </div>
@@ -361,14 +361,14 @@ export default function Pagerules() {
             <article className={"card"}>
               <div className={"card-head"}>
                 <span className={"card-emoji"}>{"📅"}</span>
-                <div className={"card-title"} style={{ color: "#1a202c" }}>
+                <div className={"card-title"} style={{ color: "var(--text)" }}>
                   {"WEEKLY FLEXIBILITY"}
                 </div>
               </div>
               <div className={"item"}>
                 <span>{"✔"}</span>
                 <div>
-                  <div className={"val"} style={{ color: "#1a202c" }}>
+                  <div className={"val"} style={{ color: "var(--text)" }}>
                     {"Play any available opponent that week"}
                   </div>
                 </div>
@@ -376,7 +376,7 @@ export default function Pagerules() {
               <div className={"item"}>
                 <span>{"✔"}</span>
                 <div>
-                  <div className={"val"} style={{ color: "#1a202c" }}>
+                  <div className={"val"} style={{ color: "var(--text)" }}>
                     {"Play 2–3 matches if free"}
                   </div>
                 </div>
@@ -384,7 +384,7 @@ export default function Pagerules() {
               <div className={"item"}>
                 <span>{"✔"}</span>
                 <div>
-                  <div className={"val"} style={{ color: "#1a202c" }}>
+                  <div className={"val"} style={{ color: "var(--text)" }}>
                     {"Finish full schedules early to avoid congestion"}
                   </div>
                 </div>
@@ -394,7 +394,7 @@ export default function Pagerules() {
         </section>
 
         <section id={"rules"}>
-          <h2 className={"section-title"} style={{ color: "#1a202c" }}>
+          <h2 className={"section-title"} style={{ color: "var(--text)" }}>
             <span
               style={{
                 background:
@@ -413,7 +413,7 @@ export default function Pagerules() {
           <article className={"card"}>
             <div className={"card-head"}>
               <span className={"card-emoji"}>{"🔴"}</span>
-              <div className={"card-title"} style={{ color: "#1a202c" }}>
+              <div className={"card-title"} style={{ color: "var(--text)" }}>
                 {"RED ALERT RULE"}
               </div>
             </div>
@@ -427,7 +427,7 @@ export default function Pagerules() {
         </section>
 
         <section id={"twist"}>
-          <h2 className={"section-title"} style={{ color: "#1a202c" }}>
+          <h2 className={"section-title"} style={{ color: "var(--text)" }}>
             <span
               style={{
                 background:
@@ -447,14 +447,19 @@ export default function Pagerules() {
           </h2>
 
           <div className={"twist-flash"}>
-            <div className={"twist-main"} style={{ color: "#1a202c" }}>
-              <span className={"twist-highlight"} style={{ color: "#1a202c" }}>
+            <div className={"twist-main"} style={{ color: "var(--text)" }}>
+              <span
+                className={"twist-highlight"}
+                style={{ color: "var(--text)" }}
+              >
                 {
                   "Think you're actually a GOAT-tier team, but missed your flight narrowly?"
                 }
               </span>
               {"\n                You get "}
-              <strong style={{ color: "#1a202c" }}>{"ONE final chance"}</strong>
+              <strong style={{ color: "var(--text)" }}>
+                {"ONE final chance"}
+              </strong>
               {" to prove it.\n            "}
             </div>
           </div>
@@ -464,16 +469,16 @@ export default function Pagerules() {
               <div className={"twist-badge twist-rising"}>
                 {"🔥 FOR NON-GOAT TEAMS (TOP 3)"}
               </div>
-              <div className={"twist-content"} style={{ color: "#1a202c" }}>
+              <div className={"twist-content"} style={{ color: "var(--text)" }}>
                 {"\n                    After half the season:"}
                 <br />
                 <br />
                 {"\n\n                    ➡️ The "}
-                <strong style={{ color: "#1a202c" }}>
+                <strong style={{ color: "var(--text)" }}>
                   {"Top 3 Rising Aces teams"}
                 </strong>
                 {" may challenge\n                    "}
-                <strong style={{ color: "#1a202c" }}>
+                <strong style={{ color: "var(--text)" }}>
                   {"ANY GOAT team — ONCE."}
                 </strong>
                 <br />
@@ -488,14 +493,16 @@ export default function Pagerules() {
               <div className={"twist-badge twist-goat"}>
                 {"🐐 GOAT TEAMS — RECLAIM RULE"}
               </div>
-              <div className={"twist-content"} style={{ color: "#1a202c" }}>
+              <div className={"twist-content"} style={{ color: "var(--text)" }}>
                 {
                   "\n                    If a GOAT team loses their spot due to a challenge match:"
                 }
                 <br />
                 <br />
                 {"\n\n                    ➡️ They get "}
-                <strong style={{ color: "#1a202c" }}>{"ONE challenge"}</strong>
+                <strong style={{ color: "var(--text)" }}>
+                  {"ONE challenge"}
+                </strong>
                 {" to reclaim their place."}
                 <br />
                 <br />

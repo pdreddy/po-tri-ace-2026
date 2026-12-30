@@ -1,3 +1,4 @@
+import { isTriace2 } from "./roster";
 import React from "react";
 import css from "./playoff-super-six.css";
 import mount from "./playoff-super-six.js";
@@ -14,11 +15,7 @@ export default function Pageplayoffsupersix() {
       <main className={"container"}>
         <section className={"page-header"}>
           <h1>{"🏆 PLAYOFFS — SUPER SIX SCHEDULE"}</h1>
-          <p>
-            {
-              "Using the same TriAce schedule theme with a dedicated playoff sub tab."
-            }
-          </p>
+          <p>{"GOAT and Rising Aces standings"}</p>
         </section>
         <div className={"sub-tabs"}>
           <a className={"sub-tab"} href={"schedule.html"}>
@@ -203,135 +200,173 @@ export default function Pageplayoffsupersix() {
             </p>
           </article>
         </section>
-        <section className={"week"}>
-          <div className={"week-header"}>{"📅 APRIL 10 — WEEK 1"}</div>
-          <div className={"grid"}>
-            <article className={"tier-card"}>
-              <div className={"tier-title rising-title"}>
-                {"🔥 RISING ACES"}
+        {isTriace2 ? (
+          <section className="card">
+            Super Six dates and matchups are pending.
+          </section>
+        ) : (
+          <>
+            <section className={"week"}>
+              <div className={"week-header"}>{"📅 APRIL 10 — WEEK 1"}</div>
+              <div className={"grid"}>
+                <article className={"tier-card"}>
+                  <div className={"tier-title rising-title"}>
+                    {"🔥 RISING ACES"}
+                  </div>
+                  <div className={"match"}>
+                    <div className={"team"}>
+                      {"Sreekanth B / Uday P / Sashi R"}
+                    </div>
+                    <div className={"vs"}>{"VS"}</div>
+                    <div className={"team"}>{"Vinod A / Raj K / Krishna"}</div>
+                  </div>
+                  <div className={"match"}>
+                    <div className={"team"}>{"Hari / Ram / Satish"}</div>
+                    <div className={"vs"}>{"VS"}</div>
+                    <div className={"team"}>
+                      {"Narayan P / Ratnesh / Jay S"}
+                    </div>
+                  </div>
+                  <div className={"match"}>
+                    <div className={"team"}>{"Sandeep G / Damu / Raj C"}</div>
+                    <div className={"vs"}>{"VS"}</div>
+                    <div className={"team"}>{"Avinash / Bharat / Sridhar"}</div>
+                  </div>
+                </article>
+                <article className={"tier-card"}>
+                  <div className={"tier-title goat-title"}>
+                    {"🐐 GOAT TIER"}
+                  </div>
+                  <div className={"match"}>
+                    <div className={"team"}>
+                      {"Yogesh / Dinkar / Sudharshan"}
+                    </div>
+                    <div className={"vs"}>{"VS"}</div>
+                    <div className={"team"}>{"Manish / Biju / Ritesh"}</div>
+                  </div>
+                  <div className={"match"}>
+                    <div className={"team"}>{"Prashanth / Vinoth / Vamsi"}</div>
+                    <div className={"vs"}>{"VS"}</div>
+                    <div className={"team"}>{"Kalyan / Kalam / Uday"}</div>
+                  </div>
+                  <div className={"match"}>
+                    <div className={"team"}>{"Sudhakar / Dinesh / Uma"}</div>
+                    <div className={"vs"}>{"VS"}</div>
+                    <div className={"team"}>
+                      {"Kailas / Raja M / Vivek Reddy"}
+                    </div>
+                  </div>
+                </article>
               </div>
-              <div className={"match"}>
-                <div className={"team"}>{"Sreekanth B / Uday P / Sashi R"}</div>
-                <div className={"vs"}>{"VS"}</div>
-                <div className={"team"}>{"Vinod A / Raj K / Krishna"}</div>
+            </section>
+            <section className={"week"}>
+              <div className={"week-header"}>{"📅 APRIL 17 — WEEK 2"}</div>
+              <div className={"grid"}>
+                <article className={"tier-card"}>
+                  <div className={"tier-title rising-title"}>
+                    {"🔥 RISING ACES"}
+                  </div>
+                  <div className={"match"}>
+                    <div className={"team"}>
+                      {"Sreekanth B / Uday P / Sashi R"}
+                    </div>
+                    <div className={"vs"}>{"VS"}</div>
+                    <div className={"team"}>
+                      {"Narayan P / Ratnesh / Jay S"}
+                    </div>
+                  </div>
+                  <div className={"match"}>
+                    <div className={"team"}>{"Hari / Ram / Satish"}</div>
+                    <div className={"vs"}>{"VS"}</div>
+                    <div className={"team"}>{"Avinash / Bharat / Sridhar"}</div>
+                  </div>
+                  <div className={"match"}>
+                    <div className={"team"}>{"Sandeep G / Damu / Raj C"}</div>
+                    <div className={"vs"}>{"VS"}</div>
+                    <div className={"team"}>{"Vinod A / Raj K / Krishna"}</div>
+                  </div>
+                </article>
+                <article className={"tier-card"}>
+                  <div className={"tier-title goat-title"}>
+                    {"🐐 GOAT TIER"}
+                  </div>
+                  <div className={"match"}>
+                    <div className={"team"}>
+                      {"Yogesh / Dinkar / Sudharshan"}
+                    </div>
+                    <div className={"vs"}>{"VS"}</div>
+                    <div className={"team"}>{"Kalyan / Kalam / Uday"}</div>
+                  </div>
+                  <div className={"match"}>
+                    <div className={"team"}>{"Prashanth / Vinoth / Vamsi"}</div>
+                    <div className={"vs"}>{"VS"}</div>
+                    <div className={"team"}>
+                      {"Kailas / Raja M / Vivek Reddy"}
+                    </div>
+                  </div>
+                  <div className={"match"}>
+                    <div className={"team"}>{"Sudhakar / Dinesh / Uma"}</div>
+                    <div className={"vs"}>{"VS"}</div>
+                    <div className={"team"}>{"Manish / Biju / Ritesh"}</div>
+                  </div>
+                </article>
               </div>
-              <div className={"match"}>
-                <div className={"team"}>{"Hari / Ram / Satish"}</div>
-                <div className={"vs"}>{"VS"}</div>
-                <div className={"team"}>{"Narayan P / Ratnesh / Jay S"}</div>
+            </section>
+            <section className={"week"}>
+              <div className={"week-header"}>{"📅 APRIL 24 — WEEK 3"}</div>
+              <div className={"grid"}>
+                <article className={"tier-card"}>
+                  <div className={"tier-title rising-title"}>
+                    {"🔥 RISING ACES"}
+                  </div>
+                  <div className={"match"}>
+                    <div className={"team"}>
+                      {"Sreekanth B / Uday P / Sashi R"}
+                    </div>
+                    <div className={"vs"}>{"VS"}</div>
+                    <div className={"team"}>{"Avinash / Bharat / Sridhar"}</div>
+                  </div>
+                  <div className={"match"}>
+                    <div className={"team"}>{"Hari / Ram / Satish"}</div>
+                    <div className={"vs"}>{"VS"}</div>
+                    <div className={"team"}>{"Vinod A / Raj K / Krishna"}</div>
+                  </div>
+                  <div className={"match"}>
+                    <div className={"team"}>{"Sandeep G / Damu / Raj C"}</div>
+                    <div className={"vs"}>{"VS"}</div>
+                    <div className={"team"}>
+                      {"Narayan P / Ratnesh / Jay S"}
+                    </div>
+                  </div>
+                </article>
+                <article className={"tier-card"}>
+                  <div className={"tier-title goat-title"}>
+                    {"🐐 GOAT TIER"}
+                  </div>
+                  <div className={"match"}>
+                    <div className={"team"}>
+                      {"Yogesh / Dinkar / Sudharshan"}
+                    </div>
+                    <div className={"vs"}>{"VS"}</div>
+                    <div className={"team"}>
+                      {"Kailas / Raja M / Vivek Reddy"}
+                    </div>
+                  </div>
+                  <div className={"match"}>
+                    <div className={"team"}>{"Prashanth / Vinoth / Vamsi"}</div>
+                    <div className={"vs"}>{"VS"}</div>
+                    <div className={"team"}>{"Manish / Biju / Ritesh"}</div>
+                  </div>
+                  <div className={"match"}>
+                    <div className={"team"}>{"Sudhakar / Dinesh / Uma"}</div>
+                    <div className={"vs"}>{"VS"}</div>
+                    <div className={"team"}>{"Kalyan / Kalam / Uday"}</div>
+                  </div>
+                </article>
               </div>
-              <div className={"match"}>
-                <div className={"team"}>{"Sandeep G / Damu / Raj C"}</div>
-                <div className={"vs"}>{"VS"}</div>
-                <div className={"team"}>{"Avinash / Bharat / Sridhar"}</div>
-              </div>
-            </article>
-            <article className={"tier-card"}>
-              <div className={"tier-title goat-title"}>{"🐐 GOAT TIER"}</div>
-              <div className={"match"}>
-                <div className={"team"}>{"Yogesh / Dinkar / Sudharshan"}</div>
-                <div className={"vs"}>{"VS"}</div>
-                <div className={"team"}>{"Manish / Biju / Ritesh"}</div>
-              </div>
-              <div className={"match"}>
-                <div className={"team"}>{"Prashanth / Vinoth / Vamsi"}</div>
-                <div className={"vs"}>{"VS"}</div>
-                <div className={"team"}>{"Kalyan / Kalam / Uday"}</div>
-              </div>
-              <div className={"match"}>
-                <div className={"team"}>{"Sudhakar / Dinesh / Uma"}</div>
-                <div className={"vs"}>{"VS"}</div>
-                <div className={"team"}>{"Kailas / Raja M / Vivek Reddy"}</div>
-              </div>
-            </article>
-          </div>
-        </section>
-        <section className={"week"}>
-          <div className={"week-header"}>{"📅 APRIL 17 — WEEK 2"}</div>
-          <div className={"grid"}>
-            <article className={"tier-card"}>
-              <div className={"tier-title rising-title"}>
-                {"🔥 RISING ACES"}
-              </div>
-              <div className={"match"}>
-                <div className={"team"}>{"Sreekanth B / Uday P / Sashi R"}</div>
-                <div className={"vs"}>{"VS"}</div>
-                <div className={"team"}>{"Narayan P / Ratnesh / Jay S"}</div>
-              </div>
-              <div className={"match"}>
-                <div className={"team"}>{"Hari / Ram / Satish"}</div>
-                <div className={"vs"}>{"VS"}</div>
-                <div className={"team"}>{"Avinash / Bharat / Sridhar"}</div>
-              </div>
-              <div className={"match"}>
-                <div className={"team"}>{"Sandeep G / Damu / Raj C"}</div>
-                <div className={"vs"}>{"VS"}</div>
-                <div className={"team"}>{"Vinod A / Raj K / Krishna"}</div>
-              </div>
-            </article>
-            <article className={"tier-card"}>
-              <div className={"tier-title goat-title"}>{"🐐 GOAT TIER"}</div>
-              <div className={"match"}>
-                <div className={"team"}>{"Yogesh / Dinkar / Sudharshan"}</div>
-                <div className={"vs"}>{"VS"}</div>
-                <div className={"team"}>{"Kalyan / Kalam / Uday"}</div>
-              </div>
-              <div className={"match"}>
-                <div className={"team"}>{"Prashanth / Vinoth / Vamsi"}</div>
-                <div className={"vs"}>{"VS"}</div>
-                <div className={"team"}>{"Kailas / Raja M / Vivek Reddy"}</div>
-              </div>
-              <div className={"match"}>
-                <div className={"team"}>{"Sudhakar / Dinesh / Uma"}</div>
-                <div className={"vs"}>{"VS"}</div>
-                <div className={"team"}>{"Manish / Biju / Ritesh"}</div>
-              </div>
-            </article>
-          </div>
-        </section>
-        <section className={"week"}>
-          <div className={"week-header"}>{"📅 APRIL 24 — WEEK 3"}</div>
-          <div className={"grid"}>
-            <article className={"tier-card"}>
-              <div className={"tier-title rising-title"}>
-                {"🔥 RISING ACES"}
-              </div>
-              <div className={"match"}>
-                <div className={"team"}>{"Sreekanth B / Uday P / Sashi R"}</div>
-                <div className={"vs"}>{"VS"}</div>
-                <div className={"team"}>{"Avinash / Bharat / Sridhar"}</div>
-              </div>
-              <div className={"match"}>
-                <div className={"team"}>{"Hari / Ram / Satish"}</div>
-                <div className={"vs"}>{"VS"}</div>
-                <div className={"team"}>{"Vinod A / Raj K / Krishna"}</div>
-              </div>
-              <div className={"match"}>
-                <div className={"team"}>{"Sandeep G / Damu / Raj C"}</div>
-                <div className={"vs"}>{"VS"}</div>
-                <div className={"team"}>{"Narayan P / Ratnesh / Jay S"}</div>
-              </div>
-            </article>
-            <article className={"tier-card"}>
-              <div className={"tier-title goat-title"}>{"🐐 GOAT TIER"}</div>
-              <div className={"match"}>
-                <div className={"team"}>{"Yogesh / Dinkar / Sudharshan"}</div>
-                <div className={"vs"}>{"VS"}</div>
-                <div className={"team"}>{"Kailas / Raja M / Vivek Reddy"}</div>
-              </div>
-              <div className={"match"}>
-                <div className={"team"}>{"Prashanth / Vinoth / Vamsi"}</div>
-                <div className={"vs"}>{"VS"}</div>
-                <div className={"team"}>{"Manish / Biju / Ritesh"}</div>
-              </div>
-              <div className={"match"}>
-                <div className={"team"}>{"Sudhakar / Dinesh / Uma"}</div>
-                <div className={"vs"}>{"VS"}</div>
-                <div className={"team"}>{"Kalyan / Kalam / Uday"}</div>
-              </div>
-            </article>
-          </div>
-        </section>
+            </section>
+          </>
+        )}
         <footer className={"footer"}>
           {"\n        🎾 TRIACE 2026 — Presented by Prosper Open\n    "}
         </footer>

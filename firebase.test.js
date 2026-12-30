@@ -17,7 +17,7 @@ test("only initializes an empty triace2 and scopes reads, writes and deletes", a
       assert.equal(options.headers["if-match"], "null_etag");
       teams = JSON.parse(options.body);
       assert.equal(Object.keys(teams).length, 18);
-      assert.equal(teams.B9.players[2].rating, null);
+      assert.equal(teams.B9.players[2].rating, 3.5);
     }
     if (options.method === "GET") return Response.json(metadata);
     writes.push([options.method, u.pathname]);

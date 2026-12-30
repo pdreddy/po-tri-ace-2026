@@ -23,12 +23,7 @@ export default function Pageteams() {
                 <span className={"group-badge a"}>{"GROUP A"}</span>
                 {" Standings"}
               </h2>
-              {isTriace2 && (
-                <p className="roster-summary">
-                  9 teams · Reported average 14.8 ·{" "}
-                  <a href="schedule.html">Open schedule</a>
-                </p>
-              )}
+
               <div className={"table-container"}>
                 <table className={"standings-table responsive-table"}>
                   <thead>
@@ -68,12 +63,7 @@ export default function Pageteams() {
                 <span className={"group-badge b"}>{"GROUP B"}</span>
                 {" Standings"}
               </h2>
-              {isTriace2 && (
-                <p className="roster-summary">
-                  9 teams · Reported average 14.9 ·{" "}
-                  <a href="schedule-b.html">Open schedule</a>
-                </p>
-              )}
+
               <div className={"table-container"}>
                 <table className={"standings-table responsive-table"}>
                   <thead>
@@ -203,7 +193,7 @@ export default function Pageteams() {
           <section
             className={"card"}
             style={{
-              background: "linear-gradient(135deg,#f8fafc,#e2e8f0)",
+              background: "var(--surface)",
               border: "2px solid var(--accent)",
               textAlign: "center",
               padding: "1rem",
@@ -259,6 +249,12 @@ export default function Pageteams() {
                 <span className={"group-badge a"}>{"GROUP A"}</span>
                 {" Teams"}
               </h2>
+              {isTriace2 && (
+                <p className="roster-summary">
+                  9 teams · Reported average 14.8 ·{" "}
+                  <a href="schedule.html">Open schedule</a>
+                </p>
+              )}
               <div className={"table-container"}>
                 <table className={"responsive-table"}>
                   <thead>
@@ -282,6 +278,12 @@ export default function Pageteams() {
                 <span className={"group-badge b"}>{"GROUP B"}</span>
                 {" Teams"}
               </h2>
+              {isTriace2 && (
+                <p className="roster-summary">
+                  9 teams · Reported average 14.9 ·{" "}
+                  <a href="schedule-b.html">Open schedule</a>
+                </p>
+              )}
               <div className={"table-container"}>
                 <table className={"responsive-table"}>
                   <thead>

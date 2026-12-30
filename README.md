@@ -41,7 +41,7 @@ and a temporary SQLite season. They never access Firebase or the active season.
 ## TriAce 2
 
 On macOS or Linux run `npm run triace2:local` to use data/triace2.sqlite.
-The triace2 roster in src/triace2.json contains 18 teams and 54 players. Missing ratings are null. The Teams page shows the supplied group averages. The group B total is incomplete. Firebase mode initializes /triace2/teams only when absent. Existing cloud rosters are preserved. The display uses the bundled roster. Firebase Analytics runs only in supported browsers in Firebase mode.
+The triace2 roster in src/triace2.json contains 18 teams and 54 players. Missing ratings are null. The Teams page shows the supplied group averages. B9 includes the 3.50 rating from the new schedule. A5 remains unrated. Firebase mode initializes /triace2/teams only when absent. Existing cloud rosters are preserved. The display uses the bundled roster. Firebase Analytics runs only in supported browsers in Firebase mode.
 
 ### Shared Firebase season
 
@@ -66,3 +66,7 @@ The path selects the data location. The tournament format and team file stay the
 To initialize manually, in Firebase Console open Realtime Database → Data.
 Under the root add triace2 with a nested metadata object containing season
 set to the string triace2. Skip this step if the path already exists.
+
+## TriAce 2 schedule
+
+The nine weekly rounds use Sunday deadlines from December 6, 2026 through February 14, 2027. Two holiday weeks follow round four. February 15–28 is reserved for makeups. In each group the hosts for 5 vs 4, 3 vs 7 and 5 vs 8 are reversed to give every team four home and four away matches. See src/seasonSchedule.js. Earlier seasons retain the old fixtures.

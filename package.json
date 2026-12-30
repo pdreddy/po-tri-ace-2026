@@ -3,14 +3,16 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "esbuild src/main.jsx --loader:.css=text --bundle --minify --outfile=public/app.js",
+    "build": "esbuild src/main.jsx --loader:.css=text --loader:.woff2=dataurl --bundle --minify --outfile=public/app.js",
     "start": "npm run build && node server.js",
     "dev": "npm start",
-    "test": "npm run build && node --test firebase.test.js && node test.mjs",
+    "test": "npm run build && node --test firebase.test.js schedule.test.js && node test.mjs",
     "triace2": "TRIACE_FIREBASE=1 npm start",
     "triace2:local": "SEASON=triace2 npm start"
   },
   "dependencies": {
+    "@fontsource/barlow-condensed": "^6.0.1",
+    "@fontsource/inter": "^6.0.1",
     "esbuild": "^0.25.0",
     "firebase": "^13.5.1",
     "react": "^19.2.0",
