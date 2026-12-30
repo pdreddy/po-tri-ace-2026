@@ -19,7 +19,7 @@ export function parseCodes(text) {
   try {
     codes = JSON.parse(text);
   } catch {
-    throw Error("TRIACE_ACCESS_CODES must be a JSON object");
+    throw Error("TRIACE_ACCESS_CODES is missing or is not the full line of codes");
   }
   const seen = new Set();
   for (const role of roles) {
@@ -32,6 +32,14 @@ export function parseCodes(text) {
   }
   return codes;
 }
+
+// Hosted sessions survive restarts and end when the codes change.
+export const createHostedAuth = (codes) =>
+  createAuth({
+    codes,
+    secure: true,
+    key: digest("session:" + JSON.stringify(codes)),
+  });
 
 export function createAuth({ codes, secure, key = randomBytes(32) }) {
   const known = roles.map((role) => [role, digest(normalize(codes[role]))]);

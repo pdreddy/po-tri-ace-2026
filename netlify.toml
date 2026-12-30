@@ -1,0 +1,21 @@
+[build]
+  command = "npm run build:netlify"
+  publish = "dist"
+  functions = "netlify/functions"
+
+[build.environment]
+  NODE_VERSION = "22"
+  # The Firebase web key is public by design. Do not fail the build over it.
+  SECRETS_SCAN_SMART_DETECTION_OMIT_VALUES = "AIzaSyDbO0eP52i4t3V94bEiDcl7WoKbSrrM9VA"
+
+[[redirects]]
+  from = "/playoff-super-six.html"
+  to = "/standings.html"
+  status = 302
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "same-origin"

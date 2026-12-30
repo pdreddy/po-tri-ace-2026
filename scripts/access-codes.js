@@ -1,4 +1,4 @@
-// Prints a fresh set of access codes as JSON, for TRIACE_ACCESS_CODES.
+// Prints a fresh set of access codes as JSON, on one line, for TRIACE_ACCESS_CODES.
 import { randomInt } from "node:crypto";
 import { roles } from "../auth.js";
 const letters = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
@@ -9,4 +9,4 @@ const codes = Object.fromEntries(
     [r, ...Array.from({ length: r === "ADMIN" ? 5 : 3 }, block)].join("-"),
   ]),
 );
-console.log(JSON.stringify(codes, null, 2));
+console.log(JSON.stringify(codes));

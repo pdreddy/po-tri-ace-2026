@@ -5,7 +5,7 @@ export const storageKey =
 const endpoint = "/api/" + storageKey;
 async function request(options) {
   const res = await fetch(endpoint, options);
-  if ([401, 403, 409, 422].includes(res.status)) throw Error(await res.text());
+  if ([401, 403, 409, 422, 429, 502, 503].includes(res.status)) throw Error(await res.text());
   if (!res.ok)
     throw Error("Cannot access season " + season + ". Check the server connection.");
   return res.json();
@@ -77,4 +77,4 @@ export function ref(key) {
 }
 setInterval(() => {
   if (listeners.size && !document.hidden) refresh().catch(console.error);
-}, backend === "Firebase" ? 10000 : 2500);
+}, backend === "Firebase" ? 30000 : 2500);

@@ -1,3 +1,4 @@
+import { createSign } from "node:crypto";
 import roster from "./src/triace2.json" with { type: "json" };
 // The public web API key identifies the original tournament Firebase project.
 // Access is controlled by Firebase Auth and Realtime Database rules.
@@ -41,6 +42,52 @@ export function serviceAccountToken(send = fetch) {
     );
     if (!res.ok)
       throw Error("Service account token unavailable (" + res.status + ")");
+    const data = await res.json();
+    current = {
+      token: data.access_token,
+      until: Date.now() + Math.max(0, data.expires_in - 120) * 1000,
+    };
+    return current.token;
+  };
+}
+// Netlify has no attached account, so a key from the Firebase Console signs in.
+export function serviceKeyToken(text, send = fetch) {
+  let key;
+  try {
+    key = JSON.parse(text);
+  } catch {}
+  if (!key?.client_email || !key.private_key)
+    throw Error("FIREBASE_SERVICE_ACCOUNT is not a service account JSON key");
+  const url = "https://oauth2.googleapis.com/token";
+  const encode = (v) => Buffer.from(JSON.stringify(v)).toString("base64url");
+  let current;
+  return async () => {
+    if (current?.until > Date.now()) return current.token;
+    const now = Math.floor(Date.now() / 1000);
+    const unsigned =
+      encode({ alg: "RS256", typ: "JWT" }) +
+      "." +
+      encode({
+        iss: key.client_email,
+        aud: url,
+        scope:
+          "https://www.googleapis.com/auth/firebase.database https://www.googleapis.com/auth/userinfo.email",
+        iat: now,
+        exp: now + 3600,
+      });
+    const signature = createSign("RSA-SHA256")
+      .update(unsigned)
+      .sign(key.private_key, "base64url");
+    const res = await send(url, {
+      method: "POST",
+      body: new URLSearchParams({
+        grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
+        assertion: unsigned + "." + signature,
+      }),
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!res.ok)
+      throw Error("Firebase service account sign-in failed (" + res.status + ")");
     const data = await res.json();
     current = {
       token: data.access_token,

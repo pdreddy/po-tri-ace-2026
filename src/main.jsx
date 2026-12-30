@@ -36,7 +36,8 @@ const pages = {
 import React from "react";
 import { createRoot } from "react-dom/client";
 import { season, backend } from "./store";
-const current = location.pathname.slice(1) || "index.html";
+const file = location.pathname.slice(1) || "index";
+const current = file.endsWith(".html") ? file : file + ".html";
 const links = {
   index: "Home",
   rules: "Rules",

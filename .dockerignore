@@ -8,3 +8,6 @@ public/app.js
 test.mjs
 hosted.mock.mjs
 .env*
+dist
+build
+.netlify

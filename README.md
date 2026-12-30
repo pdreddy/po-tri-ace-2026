@@ -30,7 +30,7 @@ Check Standings and History. Saving a group score automatically marks the fixtur
 
 React renders each page and the shared navigation. ScheduleView manages both groups. Several pages retain original DOM-based controllers for score parsing, tables and editing. Source changes require npm run build and a browser refresh. Restart after server changes.
 
-The server checks access codes and every write. The local codes are easy to guess, so do not publish or tunnel the local server. To put the app online, use Cloud Run below. The SQLite file is local to this computer and changes are not synced to other devices.
+The server checks access codes and every write. The local codes are easy to guess, so do not publish or tunnel the local server. To put the app online, use Netlify or Cloud Run below. The SQLite file is local to this computer and changes are not synced to other devices.
 
 ## Browser regression tests
 
@@ -125,6 +125,30 @@ score, or use the edit button on a skipped match. Update the prefilled
 scorecard, review the calculated winner, and choose Save changes. The
 original ID, submission time and submitter stay attached. A concurrent
 change blocks the edit. Reload the saved score before retrying.
+
+## Netlify
+
+netlify.toml holds the build settings. Pages are static and one function serves
+/api with the live Firebase /triace2 season. Anyone with the link can view scores,
+schedules, fees and balls. Writing needs a code.
+
+1. In Netlify, link this repository and set the production branch to react-season.
+   main holds the older site.
+2. Run `npm run codes` and copy the whole output line. Keep a private copy.
+3. Under Project configuration → Environment variables add TRIACE_ACCESS_CODES
+   with that line as the value.
+4. In Firebase Console → Project settings → Service accounts choose Generate new
+   private key. Add the whole file content as FIREBASE_SERVICE_ACCOUNT. Never
+   commit this file. Without it the function signs in anonymously, which only
+   works while the database rules allow anonymous access.
+5. Deploy again. Environment changes only apply to new deploys.
+
+Send each captain only their own code. ADMIN is also the Bulk Entry password.
+The local codes such as A1# do not work online. Changing the codes signs everyone
+out. Drag and drop deploys do not work because the function has to be built.
+If data does not load, open Logs → Functions → api for the reason.
+
+See "Close direct database access" below before sharing the link widely.
 
 ## Cloud Run
 
