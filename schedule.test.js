@@ -1,3 +1,4 @@
+import { playoffState, readPlayoff, savePlayoff, removePlayoff } from "./src/playoff.js";
 import { playoffSeeds } from "./src/seeds.js";
 import { names } from "./src/playerValidation.js";
 import { singlesDays } from "./src/singles.js";
@@ -193,4 +194,55 @@ test("playoff seeds follow the standings and the singles minimum", () => {
   );
   assert.deepEqual(both.B.teams, ids("B", [1, 3, 4, 5, 6, 7]));
   assert.deepEqual(both.B.skipped, ["B2"]);
+});
+
+test("playoff scores follow the best-of-five rules", () => {
+  const ids = ["A1", "B2"];
+  const singles = [["Yogesh", "Dinkar"], ["Vivek", "Raja"]];
+  const read = (scores, players = singles) => readPlayoff(ids, players, scores);
+  const five = ["4-1,4-1", "3-8", "4-1,1-4,1-0(10-5)", "6-8", "10-7"];
+  const full = read(five);
+  assert.deepEqual([full.errs, full.wins], [[], [3, 2]]);
+  assert.deepEqual(full.lines.map((l) => l.label), ["D1", "S1", "D2", "S2", "D3"]);
+  // D1 leaves out singles 1, D2 leaves out singles 2, D3 is both of them.
+  assert.deepEqual(full.lines.map((l) => l.players.team1), [
+    ["Dinkar Bhardwaj", "Sudarshan Paliwal"],
+    ["Yogesh Dhadge"],
+    ["Yogesh Dhadge", "Sudarshan Paliwal"],
+    ["Dinkar Bhardwaj"],
+    ["Yogesh Dhadge", "Dinkar Bhardwaj"],
+  ]);
+  assert.deepEqual([full.lines[4].g1, full.lines[4].g2], [0, 0]);
+  const sweep = ["4-1,4-1", "8-3", "4-1,4-1"];
+  assert.deepEqual(read(sweep).wins, [3, 0]);
+  assert.match(read([...sweep, "8-1"]).errs[0], /S2 · Leave empty/);
+  assert.match(read(sweep.slice(0, 2)).errs[0], /Enter the D2 score/);
+  assert.match(read(["4-1,4-1", "", "4-1,4-1"]).errs[0], /Enter the S1 score/);
+  for (const bad of ["10-9", "9-7", "12-9", "1-0"])
+    assert.match(read([...five.slice(0, 4), bad]).errs[0], /D3/, bad);
+  assert.deepEqual(read([...five.slice(0, 4), "12-10"]).errs, []);
+  assert.match(read(five, [["Yogesh", "Yogesh"], singles[1]]).errs[0], /A1/);
+
+  const seeds = (n, complete) => ({
+    teams: [1, 2, 3, 4, 5, 6].map((i) => n + i),
+    complete,
+  });
+  const ready = { A: seeds("A", true), B: seeds("B", true) };
+  const early = { A: seeds("A", true), B: seeds("B", false) };
+  const pick = (id) => names(id).slice(0, 2);
+  const entry = (slot, teams) => ({ slot, teams, singles: teams.map(pick), scores: sweep });
+  const m1 = entry("goat-m1", ["A3", "B2"]);
+  assert.throws(() => savePlayoff({}, m1, "A3", early), /Only an admin/);
+  assert.throws(() => savePlayoff({}, m1, "A1", ready), { status: 403 });
+  assert.throws(() => savePlayoff({}, entry("goat-f", ["A1", "B1"]), "ADMIN", ready), /not decided/);
+  assert.throws(() => savePlayoff({}, entry("goat-m1", ["A2", "B2"]), "ADMIN", ready), /bracket changed/);
+  let saved = savePlayoff(null, m1, "ADMIN", early);
+  assert.throws(() => savePlayoff(saved, m1, "A3", ready), /already saved/);
+  // Later round-robin corrections cannot move teams.
+  const moved = { A: { ...ready.A, teams: [...ready.A.teams].reverse() }, B: ready.B };
+  assert.deepEqual(playoffState(saved, moved).teams["goat-s1"], ["A1", "A3"]);
+  saved = savePlayoff(saved, entry("goat-s1", ["A1", "A3"]), "A3", moved);
+  assert.equal(saved["goat-s1"].submittedBy, "A3");
+  assert.throws(() => removePlayoff(saved, "goat-m1"), /Delete GOAT · Semifinal 1 first/);
+  assert.deepEqual(Object.keys(removePlayoff(saved, "goat-s1")), ["goat-m1"]);
 });

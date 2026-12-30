@@ -73,13 +73,16 @@ if (live) {
       if (value === null) drop.run(key);
       else save.run(key, JSON.stringify(value));
     },
-    merge(merge) {
+    merge(merge, table = "regular") {
       sql.exec("BEGIN IMMEDIATE");
       try {
-        const existing = this.read().regular ?? {};
-        for (const [id, record] of Object.entries(merge(existing)))
+        const existing = this.read()[table] ?? {};
+        const merged = merge(existing);
+        for (const [id, record] of Object.entries(merged))
           if (existing[id] !== record)
-            save.run("regular/" + id, JSON.stringify(record));
+            save.run(table + "/" + id, JSON.stringify(record));
+        for (const id of Object.keys(existing))
+          if (!Object.hasOwn(merged, id)) drop.run(table + "/" + id);
         sql.exec("COMMIT");
       } catch (e) {
         sql.exec("ROLLBACK");

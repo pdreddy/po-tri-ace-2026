@@ -4,6 +4,8 @@ import { isDeepStrictEqual } from "node:util";
 import { mergeBatch, addSingle, editScore } from "./src/bulk.js";
 import { validateRecord } from "./src/playerValidation.js";
 import { authorize } from "./auth.js";
+import { savePlayoff, removePlayoff } from "./src/playoff.js";
+import { playoffSeeds } from "./src/seeds.js";
 
 export function tagged(type, body, ifNoneMatch) {
   const tag = createHash("sha256").update(body).digest("base64url");
@@ -47,8 +49,9 @@ export function firebaseStore(firebase, ttl = 0) {
     }
   }
   return {
-    async read() {
-      if (!cache || cache.until <= Date.now()) {
+    // fresh skips the shared copy.
+    async read(fresh) {
+      if (fresh || !cache || cache.until <= Date.now()) {
         const entry = { until: Date.now() + ttl };
         entry.data = firebase().catch((e) => {
           if (cache === entry) cache = undefined;
@@ -59,13 +62,55 @@ export function firebaseStore(firebase, ttl = 0) {
       return shared(await cache.data.catch(unavailable));
     },
     write: async (key, value) => shared(await change({ key, value }).catch(unavailable)),
-    merge: (merge) => change({ merge }),
+    merge: (merge, table) => change({ merge, table }),
   };
 }
 
 // store.write may return the new data. Otherwise it is read again.
 export function createApi({ auth, bulkPassword, season, endpoint, store }) {
+  const refused = (e) => Object.assign(e, { status: e.status ?? 422 });
+  async function commit(merge, table) {
+    try {
+      await store.merge(merge, table);
+    } catch (e) {
+      if (!e.status) console.error(e.message);
+      throw Object.assign(
+        Error(
+          e.status
+            ? e.message
+            : "Save unconfirmed. Check History before retrying.",
+        ),
+        { status: e.status || 502 },
+      );
+    }
+  }
+  // Playoff results are built here from the bracket, never taken as sent.
+  async function postPlayoff(role, input) {
+    const { action, key, value } = input;
+    if (action !== "playoff") {
+      authorize(role, key, value);
+      if (value !== null)
+        throw refused(Error("Delete the result, then enter it on Playoffs."));
+    } else if (!role) authorize(role);
+    const seeds =
+      action === "playoff" && playoffSeeds((await store.read(true)).regular);
+    await commit((records) => {
+      try {
+        return action === "playoff"
+          ? savePlayoff(records, input, role, seeds)
+          : removePlayoff(records, key.slice(8));
+      } catch (e) {
+        throw refused(e);
+      }
+    }, "playoff");
+  }
   async function post({ ip, headers, input }) {
+    if (
+      season === "triace2" &&
+      (input.action === "playoff" ||
+        (!input.action && /^playoff\/[\w-]+$/.test(input.key)))
+    )
+      return postPlayoff(auth.session(headers.cookie), input);
     const adminAction =
       season === "triace2" && ["bulk", "edit"].includes(input.action);
     if (adminAction) {
@@ -121,19 +166,7 @@ export function createApi({ auth, bulkPassword, season, endpoint, store }) {
         throw Object.assign(e, { status: 422 });
       }
     };
-    try {
-      await store.merge(merge);
-    } catch (e) {
-      if (!e.status) console.error(e.message);
-      throw Object.assign(
-        Error(
-          e.status
-            ? e.message
-            : "Save unconfirmed. Check History before retrying.",
-        ),
-        { status: e.status || 502 },
-      );
-    }
+    await commit(merge);
     if (adminAction) return { reply: reply(200, JSON.stringify(stats)) };
   }
 

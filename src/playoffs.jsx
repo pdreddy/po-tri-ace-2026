@@ -5,6 +5,8 @@ import { isTriace2 } from "./roster";
 import { names } from "./playerValidation.js";
 import { Icon, Tiers, nth } from "./Bracket";
 import { playoffSeeds } from "./seeds.js";
+import { playoffState } from "./playoff.js";
+import PlayoffEntry from "./PlayoffEntry";
 
 function Qualifiers({ group, seeds }) {
   const { teams, skipped } = seeds;
@@ -32,15 +34,17 @@ function Qualifiers({ group, seeds }) {
 }
 
 export default function Pageplayoffs() {
-  const [records, setRecords] = React.useState(null);
+  const [regular, setRegular] = React.useState(null);
+  const [playoff, setPlayoff] = React.useState(null);
   React.useEffect(() => {
     document.title = "TriAce 2026 – Playoffs";
-    return isTriace2
-      ? ref("regular").on("value", (s) => setRecords(s.val() || {}))
-      : undefined;
+    if (!isTriace2) return;
+    ref("regular").on("value", (s) => setRegular(s.val() || {}));
+    ref("playoff").on("value", (s) => setPlayoff(s.val() || {}));
   }, []);
-  const seeds = records && playoffSeeds(records);
-  const final = seeds?.A.complete && seeds.B.complete;
+  const seeds = regular && playoff && playoffSeeds(regular);
+  const state = seeds && playoffState(playoff, seeds);
+  const final = !!seeds && seeds.A.complete && seeds.B.complete;
   return (
     <main className="container rules playoffs">
       <style>{css}</style>
@@ -51,14 +55,22 @@ export default function Pageplayoffs() {
       <p className="lead" id="seedStatus">
         {!isTriace2
           ? "Playoff brackets are for TriAce 2."
-          : !seeds
+          : !state
             ? "Loading…"
-            : final
-              ? "✅ Final seeds. All round-robin results are in."
-              : "📊 Projected from the current standings. Places can change until all round-robin results are in."}
+            : state.locked
+              ? "🔒 The playoffs have started, so places are locked."
+              : final
+                ? "✅ Final seeds. All round-robin results are in."
+                : "📊 Projected from the current standings. Places can change until all round-robin results are in."}
       </p>
-      <Tiers seeds={seeds} />
-      {seeds && (
+      <Tiers state={state} />
+      {state && (
+        <section className="rule-section" id="enter-score">
+          <h2>Enter a playoff score</h2>
+          <PlayoffEntry state={state} final={final} />
+        </section>
+      )}
+      {state && !state.locked && (
         <section className="rule-section">
           <h2>Who is in</h2>
           <div className="qualifier-groups">
@@ -70,6 +82,7 @@ export default function Pageplayoffs() {
       <p className="note">
         <a href="standings.html">Standings</a> ·{" "}
         <a href="standings.html#singles-days">Singles days</a> ·{" "}
+        <a href="history.html">Match details</a> ·{" "}
         <a href="rules.html#playoff-match">Playoff match format</a>
       </p>
     </main>

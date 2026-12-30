@@ -390,6 +390,133 @@
   line-height: 1.4;
 }
 
+.rules .seat .wins {
+  margin-left: auto;
+}
+.rules .seat.won .wins {
+  color: var(--tone);
+}
+.rules .seat.lost {
+  opacity: 0.55;
+}
+.rules .champion {
+  margin-top: 16px;
+  color: var(--tone);
+  font: 700 26px/1.2 var(--display);
+}
+
+/* Playoff score entry */
+.playoff-entry {
+  margin-top: 16px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--soft);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.playoff-entry > * + * {
+  margin-top: 14px;
+}
+.playoff-entry label {
+  display: grid;
+  gap: 6px;
+}
+.playoff-entry :is(input, select) {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #07131f;
+  color: var(--text);
+  font: inherit;
+}
+.playoff-entry button {
+  min-height: 42px;
+  padding: 8px 20px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--raised);
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.playoff-entry .btn-save {
+  border-color: var(--lime);
+  background: var(--lime);
+  color: #07131f;
+}
+.playoff-entry button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.unlock-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.unlock-row b {
+  color: var(--text);
+}
+.singles-choice {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 14px;
+}
+.singles-choice fieldset {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px 14px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.singles-choice legend {
+  padding: 0 6px;
+  color: var(--text);
+  font: 700 22px var(--display);
+}
+.playoff-courts {
+  list-style: none;
+  padding: 0;
+}
+.playoff-courts li {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) 190px;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+}
+.playoff-courts li + li,
+.playoff-saved li + li {
+  border-top: 1px solid var(--line);
+}
+.playoff-courts b {
+  color: var(--lime);
+}
+.playoff-courts i {
+  color: var(--muted);
+}
+.playoff-status {
+  color: var(--text);
+  font-weight: 700;
+}
+.playoff-saved ul {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+.playoff-saved li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+}
+
 /* Season path */
 .rules .path {
   list-style: none;
@@ -510,5 +637,11 @@
   }
   .rules .seat.bye::after {
     font-size: 11px;
+  }
+  .playoff-courts li {
+    grid-template-columns: 32px minmax(0, 1fr);
+  }
+  .playoff-courts input {
+    grid-column: 2;
   }
 }

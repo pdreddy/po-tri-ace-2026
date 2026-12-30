@@ -86,3 +86,16 @@ test("bulk writes preserve existing matches and reject stale snapshots", async (
   conflict = true;
   await assert.rejects(api(change), { status: 409 });
 });
+test("playoff writes are conditional and use their own table", async () => {
+  const calls = [];
+  const api = await connectFirebase(async (url, options) => {
+    if (url.includes("googleapis.com"))
+      return Response.json({ idToken: "mock", refreshToken: "mock" });
+    if (!url.includes("/playoff.json")) return Response.json({});
+    calls.push([options.method, options.headers["if-match"]]);
+    return Response.json(null, { headers: { etag: "v1" } });
+  }, settings);
+  await api({ merge: () => ({ "goat-m1": 1 }), table: "playoff" });
+  assert.deepEqual(calls, [["GET", undefined], ["PUT", "v1"]]);
+  await assert.rejects(api({ merge: () => ({}), table: "teams" }));
+});

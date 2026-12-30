@@ -292,6 +292,7 @@ export default function mount() {
       s2: Number(m.s2) || 0,
     };
     if (Array.isArray(m.lines)) upgraded.lines = m.lines;
+    if (m.stage) upgraded.stage = m.stage;
     return store.season === "triace2" ? countedGames(upgraded) : upgraded;
   }
 
@@ -677,7 +678,7 @@ export default function mount() {
         const deleteBtn = isAdmin
           ? `<td data-label="Actions"><button class="btn-delete" data-match-id="${m.id}" onclick="deleteMatch('${m.id}', '${escapeHTML(t1?.abbreviation || m.t1)} vs ${escapeHTML(t2?.abbreviation || m.t2)}')">Delete</button></td>`
           : "";
-        return `<tr><td class="rank-cell" data-label="#">${matches.length - idx}</td><td data-label="Teams">${t1?.abbreviation || m.t1} vs ${t2?.abbreviation || m.t2}</td><td data-label="Score">${m.g1}-${m.g2}</td><td class="points-cell" data-label="Winner">${winTeam?.abbreviation || m.win}</td><td data-label="Details">${breakdown}</td><td data-label="Date">${new Date(m.ts).toLocaleDateString([], { dateStyle: "medium" })}</td>${deleteBtn}</tr>`;
+        return `<tr><td class="rank-cell" data-label="#">${matches.length - idx}</td><td data-label="Teams">${t1?.abbreviation || m.t1} vs ${t2?.abbreviation || m.t2}${m.stage ? `<br><small>${escapeHTML(m.stage)}</small>` : ""}</td><td data-label="Score">${m.g1}-${m.g2}</td><td class="points-cell" data-label="Winner">${winTeam?.abbreviation || m.win}</td><td data-label="Details">${breakdown}</td><td data-label="Date">${new Date(m.ts).toLocaleDateString([], { dateStyle: "medium" })}</td>${deleteBtn}</tr>`;
       })
       .join("");
   }
@@ -796,11 +797,11 @@ export default function mount() {
     }
     const selectedMatch = getMatchById(adminSelectedMatchId);
     if (store.season === "triace2") {
-      const regular = selectedMatch?.source === "regular";
-      document.getElementById("adminSaveBtn").textContent = regular
-        ? "Edit saved score"
-        : "Save Changes";
-      adminJson.readOnly = regular;
+      document.getElementById("adminSaveBtn").textContent =
+        selectedMatch?.source === "playoff"
+          ? "Open Playoffs"
+          : "Edit saved score";
+      adminJson.readOnly = true;
     }
     adminMatchMeta.textContent = selectedMatch
       ? `Record ID: ${selectedMatch.id} • Games ${selectedMatch.g1}-${selectedMatch.g2}`
@@ -811,11 +812,11 @@ export default function mount() {
     adminSelectedMatchId = adminMatchSelect.value;
     const selectedMatch = getMatchById(adminSelectedMatchId);
     if (store.season === "triace2") {
-      const regular = selectedMatch?.source === "regular";
-      document.getElementById("adminSaveBtn").textContent = regular
-        ? "Edit saved score"
-        : "Save Changes";
-      adminJson.readOnly = regular;
+      document.getElementById("adminSaveBtn").textContent =
+        selectedMatch?.source === "playoff"
+          ? "Open Playoffs"
+          : "Edit saved score";
+      adminJson.readOnly = true;
     }
     adminMatchMeta.textContent = selectedMatch
       ? `Record ID: ${selectedMatch.id} • Games ${selectedMatch.g1}-${selectedMatch.g2}`
@@ -849,11 +850,11 @@ export default function mount() {
       if (!isAdmin) return alert("❌ Only admins can save records.");
       const matchId = adminMatchSelect.value;
       if (!matchId) return alert("Please select a match record.");
-      if (
-        store.season === "triace2" &&
-        getMatchById(matchId)?.source === "regular"
-      ) {
-        location.href = "scoring.html?edit=" + encodeURIComponent(matchId);
+      if (store.season === "triace2") {
+        location.href =
+          getMatchById(matchId)?.source === "playoff"
+            ? "playoffs.html#enter-score"
+            : "scoring.html?edit=" + encodeURIComponent(matchId);
         return;
       }
       let parsed;

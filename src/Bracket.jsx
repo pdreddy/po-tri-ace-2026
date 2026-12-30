@@ -7,27 +7,37 @@ export const Icon = ({ children }) => (
 );
 export const nth = ["", "1st", "2nd", "3rd", "4th", "5th", "6th"];
 // A finishing position, such as 2nd in Group A.
-// team is the team holding it, once results exist.
-const Seat = ({ group, place, bye, seeds }) => {
-  const team = seeds?.[group].teams[place - 1];
-  return (
-    <span className={bye ? "seat bye" : "seat"}>
-      <i className={"group-" + group}>{team || group}</i>{" "}
-      {team ? <em>{nth[place]}</em> : nth[place]}
-    </span>
-  );
-};
 const Game = ({ name, children }) => (
   <div className="game">
     <small>{name}</small>
     {children}
   </div>
 );
-const Winner = ({ children }) => (
-  <span className="seat winner">Winner {children}</span>
-);
-// first is the best group position in the tier: 1 for GOAT, 4 for Rising Aces.
-function Bracket({ icon, name, places, first, tone, seeds }) {
+// One side of a match: a finishing position, or the winner of an earlier match.
+// state fills in real teams and results once they exist.
+function Side({ state, slot, index, group, place, from, bye }) {
+  const team = state?.teams[slot][index];
+  const result = state?.saved[slot];
+  const wins = result?.lines.filter((l) => l.winnerTeamNum === index + 1).length;
+  const won = result && result.win === "Team " + team;
+  const classes = ["seat"];
+  if (!group && !team) classes.push("winner");
+  if (bye && !result) classes.push("bye");
+  if (result) classes.push(won ? "won" : "lost");
+  return (
+    <span className={classes.join(" ")}>
+      {(team || group) && (
+        <i className={"group-" + (team?.[0] || group)}>{team || group}</i>
+      )}
+      {!group && !team && "Winner " + from}
+      {group && (team ? <em>{nth[place]}</em> : nth[place])}
+      {result && <b className="wins">{wins}</b>}
+    </span>
+  );
+}
+function Bracket({ icon, name, places, first, tone, state }) {
+  const side = (stage, index) => ({ state, slot: tone + "-" + stage, index });
+  const champion = state?.saved[tone + "-f"]?.win.slice(5);
   return (
     <article className={"tier " + tone}>
       <header>
@@ -42,22 +52,22 @@ function Bracket({ icon, name, places, first, tone, seeds }) {
         <h4>Final</h4>
         <div className="stage first-round">
           <Game name="Match 1">
-            <Seat group="A" place={first + 2} seeds={seeds} />
-            <Seat group="B" place={first + 1} seeds={seeds} />
+            <Side {...side("m1", 0)} group="A" place={first + 2} />
+            <Side {...side("m1", 1)} group="B" place={first + 1} />
           </Game>
           <Game name="Match 2">
-            <Seat group="A" place={first + 1} seeds={seeds} />
-            <Seat group="B" place={first + 2} seeds={seeds} />
+            <Side {...side("m2", 0)} group="A" place={first + 1} />
+            <Side {...side("m2", 1)} group="B" place={first + 2} />
           </Game>
         </div>
         <div className="stage semis">
           <Game name="Semi 1">
-            <Seat group="A" place={first} bye seeds={seeds} />
-            <Winner>M1</Winner>
+            <Side {...side("s1", 0)} group="A" place={first} bye />
+            <Side {...side("s1", 1)} from="M1" />
           </Game>
           <Game name="Semi 2">
-            <Seat group="B" place={first} bye seeds={seeds} />
-            <Winner>M2</Winner>
+            <Side {...side("s2", 0)} group="B" place={first} bye />
+            <Side {...side("s2", 1)} from="M2" />
           </Game>
         </div>
         <div className="stage final">
@@ -65,19 +75,27 @@ function Bracket({ icon, name, places, first, tone, seeds }) {
             <span className="trophy" aria-hidden="true">
               🏆
             </span>
-            <Winner>S1</Winner>
-            <Winner>S2</Winner>
+            <Side {...side("f", 0)} from="S1" />
+            <Side {...side("f", 1)} from="S2" />
           </div>
         </div>
       </div>
-      <p className="note">
-        <Icon>⭐</Icon> {nth[first]} in each group skips the first round.
+      <p className={champion ? "champion" : "note"}>
+        {champion ? (
+          <>
+            🏆 {champion} wins {name}!
+          </>
+        ) : (
+          <>
+            <Icon>⭐</Icon> {nth[first]} in each group skips the first round.
+          </>
+        )}
       </p>
     </article>
   );
 }
 
-export const Tiers = ({ seeds }) => (
+export const Tiers = ({ state }) => (
   <>
     <Bracket
       icon="🐐"
@@ -85,7 +103,7 @@ export const Tiers = ({ seeds }) => (
       places="1st, 2nd and 3rd"
       first={1}
       tone="goat"
-      seeds={seeds}
+      state={state}
     />
     <Bracket
       icon="🚀"
@@ -93,7 +111,7 @@ export const Tiers = ({ seeds }) => (
       places="4th, 5th and 6th"
       first={4}
       tone="aces"
-      seeds={seeds}
+      state={state}
     />
   </>
 );

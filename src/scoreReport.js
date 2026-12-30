@@ -57,7 +57,7 @@ export function readRows(text) {
   return { ids, lines, rows, errs, title, result };
 }
 
-function court(row, ids) {
+export function court(row, ids) {
   const { label, sides } = row;
   const singles = label.startsWith("S");
   const winner = row.score.match(/\s*\(won\)\s*([AB][1-9])$/i);

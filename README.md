@@ -141,7 +141,15 @@ not remove a team from the standings.
 The Playoffs page fills the GOAT and Rising Aces brackets from the saved
 round-robin results, using the same ranking as Standings. It is marked
 Projected until every round-robin score is saved. A team that cannot reach the
-singles minimum is skipped. Playoff results cannot be entered yet.
+singles minimum is skipped.
+
+Captains of the two teams, or an admin, enter playoff scores on that page. They
+choose two singles players for each team and the doubles pairs follow from the
+rules. Doubles 3 is one tiebreak such as 10-7. The server works out the teams
+and the winner from the bracket. Captains can start once every round-robin
+score is saved. An admin can start earlier. The first saved result locks the
+places. To correct a result, an admin deletes it and enters it again, latest
+round first.
 
 ## Netlify
 

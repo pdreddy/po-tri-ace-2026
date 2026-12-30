@@ -221,14 +221,17 @@ export async function connectFirebase(
   }
   return async (change) => {
     if (change?.merge) {
+      const table = change.table ?? "regular";
+      if (!["regular", "playoff"].includes(table))
+        throw Error("Invalid Firebase record");
       const { tag, records } = await call(
-        "/regular",
+        "/" + table,
         "GET",
         undefined,
         false,
         "read",
       );
-      return call("/regular", "PUT", change.merge(records), false, tag);
+      return call("/" + table, "PUT", change.merge(records), false, tag);
     }
     if (change) {
       const { key, value } = change;

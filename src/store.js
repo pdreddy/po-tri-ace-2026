@@ -63,13 +63,14 @@ async function refresh(options) {
   if (id < revision) return;
   for (const [key, notify] of listeners) notify(data[key]);
 }
+export const send = (body) =>
+  refresh({
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
 export function ref(key) {
-  const set = (value) =>
-    refresh({
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ key, value }),
-    });
+  const set = (value) => send({ key, value });
   return {
     key: key.split("/").at(-1),
     set,
