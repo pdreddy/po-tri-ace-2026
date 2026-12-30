@@ -38,7 +38,7 @@ function Manage({ result, season, onChanged }) {
             onSaved={() => onChanged("Score updated.")}
           />
         ) : (
-          <TextEntry role="ADMIN" original={original} id={id} onSaved={onChanged} />
+          <TextEntry role="ADMIN" original={original} id={id} onSaved={(text) => onChanged(text)} />
         )}
         <button type="button" className="button quiet" onClick={() => setStep("")}>
           Cancel

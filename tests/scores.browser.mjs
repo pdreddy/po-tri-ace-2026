@@ -74,6 +74,11 @@ await withSite(async ({ page, api, as, open, signIn, fits }) => {
   assert.match(await page.innerText(".save-bar"), /A2 wins 2–1/);
   await page.click("#saveScore");
   await page.waitForSelector('#saved:has-text("A2 won 2–1")');
+  const shared = (scope) =>
+    page.locator(scope + " .share").first().getAttribute("href")
+      .then((href) => new URL(href).searchParams.get("text"));
+  assert.match(await shared(".saved"), /Round 1\*\n\*Team A2 beat Team A9 2-1\*\nA2: Durga, Satish, Srinath/);
+  await fits();
   const [saved] = Object.values(await results());
   assert.deepEqual(
     [saved.t1, saved.win, saved.round, saved.group, saved.g1, saved.g2, saved.s1, saved.s2, saved.submittedBy],
@@ -169,6 +174,11 @@ await withSite(async ({ page, api, as, open, signIn, fits }) => {
   await page.click('.choice button:text-is("Group B")');
   const b2 = (await page.innerText('.singles-days [data-team="B2"]')).replace(/\s+/g, " ");
   assert.match(b2, /5 to go 7 matches left Vivekvardhan Mereddy 1 of 2/);
+
+  await open("standings.html");
+  await page.waitForSelector("#tableB");
+  assert.match(await shared(".standings"), /Group A standings/);
+  await fits();
 
   // Delete asks first.
   await open("history.html");

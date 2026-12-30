@@ -27,6 +27,7 @@ Reuse a module by importing it. Nothing in core/ has side effects.
 | results.js | Building, editing and listing saved results |
 | standings.js, singles.js | Group ranking, singles days |
 | playoffs.js | Seeds, brackets, best-of-five results |
+| share.js | WhatsApp messages for a result or a group table |
 | season.js | summarize(season): all of the above from one read |
 
 | server/ | |

@@ -6,6 +6,7 @@ import { markPlayed } from "../api/fixtures.js";
 import { canEdit, useRole } from "../api/session.js";
 import { useAction } from "../lib/useAction.js";
 import Courts from "./Courts.jsx";
+import { ShareResult } from "./Share.jsx";
 import { Feedback, Tag, TeamPlayers } from "./ui.jsx";
 
 const rating = (n) => n?.toFixed(2) ?? "–";
@@ -110,7 +111,14 @@ export default function Match({ match, mine }) {
       mine={mine && [home, away].includes(mine)}
       note={result ? "Final" : marked ? "Played, score to come" : "To play"}
     >
-      {result ? <Courts match={result} /> : <Upcoming match={match} />}
+      {result ? (
+        <>
+          <Courts match={result} />
+          <ShareResult result={result} round={match.round} />
+        </>
+      ) : (
+        <Upcoming match={match} />
+      )}
     </Scoreboard>
   );
 }
@@ -122,6 +130,7 @@ export const Result = ({ result, note, children }) => (
     note={note}
   >
     <Courts match={result} />
+    <ShareResult result={result} round={result.round} />
     {children}
   </Scoreboard>
 );

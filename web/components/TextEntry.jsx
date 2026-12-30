@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import {
   courtsWon, editOptions, previewBatch, scoreText,
 } from "../../core/results.js";
+import { findFixture } from "../../core/schedule.js";
 import { saveResults, updateResult } from "../api/results.js";
 import { useAction } from "../lib/useAction.js";
 import Courts from "./Courts.jsx";
@@ -72,6 +73,7 @@ export default function TextEntry({ role, results, original, id, onSaved }) {
       original
         ? "Score updated."
         : `Saved ${fresh.length} ${fresh.length === 1 ? "match" : "matches"}.`,
+      fresh.length === 1 ? findFixture(...fresh[0].ids)?.id : undefined,
     );
   }
   return (

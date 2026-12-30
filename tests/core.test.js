@@ -7,6 +7,7 @@ import {
 import { editScore, mergeBatch, resultList } from "../core/results.js";
 import { calendar, fixtures, weekIndex } from "../core/schedule.js";
 import { parseReport, setsText } from "../core/scorecard.js";
+import { resultMessage, standingsMessage, whatsappLink } from "../core/share.js";
 import { summarize } from "../core/season.js";
 import { singlesDays } from "../core/singles.js";
 import { names } from "../core/teams.js";
@@ -267,4 +268,31 @@ test("one damaged record does not stop the pages", () => {
   assert.equal(points(view({ x: { ...good, lines: { 1: a, 2: b, 3: c } } })), 1);
   assert.equal(points(view({ x: { ...good, lines: undefined } })), 1);
   assert.deepEqual(view({}, { "goat-m1": { t1: "Team A3", t2: "Team B2" } }).bracket.saved, {});
+});
+test("shared messages name whole teams and put the winner first", () => {
+  const card =
+    "A9 vs A2\nD1: Vikas/Vinod vs Durga/Srinath: 2-4,4-2,0-1(7-10)\n" +
+    "D2: Sivaji/Vinod vs Satish/Srinath: 1-4,3-4(5-7)\nS1: Vikas vs Durga: 8-6";
+  const season = summarize({
+    results: mergeBatch(card, {}), playoffs: {}, completed: {}, teams: {},
+  });
+  assert.equal(
+    resultMessage(season.latest[0], "Round 1", "https://site/history.html"),
+    `🎾 *TriAce · Round 1*
+*Team A2 beat Team A9 2-1*
+A2: Durga, Satish, Srinath
+A9: Vikas, Sivaji, Vinod
+
+D1: Durga/Srinath beat Vikas/Vinod 4-2, 2-4, 10-7
+D2: Satish/Srinath beat Sivaji/Vinod 4-1, 4-3
+S1: Vikas beat Durga 8-6
+
+https://site/history.html`,
+  );
+  const table = standingsMessage("A", season.tables.A, "https://site/standings.html");
+  assert.match(table, /^🎾 \*TriAce · Group A standings\*\n1\. \*A2\* Durga, Satish, Srinath · 1-0 · \+1 pts\n/);
+  assert.match(table, /9\. \*A9\* Vikas, Sivaji, Vinod · 0-1 · -1 pts\n/);
+  const link = new URL(whatsappLink(table));
+  assert.equal(link.origin + link.pathname, "https://wa.me/");
+  assert.equal(link.searchParams.get("text"), table);
 });

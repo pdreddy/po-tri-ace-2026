@@ -70,7 +70,6 @@ progress::-moz-progress-bar { background: light-dark(#4f8a3c, #d9f24b); }
 .break { background: var(--tint); border-radius: var(--round); padding: 12px 16px; margin: 16px 0 6px; color: var(--soft); }
 .break b { color: var(--ink); margin-right: 8px; }
 /* Standings */
-.standings h2 { margin-bottom: 8px; }
 .standings td, .standings thead th { text-align: right; padding: 0 0 0 8px; white-space: nowrap; }
 .standings thead th { color: var(--soft); font-size: 13px; padding-bottom: 6px; }
 .standings th:nth-child(2) { text-align: left; }

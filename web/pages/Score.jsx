@@ -4,6 +4,7 @@ import { useSeason } from "../api/season.js";
 import { canEdit, useRole } from "../api/session.js";
 import PlayoffForm from "../components/PlayoffForm.jsx";
 import RoundRobinForm from "../components/RoundRobinForm.jsx";
+import { ShareResult } from "../components/Share.jsx";
 import SignIn from "../components/SignIn.jsx";
 import TextEntry from "../components/TextEntry.jsx";
 import { Choice, Empty, Loading, PageHead } from "../components/ui.jsx";
@@ -35,6 +36,7 @@ function Entry({ season, role }) {
   }
   const [mode, setMode] = useState("form");
   const [message, setMessage] = useState("");
+  const [savedId, setSavedId] = useState(""); // Offered for sharing.
   const { robin, playoff, started } = openMatches(season, role);
   const fixture = robin.find((m) => m.id === chosen);
   const slot = playoff.includes(chosen) ? chosen : "";
@@ -42,18 +44,26 @@ function Entry({ season, role }) {
     season.bracket.saved[chosen] || season.matches.some((m) => m.id === chosen && m.result);
   const teams = slot && season.bracket.teams[slot];
   const rounds = [...new Set(robin.map((m) => m.round))];
-  function saved(text) {
+  // id is the saved fixture or playoff slot, if it was a single match.
+  function saved(text, id) {
     choose("");
     setMessage(text);
+    setSavedId(id);
     scrollTo(0, 0);
   }
+  const justSaved =
+    season.latest.find((r) => r.stage && r.id === savedId) ??
+    season.matches.find((m) => m.id === savedId)?.result;
   const label = (m) => `Round ${m.round}: Team ${m.home} vs Team ${m.away}`;
   return (
     <>
       {message && (
-        <p className="notice good" id="saved" role="status">
-          {message} <a href="history.html">See results</a>
-        </p>
+        <div className="notice good saved">
+          <p id="saved" role="status">
+            {message} <a href="history.html">See results</a>
+          </p>
+          {justSaved && <ShareResult result={justSaved} round={justSaved.round} />}
+        </div>
       )}
       {taken && !message && (
         <p className="notice" id="taken" role="status">
@@ -110,7 +120,7 @@ function Entry({ season, role }) {
               ))}
             </select>
           </label>
-          {fixture && <RoundRobinForm key={chosen} match={fixture} onSaved={saved} />}
+          {fixture && <RoundRobinForm key={chosen} match={fixture} onSaved={(text) => saved(text, fixture.id)} />}
           {slot && (
             <PlayoffForm
               key={chosen + teams.join()}
@@ -120,7 +130,7 @@ function Entry({ season, role }) {
                 !started &&
                 "The round robin is not finished. Saving this score locks the current playoff places."
               }
-              onSaved={saved}
+              onSaved={(text) => saved(text, slot)}
             />
           )}
         </>

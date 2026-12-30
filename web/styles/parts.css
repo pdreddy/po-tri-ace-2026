@@ -170,3 +170,8 @@ textarea { font: 16px/1.6 ui-monospace, Menlo, Consolas, monospace; resize: vert
   .choice button { padding: 0 6px; font-size: 15px; }
 }
 .empty small { display: block; margin-top: 8px; font-size: 14px; overflow-wrap: anywhere; }
+.share { min-height: 44px; padding: 0 14px; font-size: 15px; gap: 7px; }
+.share .icon { color: light-dark(#157a45, #5fd68f); }
+.match-body > .share { margin-top: 10px; }
+.saved { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.standings > header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }

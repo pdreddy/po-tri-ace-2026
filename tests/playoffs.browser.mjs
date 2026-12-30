@@ -46,6 +46,9 @@ await withSite(async ({ page, api, as, open, signIn, fits }) => {
   assert.match(await page.innerText(".save-bar"), /A3 wins 3–2/);
   await fits();
   await save("GOAT · Match 1: A3 won 3–2");
+  const share = new URL(await page.getAttribute(".saved .share", "href")).searchParams.get("text");
+  assert.match(share, /GOAT · Match 1\*\n\*Team A3 beat Team B2 3-2\*/);
+  assert.match(share, /D3: .+ 10-7\n/);
 
   const goat = async () =>
     (await page.innerText(".bracket.goat")).replace(/\s+/g, " ");
