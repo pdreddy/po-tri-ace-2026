@@ -25,6 +25,7 @@ export const assets = {
   "/app.js": "text/javascript",
   "/app.css": "text/css",
   "/triace-logo.png": "image/png",
+  "/pprc-logo.webp": "image/webp",
   "/icon-192.png": "image/png",
   "/icon-512.png": "image/png",
   "/icon-maskable.png": "image/png",

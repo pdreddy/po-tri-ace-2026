@@ -5,7 +5,7 @@ const cacheName = "triace-1";
 const shell = "/"; // Every page is the same HTML.
 const files = [
   shell, "/app.js", "/app.css", "/archivo-latin-wdth-normal.woff2",
-  "/triace-logo.png", "/icon-192.png",
+  "/triace-logo.png", "/pprc-logo.webp", "/icon-192.png",
 ];
 const season = "/api/season";
 

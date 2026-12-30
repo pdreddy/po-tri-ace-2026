@@ -74,6 +74,12 @@ In the pages, call web/api instead of fetch:
     const season = useSeason();          // stays fresh by itself
     await saveResults("A2 vs A9\nD1: ..."); // every page part updates
 
+## Logos
+
+public/triace-logo.png and public/pprc-logo.webp are the boards behind the
+court on Home. Replace a file, keeping its name and shape, to change
+a logo. The TriAce file is also the header badge.
+
 ## Phone app
 
 public/manifest.webmanifest and public/sw.js make the site installable. The
