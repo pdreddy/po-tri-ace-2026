@@ -6,6 +6,7 @@ import { deleteResult } from "../api/results.js";
 import { useSeason } from "../api/season.js";
 import { useRole } from "../api/session.js";
 import { Result } from "../components/Match.jsx";
+import PlayoffForm from "../components/PlayoffForm.jsx";
 import TextEntry from "../components/TextEntry.jsx";
 import { Choice, Empty, Feedback, Loading, PageHead, Select, teamOptions } from "../components/ui.jsx";
 import { useMyTeam } from "../lib/myTeam.js";
@@ -18,7 +19,7 @@ function Manage({ result, season, onChanged }) {
   const [step, setStep] = useState("");
   const action = useAction();
   const { id, stage } = result;
-  const original = season.raw.results[id];
+  const original = season.raw[stage ? "playoffs" : "results"][id];
   let blocked = "";
   if (stage)
     try {
@@ -29,7 +30,16 @@ function Manage({ result, season, onChanged }) {
   if (step === "edit")
     return (
       <>
-        <TextEntry role="ADMIN" original={original} id={id} onSaved={onChanged} />
+        {stage ? (
+          <PlayoffForm
+            slot={id}
+            teams={[result.t1, result.t2].map(teamId)}
+            original={original}
+            onSaved={() => onChanged("Score updated.")}
+          />
+        ) : (
+          <TextEntry role="ADMIN" original={original} id={id} onSaved={onChanged} />
+        )}
         <button type="button" className="button quiet" onClick={() => setStep("")}>
           Cancel
         </button>
@@ -58,7 +68,7 @@ function Manage({ result, season, onChanged }) {
     );
   return (
     <div className="actions">
-      {!stage && result.lines?.length > 0 && (
+      {result.lines?.length > 0 && (
         <button type="button" className="button quiet" onClick={() => setStep("edit")}>
           Edit
         </button>
@@ -71,7 +81,7 @@ function Manage({ result, season, onChanged }) {
       >
         Delete
       </button>
-      {stage && <p>{blocked || "To correct a playoff score, delete it and enter it again."}</p>}
+      {blocked && <p>{blocked}</p>}
     </div>
   );
 }

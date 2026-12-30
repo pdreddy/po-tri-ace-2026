@@ -1,5 +1,5 @@
 // Seeds, brackets and best-of-five results.
-import { names, resolvePlayer } from "./teams.js";
+import { names, resolvePlayer, teamId } from "./teams.js";
 import { court } from "./scorecard.js";
 import { singlesDays } from "./singles.js";
 import { standings } from "./standings.js";
@@ -142,6 +142,20 @@ export function readPlayoff(ids, singles, scores) {
   return { errs, lines, wins };
 }
 
+// The part of a saved record that follows from the players and scores.
+function playoffScore(ids, singles, scores) {
+  const { errs, lines, wins } = readPlayoff(ids, singles, scores);
+  if (errs.length) throw Error(errs.join(" "));
+  const sum = (k) => lines.reduce((n, line) => n + line[k], 0);
+  return {
+    win: "Team " + ids[wins[0] === 3 ? 0 : 1],
+    s1: sum("sets1"),
+    s2: sum("sets2"),
+    g1: sum("g1"),
+    g2: sum("g2"),
+    lines,
+  };
+}
 // Returns the new playoff table or explains why the result is refused.
 export function savePlayoff(records, input, role, projected) {
   const existing = records ?? {};
@@ -162,9 +176,7 @@ export function savePlayoff(records, input, role, projected) {
     });
   if (input.teams?.join() !== ids.join())
     throw Error("The bracket changed. Refresh and check the teams.");
-  const { errs, lines, wins } = readPlayoff(ids, singles, scores);
-  if (errs.length) throw Error(errs.join(" "));
-  const sum = (k) => lines.reduce((n, line) => n + line[k], 0);
+  const score = playoffScore(ids, singles, scores);
   const seeds =
     Object.values(existing).find((r) => r?.seeds)?.seeds ??
     { A: projected.A.teams, B: projected.B.teams };
@@ -174,25 +186,45 @@ export function savePlayoff(records, input, role, projected) {
       stage: stageName(slot),
       t1: "Team " + ids[0],
       t2: "Team " + ids[1],
-      win: "Team " + ids[wins[0] === 3 ? 0 : 1],
       isPlayoff: true,
-      s1: sum("sets1"),
-      s2: sum("sets2"),
-      g1: sum("g1"),
-      g2: sum("g2"),
+      ...score,
       ts: Date.now(),
-      lines,
       seeds,
       submittedBy: role === "ADMIN" ? "Admin" : role,
     },
   };
 }
 
+const laterSlot = (slot) => {
+  const [tier, stage] = slot.split("-");
+  return tier + "-" + next[stage];
+};
+// The singles players of a saved match. S2 may not have been played, but that
+// player sat out Doubles 2.
+export const savedSingles = ({ t1, t2, lines }) =>
+  [t1, t2].map((t, i) =>
+    ["D1", "D2"].map((label) => {
+      const pair = lines.find((l) => l.label === label).players["team" + (i + 1)];
+      return names(teamId(t)).find((n) => !pair.includes(n));
+    }),
+  );
+// Corrects a saved match. A new winner is refused once the next match is saved.
+export function editPlayoff(records, slot, { singles, scores }) {
+  const original = records?.[slot];
+  if (!original) throw Error("This match is no longer saved.");
+  const score = playoffScore([original.t1, original.t2].map(teamId), singles, scores);
+  const later = laterSlot(slot);
+  if (score.win !== original.win && records[later])
+    throw Error("This changes the winner. Delete " + stageName(later) + " first.");
+  return {
+    ...records,
+    [slot]: { ...original, ...score, editedAt: Date.now(), editedBy: "Admin" },
+  };
+}
 export function removePlayoff(records, slot) {
   const { [slot]: removed, ...rest } = records ?? {};
   if (!removed) throw Error("This match is no longer saved.");
-  const [tier, stage] = slot.split("-");
-  const later = tier + "-" + next[stage];
+  const later = laterSlot(slot);
   if (rest[later]) throw Error("Delete " + stageName(later) + " first.");
   return rest;
 }

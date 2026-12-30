@@ -63,7 +63,7 @@ export function mergeBatch(text, existing, stats = {}, options, by = "Admin") {
   stats.skipped = reports.filter((r) => r.skipped).length;
   stats.saved = reports.length - stats.skipped;
   if (!stats.saved)
-    throw Error("This score is already saved. An admin can edit it on Matches.");
+    throw Error("This score is already saved. An admin can edit it on Results.");
   const merged = { ...existing };
   for (const [i, { ids, res, errs, round, skipped }] of reports.entries()) {
     if (skipped) continue;

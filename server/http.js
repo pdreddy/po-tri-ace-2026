@@ -1,5 +1,6 @@
 // Plain response objects, so the same API runs on Node and on Netlify.
 import { createHash } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
 
 export const reply = (status, body, headers = {}) => ({
   status,
@@ -29,6 +30,11 @@ export const fail = (status, message) =>
 export function failure(e) {
   if (!e.status) console.error(e.message);
   return reply(e.status ?? 400, e.status ? e.message : "Request failed");
+}
+// Refuses a change made from an older copy of a saved record.
+export function unchanged(records, id, original) {
+  if (!Object.hasOwn(records ?? {}, id) || !isDeepStrictEqual(original, records[id]))
+    throw fail(409, "This score changed or was removed. Reload and try again.");
 }
 // Runs a rule check. A broken rule becomes a 422 with its own message.
 export function checked(run) {

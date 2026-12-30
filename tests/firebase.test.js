@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { createApi } from "../server/api.js";
+import { createAuth, localCodes } from "../server/auth.js";
 import { connectFirebase, firebaseRoot } from "../server/db/firebase.js";
+import { firebaseStore } from "../server/db/firebaseStore.js";
 test("only initializes an empty triace2 and scopes reads, writes and deletes", async () => {
   const writes = [];
   let metadata = null,
@@ -98,4 +101,51 @@ test("playoff writes are conditional and use their own table", async () => {
   await api({ merge: () => ({ "goat-m1": 1 }), table: "playoff" });
   assert.deepEqual(calls, [["GET", undefined], ["PUT", "v1"]]);
   await assert.rejects(api({ merge: () => ({}), table: "teams" }));
+});
+test("two saves at the same moment both succeed", async () => {
+  // The other captain's score lands between the first read and its write.
+  let table = { first: 1 }, version = 1, interrupted = false;
+  const store = firebaseStore(
+    await connectFirebase(async (url, { method, headers, body }) => {
+      if (url.includes("googleapis.com"))
+        return Response.json({ idToken: "mock", refreshToken: "mock" });
+      if (!url.includes("/regular.json")) return Response.json({});
+      if (method === "GET") return Response.json(table, { headers: { etag: "v" + version } });
+      if (!interrupted) {
+        interrupted = true;
+        table = { ...table, other: 2 };
+        version++;
+      }
+      if (headers["if-match"] !== "v" + version) return new Response(null, { status: 412 });
+      table = JSON.parse(body);
+      return Response.json(table);
+    }, settings),
+  );
+  await store.merge("regular", (records) => ({ ...records, mine: 3 }));
+  assert.deepEqual(table, { first: 1, other: 2, mine: 3 });
+});
+test("a saved change is not reported as failed when the next read fails", async () => {
+  const auth = createAuth({ codes: localCodes, secure: false });
+  let saved;
+  const handle = createApi({
+    auth,
+    store: {
+      read: async () => { throw Error("offline"); },
+      write: async (key, value) => { saved = [key, value]; },
+    },
+  });
+  const res = await handle({
+    method: "PATCH",
+    path: "/api/teams/A1",
+    origin: "http://site",
+    headers: {
+      origin: "http://site",
+      "content-type": "application/json",
+      cookie: auth.issue("A1").split(";")[0],
+    },
+    text: async () => '{"balls":4}',
+  });
+  assert.deepEqual(saved, ["TeamData/A1/balls", 4]);
+  assert.equal(res.status, 200);
+  assert.deepEqual(JSON.parse(res.body), { season: null });
 });

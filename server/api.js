@@ -1,5 +1,6 @@
 // Finds the route for a request and runs it. Used by Node and by Netlify.
-// Every change answers with the fresh season, so pages update at once.
+// Every change answers with the fresh season, so pages update at once. It is
+// null when the change was saved but the season could not be read again.
 import { fail, failure, json } from "./http.js";
 import fixtures from "./routes/fixtures.js";
 import playoffs from "./routes/playoffs.js";
@@ -47,7 +48,9 @@ export function createApi({ auth, store }) {
       const role = auth.session(headers.cookie);
       const result = await route({ auth, store, save, role, id, input, headers, ip });
       if (result?.status) return result;
-      return json({ ...result, season: seasonView(await store.read(true)) });
+      // The change is saved by now, so a failed read must not look like a failed save.
+      const fresh = await Promise.resolve().then(() => store.read(true)).then(seasonView).catch(() => null);
+      return json({ ...result, season: fresh });
     } catch (e) {
       return failure(e);
     }

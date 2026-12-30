@@ -62,6 +62,16 @@ await withSite(async ({ page, api, as, open, signIn, fits }) => {
   await fill("S1", [[6, 8]]);
   assert.match(await page.innerText(".save-bar"), /A2 wins 2–1/);
   await fits();
+  // A reload or an ended sign-in keeps what was typed.
+  await page.reload();
+  await page.waitForSelector(".score-form");
+  assert.match(await page.innerText(".save-bar"), /A2 wins 2–1/);
+  await page.context().clearCookies();
+  await page.click("#saveScore");
+  await page.fill("main input[type=password]", "A2#");
+  await page.press("main input[type=password]", "Enter");
+  await page.waitForSelector(".score-form");
+  assert.match(await page.innerText(".save-bar"), /A2 wins 2–1/);
   await page.click("#saveScore");
   await page.waitForSelector('#saved:has-text("A2 won 2–1")');
   const [saved] = Object.values(await results());
@@ -71,6 +81,11 @@ await withSite(async ({ page, api, as, open, signIn, fits }) => {
   );
   assert.deepEqual(saved.lines[0].sets[2], { set: 3, team1: 1, team2: 0, tieBreak: { team1: 10, team2: 7 } });
   assert.equal(await page.locator("#matchSelect option").count(), 8); // One fewer to enter.
+
+  // A match the other captain already saved says so.
+  await open("scoring.html?match=A2-A9");
+  await page.waitForSelector("#taken");
+  assert.equal(await page.locator(".score-form").count(), 0);
 
   // Text entry checks the same rules and a captain's own team.
   await page.click('.choice button:text-is("Paste text")');

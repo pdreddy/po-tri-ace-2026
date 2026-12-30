@@ -1,11 +1,12 @@
 // Enters one round-robin match without typing names.
-import React, { useState } from "react";
+import React from "react";
 import { roundRobinLineup } from "../../core/lineups.js";
 import { courtsWon } from "../../core/results.js";
 import { parseReport, setsText } from "../../core/scorecard.js";
 import { names } from "../../core/teams.js";
 import { saveResults } from "../api/results.js";
 import { useAction } from "../lib/useAction.js";
+import { useDraft } from "../lib/useDraft.js";
 import CourtInput, { blankSets } from "./CourtInput.jsx";
 import { Feedback, Select, Tag } from "./ui.jsx";
 
@@ -16,13 +17,18 @@ const courts = {
 };
 export default function RoundRobinForm({ match, onSaved }) {
   const ids = [match.home, match.away];
-  const [players, setPlayers] = useState([{}, {}]);
-  const [scores, setScores] = useState(() =>
-    Object.fromEntries(Object.entries(courts).map(([c, { sets }]) => [c, blankSets(sets)])),
-  );
+  const [{ players, scores }, setDraft, clearDraft] = useDraft(match.id, () => ({
+    players: [{}, {}],
+    scores: Object.fromEntries(
+      Object.entries(courts).map(([c, { sets }]) => [c, blankSets(sets)]),
+    ),
+  }));
   const action = useAction();
   const pick = (i, change) =>
-    setPlayers((all) => all.map((p, n) => (n === i ? { ...p, ...change } : p)));
+    setDraft((d) => ({
+      ...d,
+      players: d.players.map((p, n) => (n === i ? { ...p, ...change } : p)),
+    }));
   const lineups = players.map(({ single, partner }, i) =>
     single && partner ? roundRobinLineup(ids[i], single, partner) : null,
   );
@@ -52,8 +58,9 @@ export default function RoundRobinForm({ match, onSaved }) {
       className="score-form"
       onSubmit={async (e) => {
         e.preventDefault();
-        if (await action.run(() => saveResults(text)))
-          onSaved(`${winner} won ${Math.max(...won)}–${Math.min(...won)}. Standings are updated.`);
+        if (!(await action.run(() => saveResults(text)))) return;
+        clearDraft();
+        onSaved(`${winner} won ${Math.max(...won)}–${Math.min(...won)}. Standings are updated.`);
       }}
     >
       <h2>Who played</h2>
@@ -97,7 +104,7 @@ export default function RoundRobinForm({ match, onSaved }) {
           ids={ids}
           sides={lineups.map((l) => l?.[label])}
           sets={scores[label]}
-          onChange={(sets) => setScores((all) => ({ ...all, [label]: sets }))}
+          onChange={(sets) => setDraft((d) => ({ ...d, scores: { ...d.scores, [label]: sets } }))}
         />
       ))}
       {started && !ready && (

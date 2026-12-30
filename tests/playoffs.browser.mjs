@@ -97,6 +97,30 @@ await withSite(async ({ page, api, as, open, signIn, fits }) => {
   const row = (name) => page.locator(".match", { has: page.locator(".match-note", { hasText: name }) });
   await row("GOAT · Semifinal 1").locator("summary").click();
   assert(await row("GOAT · Semifinal 1").locator('button:text-is("Delete")').isDisabled());
+  // A score is corrected in place while the winner stays the same.
+  await row("GOAT · Semifinal 1").locator('button:text-is("Edit")').click();
+  await page.fill('[aria-label="S1 A1 set 1"]', "5");
+  await page.fill('[aria-label="S1 A3 set 1"]', "8");
+  assert(await page.isDisabled("#savePlayoff")); // Now a fourth court is needed.
+  await page.fill('[aria-label="S2 A1 set 1"]', "8");
+  await page.fill('[aria-label="S2 A3 set 1"]', "6");
+  await fits();
+  await page.click("#savePlayoff");
+  await page.waitForSelector('#saved:has-text("Score updated.")');
+  const edited = (await api("GET", "/playoffs")).body["goat-s1"];
+  assert.deepEqual([edited.win, edited.lines.length, edited.editedBy], ["Team A1", 4, "Admin"]);
+  const flip = {
+    singles: [names("A1").slice(0, 2), names("A3").slice(0, 2)],
+    scores: ["1-4,1-4", "3-8", "1-4,1-4"],
+    original: edited,
+  };
+  const refused = await api("PUT", "/playoffs/goat-s1", flip);
+  assert.equal(refused.status, 422);
+  assert.match(refused.text, /changes the winner. Delete GOAT · Final first/);
+  assert.equal((await api("PUT", "/playoffs/goat-s1", { ...flip, original: {} })).status, 409);
+  await as("A1#");
+  assert.equal((await api("PUT", "/playoffs/goat-s1", flip)).status, 403);
+  await as("ADMIN#2026");
   await row("GOAT · Final").locator("summary").click();
   await row("GOAT · Final").locator('button:text-is("Delete")').click();
   await page.click('button:text-is("Delete score")');

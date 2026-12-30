@@ -1,10 +1,11 @@
 // Enters one best-of-five playoff match. Later courts appear only while needed.
-import React, { useState } from "react";
-import { courts, lineup, readPlayoff, stageName } from "../../core/playoffs.js";
+import React from "react";
+import { courts, lineup, readPlayoff, savedSingles, stageName } from "../../core/playoffs.js";
 import { setsText } from "../../core/scorecard.js";
 import { names } from "../../core/teams.js";
-import { savePlayoff } from "../api/playoffs.js";
+import { savePlayoff, updatePlayoff } from "../api/playoffs.js";
 import { useAction } from "../lib/useAction.js";
+import { useDraft } from "../lib/useDraft.js";
 import CourtInput, { blankSets, courtNames } from "./CourtInput.jsx";
 import { Feedback, Select, Tag } from "./ui.jsx";
 
@@ -15,9 +16,24 @@ const hints = {
 };
 const setCount = (label) => (label === "D3" || label[0] === "S" ? 1 : 3);
 
-export default function PlayoffForm({ slot, teams, warning, onSaved }) {
-  const [singles, setSingles] = useState([["", ""], ["", ""]]);
-  const [sets, setSets] = useState(() => courts.map((c) => blankSets(setCount(c))));
+const boxes = (label, line) =>
+  blankSets(setCount(label)).map((blank, i) => {
+    const set = line?.sets[i];
+    if (!set) return blank;
+    // A deciding tiebreak is typed as its points, such as 10-7.
+    const { team1, team2 } = i === 2 && set.tieBreak ? set.tieBreak : set;
+    return [String(team1), String(team2)];
+  });
+
+// original is the stored record when correcting a saved score.
+export default function PlayoffForm({ slot, teams, warning, original, onSaved }) {
+  const [{ singles, sets }, setDraft, clearDraft] = useDraft(
+    !original && slot + ":" + teams.join(),
+    () => ({
+      singles: original ? savedSingles(original) : [["", ""], ["", ""]],
+      sets: courts.map((c) => boxes(c, original?.lines.find((l) => l.label === c))),
+    }),
+  );
   const action = useAction();
   const chosen = singles.map(([a, b]) => a && b);
   const typed = sets.map(setsText);
@@ -29,22 +45,28 @@ export default function PlayoffForm({ slot, teams, warning, onSaved }) {
   const { errs } = readPlayoff(teams, singles, scores);
   const ready = !errs.length;
   const pick = (i, n, name) =>
-    setSingles((all) =>
-      all.map((pair, k) => {
+    setDraft((d) => ({
+      ...d,
+      singles: d.singles.map((pair, k) => {
         if (k !== i) return pair;
         const next = [...pair];
         next[n] = name;
         if (next[1 - n] === name) next[1 - n] = "";
         return next;
       }),
-    );
+    }));
   return (
     <form
       className="score-form"
       onSubmit={async (e) => {
         e.preventDefault();
-        if (await action.run(() => savePlayoff({ slot, teams, singles, scores })))
-          onSaved(`${stageName(slot)}: ${teams[over]} won ${wins[over]}–${wins[1 - over]}.`);
+        const send = () =>
+          original
+            ? updatePlayoff(slot, { singles, scores }, original)
+            : savePlayoff({ slot, teams, singles, scores });
+        if (!(await action.run(send))) return;
+        clearDraft();
+        onSaved(`${stageName(slot)}: ${teams[over]} won ${wins[over]}–${wins[1 - over]}.`);
       }}
     >
       {warning && <p className="notice">{warning}</p>}
@@ -81,7 +103,7 @@ export default function PlayoffForm({ slot, teams, warning, onSaved }) {
           ids={teams}
           sides={teams.map((id, i) => (chosen[i] ? lineup(id, singles[i])[label] : null))}
           sets={sets[n]}
-          onChange={(next) => setSets((all) => all.map((s, i) => (i === n ? next : s)))}
+          onChange={(next) => setDraft((d) => ({ ...d, sets: d.sets.map((s, i) => (i === n ? next : s)) }))}
         />
       ))}
       {typed.some(Boolean) && !ready && (
@@ -96,7 +118,7 @@ export default function PlayoffForm({ slot, teams, warning, onSaved }) {
           {ready ? `${teams[over]} wins ${wins[over]}–${wins[1 - over]}` : "Enter courts until a team has won 3"}
         </strong>
         <button className="button" id="savePlayoff" disabled={!ready || action.busy}>
-          Save playoff score
+          {original ? "Save changes" : "Save playoff score"}
         </button>
         <Feedback action={action} />
       </div>

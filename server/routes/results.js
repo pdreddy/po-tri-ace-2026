@@ -1,13 +1,8 @@
 // /api/results · round-robin scores
-import { isDeepStrictEqual } from "node:util";
 import { editScore, mergeBatch, previewBatch } from "../../core/results.js";
 import { requireAdmin, requireTeam } from "../auth.js";
-import { checked, fail } from "../http.js";
+import { checked, fail, unchanged } from "../http.js";
 
-function current(records, id, original) {
-  if (!Object.hasOwn(records, id) || !isDeepStrictEqual(original, records[id]))
-    throw fail(409, "This score changed or was removed. Reload and try again.");
-}
 export default {
   // text holds one scorecard. An admin may send up to 72 at once.
   "POST /results": async ({ role, input, save }) => {
@@ -30,14 +25,14 @@ export default {
     requireAdmin(role);
     if (typeof input.text !== "string") throw fail(422, "Enter a scorecard.");
     await save("regular", (records) => {
-      current(records, id, input.original);
+      unchanged(records, id, input.original);
       return checked(() => editScore(records, id, input.text));
     });
   },
   "DELETE /results/:id": async ({ role, id, input, save }) => {
     requireAdmin(role);
     await save("regular", (records) => {
-      current(records, id, input.original);
+      unchanged(records, id, input.original);
       const { [id]: removed, ...rest } = records;
       return rest;
     });

@@ -3,8 +3,9 @@ import React, { useEffect, useRef, useState } from "react";
 import { useProblem, useSeason } from "../api/season.js";
 import { signOut, useRole } from "../api/session.js";
 import { setTheme, useTheme } from "../lib/theme.js";
+import { useAction } from "../lib/useAction.js";
 import SignIn from "./SignIn.jsx";
-import { Icon } from "./ui.jsx";
+import { Feedback, Icon } from "./ui.jsx";
 
 const links = [
   ["index", "Home", "home"],
@@ -50,7 +51,11 @@ export default function Layout({ page, children }) {
   const problem = useProblem();
   const loaded = useSeason();
   const [panel, setPanel] = useState("");
-  const close = () => setPanel("");
+  const leaving = useAction();
+  const close = () => {
+    setPanel("");
+    leaving.clear();
+  };
   const link = ([id, label, icon]) => (
     <a
       key={id}
@@ -135,10 +140,12 @@ export default function Layout({ page, children }) {
             <button
               type="button"
               className="button quiet"
-              onClick={() => signOut().then(close, close)}
+              disabled={leaving.busy}
+              onClick={async () => (await leaving.run(signOut)) && close()}
             >
               Sign out of {who}
             </button>
+            <Feedback action={leaving} />
           </div>
         ) : (
           <SignIn onDone={close} />

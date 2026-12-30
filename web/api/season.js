@@ -36,7 +36,8 @@ export async function change(method, path, body = {}) {
   try {
     const { season: data, ...rest } = await request(method, path, body);
     revision++; // An older read still on its way must not undo this.
-    apply(data);
+    if (data) apply(data);
+    else refresh(); // Saved, but the server could not read it back.
     return rest;
   } catch (e) {
     if (e.status === 401) expired();

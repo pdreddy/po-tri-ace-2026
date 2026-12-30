@@ -174,8 +174,8 @@ export async function connectFirebase(
     if (create && response.status === 412) return;
     if (condition && response.status === 412)
       throw Object.assign(
-        Error("Results changed. Refresh the preview and retry."),
-        { status: 409 },
+        Error("Someone else saved at the same moment. Try again."),
+        { status: 409, conflict: true },
       );
     if (!response.ok) {
       const { error } = await response.json().catch(() => ({}));

@@ -47,7 +47,7 @@ Reuse a module by importing it. Nothing in core/ has side effects.
 ## API
 
 Reads are public. Changes need a signed-in session and JSON, and answer with
-the fresh season under "season".
+the fresh season under "season", or null if it was saved but could not be read back.
 
 | Request | Body | Who |
 | --- | --- | --- |
@@ -59,6 +59,7 @@ the fresh season under "season".
 | PUT /api/results/:id | text, original: the record being corrected | Admin |
 | DELETE /api/results/:id | original | Admin |
 | POST /api/playoffs | slot, teams, singles, scores | Own team, admin |
+| PUT /api/playoffs/:slot | singles, scores, original | Admin |
 | DELETE /api/playoffs/:slot | {} | Admin |
 | PUT /api/fixtures/A2-A9 | done | Own team, admin |
 | PATCH /api/teams/A1 | balls, fees or both | Own team, admin |

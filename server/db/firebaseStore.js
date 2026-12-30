@@ -38,6 +38,15 @@ export function firebaseStore(firebase, ttl = 0) {
       );
     },
     write: (key, value) => change({ key, value }).catch(unavailable),
-    merge: (table, merge) => change({ merge, table }),
+    // Two saves at the same moment: read the newer table and try again.
+    async merge(table, merge) {
+      for (let tries = 1; ; tries++)
+        try {
+          return await change({ merge, table });
+        } catch (e) {
+          if (!e.conflict || tries === 5) throw e;
+          await new Promise((done) => setTimeout(done, Math.random() * 100 * tries));
+        }
+    },
   };
 }

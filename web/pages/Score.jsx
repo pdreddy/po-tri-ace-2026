@@ -25,14 +25,21 @@ function openMatches({ matches, bracket, seeds }, role) {
   };
 }
 function Entry({ season, role }) {
-  const [chosen, choose] = useState(
+  const [chosen, setChosen] = useState(
     () => new URLSearchParams(location.search).get("match") || "",
   );
+  // The address keeps the match, so a reload or a new sign-in returns to it.
+  function choose(id) {
+    setChosen(id);
+    history.replaceState(null, "", location.pathname + (id ? "?match=" + id : ""));
+  }
   const [mode, setMode] = useState("form");
   const [message, setMessage] = useState("");
   const { robin, playoff, started } = openMatches(season, role);
   const fixture = robin.find((m) => m.id === chosen);
   const slot = playoff.includes(chosen) ? chosen : "";
+  const taken =
+    season.bracket.saved[chosen] || season.matches.some((m) => m.id === chosen && m.result);
   const teams = slot && season.bracket.teams[slot];
   const rounds = [...new Set(robin.map((m) => m.round))];
   function saved(text) {
@@ -46,6 +53,11 @@ function Entry({ season, role }) {
       {message && (
         <p className="notice good" id="saved" role="status">
           {message} <a href="history.html">See results</a>
+        </p>
+      )}
+      {taken && !message && (
+        <p className="notice" id="taken" role="status">
+          This match already has a score. <a href="history.html">See results</a>
         </p>
       )}
       <Choice
