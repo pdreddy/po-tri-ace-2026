@@ -76,6 +76,17 @@ await withSite(async ({ page, base, api, as, open, signIn, fits }) => {
   await page.click('.choice button:text-is("Group B")');
   await page.waitForSelector("text=No matches here");
 
+  // Every team in a match shows its three players, never one name alone.
+  const allThree = async () => {
+    for (const side of await page.locator(".match .side").all())
+      assert.equal(await side.locator(".team-players > span").count(), 3);
+    assert(await page.locator(".match .side").count());
+  };
+  await open("schedule.html?group=A");
+  await page.waitForSelector(".match");
+  await allThree();
+  assert.equal(await page.locator(".match .side").count(), 72);
+
   // Home follows the captain's team, or the one a visitor picks.
   await open("index.html");
   await page.waitForSelector(".facts");
@@ -84,6 +95,22 @@ await withSite(async ({ page, base, api, as, open, signIn, fits }) => {
   await page.selectOption("#myTeam", "B3");
   await page.reload();
   await page.waitForSelector('.my-team:has-text("Sankara Lakshmanan")');
+
+  await allThree();
+
+  // Dark is the default. A chosen theme stays on every page and after a reload.
+  const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  assert.equal(await background(), "rgb(7, 19, 31)");
+  await page.click('[aria-label="Use light theme"]');
+  assert.equal(await background(), "rgb(255, 255, 255)");
+  await open("teams.html");
+  assert.equal(await background(), "rgb(255, 255, 255)");
+  await page.click('[aria-label="Use dark theme"]');
+  await page.reload();
+  await page.waitForSelector('[aria-label="Use light theme"]');
+  assert.equal(await background(), "rgb(7, 19, 31)");
+  await open("index.html");
+  await page.waitForSelector(".match");
 
   // A lost connection shows one notice and keeps the scores on screen.
   await page.route("**/api/season", (r) => r.fulfill({ status: 502, body: "Firebase request failed" }));

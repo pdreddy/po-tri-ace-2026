@@ -21,7 +21,7 @@ export default function Court() {
       <path fill="#fff" d="M146 198q274 12 548 0v9q-274 12-548 0zM415 206h10v56h-10z" />
       <path fill="#12233c" d="M140 192h9v78h-9zM691 192h9v78h-9z" />
       <ellipse cx="600" cy="372" rx="46" ry="11" fill="#0b2244" opacity=".45" />
-      <circle cx="560" cy="306" r="44" fill="#d3e92b" />
+      <circle cx="560" cy="306" r="44" fill="#d9f24b" />
       <path d="M560 350a44 44 0 0 0 38-66 60 60 0 0 1-76 44 44 44 0 0 0 38 22z" fill="#a9c21a" />
       <path
         d="M526 278c22 4 38 22 38 44 0 10-3 19-8 27M580 267c-8 14-4 32 23 34"

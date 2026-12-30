@@ -1,7 +1,6 @@
 // Group table with the playoff tiers marked.
 import React from "react";
-import { captain } from "../../core/teams.js";
-import { Tag } from "./ui.jsx";
+import { TeamLabel } from "./ui.jsx";
 
 const signed = (n) => (n > 0 ? "+" + n : String(n).replace("-", "−"));
 export default function Table({ group, rows, seeds, mine }) {
@@ -29,10 +28,7 @@ export default function Table({ group, rows, seeds, mine }) {
             <tr key={r.team} data-team={r.team} className={[tier(r.team), r.team === mine && "mine"].filter(Boolean).join(" ")}>
               <td>{i + 1}</td>
               <th scope="row">
-                <div>
-                  <Tag id={r.team} />
-                  <span>{captain(r.team)}</span>
-                </div>
+                <TeamLabel id={r.team} />
               </th>
               <td>{r.matches}</td>
               <td>{r.wins}–{r.losses}</td>

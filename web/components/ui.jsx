@@ -1,6 +1,6 @@
 // Small building blocks used on every page.
 import React from "react";
-import { captain } from "../../core/teams.js";
+import { firstNames, names } from "../../core/teams.js";
 import { useProblem } from "../api/season.js";
 
 const paths = {
@@ -14,6 +14,8 @@ const paths = {
   rules: "M12 6c-2-2-5-2-8-2v14c3 0 6 0 8 2 2-2 5-2 8-2V4c-3 0-6 0-8 2zM12 6v14",
   more: "M4 7h16M4 12h16M4 17h16",
   user: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21a8 8 0 0 1 16 0",
+  sun: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5",
+  moon: "M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z",
   close: "M6 6l12 12M18 6 6 18",
 };
 export const Icon = ({ name }) => (
@@ -23,12 +25,23 @@ export const Icon = ({ name }) => (
 );
 // Team id in its group color. Group A is hard court, Group B is clay.
 export const Tag = ({ id }) => <b className={"tag group-" + id[0]}>{id}</b>;
+// A team in lists and tables: its id and all three players.
 export const TeamLabel = ({ id }) => (
   <span className="team-label">
     <Tag id={id} />
-    <span>{captain(id)}</span>
+    <span>{firstNames(id)}</span>
   </span>
 );
+// The three players by full name, captain first.
+export const TeamPlayers = ({ id }) => (
+  <span className="team-players">
+    {names(id).map((name) => (
+      <span key={name}>{name}</span>
+    ))}
+  </span>
+);
+export const teamOptions = (ids) =>
+  ids.map((id) => [id, `Team ${id}: ${firstNames(id)}`]);
 export const PageHead = ({ title, children }) => (
   <header className="page-head">
     <h1>{title}</h1>

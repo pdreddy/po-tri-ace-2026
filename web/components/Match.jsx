@@ -6,7 +6,7 @@ import { markPlayed } from "../api/fixtures.js";
 import { canEdit, useRole } from "../api/session.js";
 import { useAction } from "../lib/useAction.js";
 import Courts from "./Courts.jsx";
-import { Feedback, Tag, TeamLabel } from "./ui.jsx";
+import { Feedback, Tag, TeamPlayers } from "./ui.jsx";
 
 const rating = (n) => n?.toFixed(2) ?? "–";
 export const Players = ({ id }) => (
@@ -14,7 +14,9 @@ export const Players = ({ id }) => (
     <thead>
       <tr>
         <th scope="col">
-          <Tag id={id} />
+          <span className="side-name">
+            <Tag id={id} /> Team {id}
+          </span>
         </th>
         <th scope="col">Rating</th>
         <th scope="col">PPRC</th>
@@ -41,23 +43,29 @@ export const Players = ({ id }) => (
     </tfoot>
   </table>
 );
+// Three players against three players, with the courts won between them.
 export function Scoreboard({ ids, score, note, mine, children }) {
   const winner = score && (score[0] > score[1] ? 0 : 1);
+  const side = (id, i) => (
+    <span className={score ? (winner === i ? "side won" : "side lost") : "side"}>
+      <span className="side-name">
+        <Tag id={id} /> Team {id}
+      </span>
+      <TeamPlayers id={id} />
+    </span>
+  );
   return (
     <details className={mine ? "match mine" : "match"}>
       <summary>
-        <span className="sides">
-          {ids.map((id, i) => (
-            <span
-              key={id}
-              className={score ? (winner === i ? "side won" : "side lost") : "side"}
-            >
-              <TeamLabel id={id} />
-              {score && <b className="points">{score[i]}</b>}
-            </span>
-          ))}
+        <span className="match-note">
+          <span>{note}</span>
+          <span className="more">Details</span>
         </span>
-        <span className="match-note">{note}</span>
+        <span className="sides">
+          {side(ids[0], 0)}
+          <b className="points">{score ? score.join("–") : "vs"}</b>
+          {side(ids[1], 1)}
+        </span>
       </summary>
       <div className="match-body">{children}</div>
     </details>

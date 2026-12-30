@@ -1,11 +1,11 @@
 import React from "react";
 import { calendar, currentRound, fixtures, weekIndex } from "../../core/schedule.js";
 import { teamMatches } from "../../core/season.js";
-import { captain, groups, teamIds } from "../../core/teams.js";
+import { groups, teamIds } from "../../core/teams.js";
 import { useSeason } from "../api/season.js";
 import Court from "../components/Court.jsx";
 import Match, { Result } from "../components/Match.jsx";
-import { Loading, Select, TeamLabel } from "../components/ui.jsx";
+import { Loading, Select, Tag, TeamPlayers, teamOptions } from "../components/ui.jsx";
 import { followTeam, useMyTeam } from "../lib/myTeam.js";
 
 const weeks = calendar("A");
@@ -91,12 +91,15 @@ export default function Home() {
           </section>
           <section className="my-team">
             <header>
-              <h2>{mine ? <TeamLabel id={mine} /> : "Follow your team"}</h2>
+              <div>
+                <h2>{mine ? <><Tag id={mine} /> Team {mine}</> : "Follow your team"}</h2>
+                {mine && <TeamPlayers id={mine} />}
+              </div>
               <Select
                 label={mine ? "Change team" : "Your team"}
                 id="myTeam"
                 empty="Choose team"
-                options={teamIds.map((id) => [id, id + " " + captain(id)])}
+                options={teamOptions(teamIds)}
                 value={mine ?? ""}
                 onChange={followTeam}
               />

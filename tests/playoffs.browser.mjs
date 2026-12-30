@@ -52,8 +52,8 @@ await withSite(async ({ page, api, as, open, signIn, fits }) => {
   await open("playoffs.html");
   await page.waitForSelector(".seat.won");
   assert.match(await page.innerText("#seedStatus"), /locked/);
-  assert.match(await goat(), /Match 1 A3 Vinod Aripaka 3 B2 Vivekvardhan Mereddy 2/);
-  assert.match(await goat(), /Semifinal 1 A1 Yogesh Dhadge 1st A3 Vinod Aripaka/);
+  assert.match(await goat(), /Match 1 A3 Vinod, Rajasekhar, Krishna 3 B2 Vivekvardhan, Dinesh, Rajasekhar 2/);
+  assert.match(await goat(), /Semifinal 1 A1 Yogesh, Dinkar, Sudarshan 1st A3 Vinod, Rajasekhar, Krishna/);
   await fits();
 
   // The server refuses the same match twice, other teams and early deletes.
@@ -86,7 +86,7 @@ await withSite(async ({ page, api, as, open, signIn, fits }) => {
     await save(winner + " won 3–0");
   }
   await open("playoffs.html");
-  await page.waitForSelector("text=A1 Yogesh Dhadge wins GOAT!");
+  await page.waitForSelector("text=Team A1 wins GOAT! Yogesh, Dinkar, Sudarshan");
 
   // Results are deleted from the last round back.
   await as("ADMIN#2026");

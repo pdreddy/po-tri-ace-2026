@@ -1,9 +1,9 @@
 import React, { useState } from "react";
 import { calendar, currentRound, weekIndex } from "../../core/schedule.js";
-import { captain, groupTeams } from "../../core/teams.js";
+import { groupTeams } from "../../core/teams.js";
 import { useSeason } from "../api/season.js";
 import Match from "../components/Match.jsx";
-import { Choice, Empty, Loading, PageHead, Select, Tag } from "../components/ui.jsx";
+import { Choice, Empty, Loading, PageHead, Select, TeamLabel, teamOptions } from "../components/ui.jsx";
 import { useMyTeam } from "../lib/myTeam.js";
 
 const shows = { all: "All", open: "To play", done: "Played" };
@@ -29,7 +29,7 @@ export default function Schedule({ page }) {
   return (
     <main>
       <PageHead title="Schedule">
-        Nov 30, 2026 to Feb 28, 2027. Each round is due by Sunday.
+        Teams of three. Every match is two doubles and one singles, due by Sunday.
       </PageHead>
       <div className="filters">
         <Choice
@@ -46,7 +46,7 @@ export default function Schedule({ page }) {
           label="Team"
           id="teamFilter"
           empty="All teams"
-          options={groupTeams(group).map((id) => [id, id + " " + captain(id)])}
+          options={teamOptions(groupTeams(group))}
           value={team}
           onChange={setTeam}
         />
@@ -95,7 +95,7 @@ export default function Schedule({ page }) {
               </div>
               {bye && (
                 <p className="bye">
-                  <Tag id={week.bye} /> {captain(week.bye)} has a bye
+                  <b>Bye</b> <TeamLabel id={week.bye} />
                 </p>
               )}
             </section>

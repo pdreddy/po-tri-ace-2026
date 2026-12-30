@@ -2,6 +2,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useProblem, useSeason } from "../api/season.js";
 import { signOut, useRole } from "../api/session.js";
+import { setTheme, useTheme } from "../lib/theme.js";
 import SignIn from "./SignIn.jsx";
 import { Icon } from "./ui.jsx";
 
@@ -44,6 +45,8 @@ function Dialog({ open, close, title, children }) {
 }
 export default function Layout({ page, children }) {
   const role = useRole();
+  const theme = useTheme();
+  const other = theme === "dark" ? "light" : "dark";
   const problem = useProblem();
   const loaded = useSeason();
   const [panel, setPanel] = useState("");
@@ -71,6 +74,16 @@ export default function Layout({ page, children }) {
         <nav id="siteNav" aria-label="Main">
           {links.map(link)}
         </nav>
+        <button
+          type="button"
+          className="theme"
+          id="theme"
+          aria-label={"Use " + other + " theme"}
+          title={"Use " + other + " theme"}
+          onClick={() => setTheme(other)}
+        >
+          <Icon name={other === "light" ? "sun" : "moon"} />
+        </button>
         <button
           type="button"
           className="account"

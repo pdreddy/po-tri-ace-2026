@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import { slots, stageName } from "../../core/playoffs.js";
-import { captain } from "../../core/teams.js";
 import { useSeason } from "../api/season.js";
 import { canEdit, useRole } from "../api/session.js";
 import PlayoffForm from "../components/PlayoffForm.jsx";
@@ -41,10 +40,7 @@ function Entry({ season, role }) {
     setMessage(text);
     scrollTo(0, 0);
   }
-  const label = (m) =>
-    role === "ADMIN"
-      ? `${m.home} ${captain(m.home)} vs ${m.away} ${captain(m.away)}`
-      : `Round ${m.round}: ${m.home} vs ${m.away}`;
+  const label = (m) => `Round ${m.round}: Team ${m.home} vs Team ${m.away}`;
   return (
     <>
       {message && (

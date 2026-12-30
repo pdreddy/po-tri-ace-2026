@@ -1,7 +1,7 @@
 // One playoff tier. Without state it shows places, with state real teams.
 import React from "react";
 import { courtsWon } from "../../core/results.js";
-import { captain, teamId } from "../../core/teams.js";
+import { firstNames, teamId } from "../../core/teams.js";
 
 export const nth = ["", "1st", "2nd", "3rd", "4th", "5th", "6th"];
 
@@ -14,7 +14,7 @@ function Seat({ state, slot, index, place, from }) {
     <div className={result ? (won ? "seat won" : "seat lost") : "seat"}>
       {group && <b className={"tag group-" + group}>{team || group}</b>}
       <span>
-        {team ? captain(team) : place ? nth[place[1]] + " in Group " + place[0] : "Winner of " + from}
+        {team ? firstNames(team) : place ? nth[place[1]] + " in Group " + place[0] : "Winner of " + from}
       </span>
       {team && place && !result && <small>{nth[place[1]]}</small>}
       {result && <b className="points">{courtsWon(result)[index]}</b>}
@@ -40,7 +40,7 @@ export default function Bracket({ tier, name, first, state }) {
         <h3>{name}</h3>
         <p>
           {champion
-            ? `🏆 ${teamId(champion)} ${captain(teamId(champion))} wins ${name}!`
+            ? `🏆 Team ${teamId(champion)} wins ${name}! ${firstNames(teamId(champion))}`
             : `${nth[first]} to ${nth[first + 2]} in each group. ${nth[first]} skips to the semifinals.`}
         </p>
       </header>

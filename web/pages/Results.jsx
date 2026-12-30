@@ -1,13 +1,13 @@
 import React, { useState } from "react";
 import { removePlayoff } from "../../core/playoffs.js";
-import { captain, teamIds, teamId } from "../../core/teams.js";
+import { teamIds, teamId } from "../../core/teams.js";
 import { deletePlayoff } from "../api/playoffs.js";
 import { deleteResult } from "../api/results.js";
 import { useSeason } from "../api/season.js";
 import { useRole } from "../api/session.js";
 import { Result } from "../components/Match.jsx";
 import TextEntry from "../components/TextEntry.jsx";
-import { Choice, Empty, Feedback, Loading, PageHead, Select } from "../components/ui.jsx";
+import { Choice, Empty, Feedback, Loading, PageHead, Select, teamOptions } from "../components/ui.jsx";
 import { useMyTeam } from "../lib/myTeam.js";
 import { useAction } from "../lib/useAction.js";
 
@@ -93,7 +93,7 @@ export default function Results() {
     : [];
   return (
     <main>
-      <PageHead title="Results">Newest first. Open a match to see every court.</PageHead>
+      <PageHead title="Results">Newest first. Open a match to see who played each court.</PageHead>
       <div className="filters">
         <Choice
           label="Matches"
@@ -105,13 +105,13 @@ export default function Results() {
           label="Team"
           id="teamFilter"
           empty="All teams"
-          options={teamIds.map((id) => [id, id + " " + captain(id)])}
+          options={teamOptions(teamIds)}
           value={team}
           onChange={setTeam}
         />
         {mine && !team && (
           <button type="button" className="button quiet" onClick={() => setTeam(mine)}>
-            Only {mine}
+            Only Team {mine}
           </button>
         )}
       </div>

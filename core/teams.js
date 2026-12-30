@@ -10,6 +10,9 @@ export const team = (id) => roster[id];
 export const names = (id) =>
   isTeam(id) ? roster[id].players.map((p) => p.name) : [];
 export const captain = (id) => names(id)[0];
+// A team is always three players. This is the short form for lists and tables.
+export const firstNames = (id) =>
+  names(id).map((name) => name.split(" ")[0]).join(", ");
 
 // Saved records name teams as "Team A1".
 export const teamName = (id) => "Team " + id;

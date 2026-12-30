@@ -1,9 +1,9 @@
 import React from "react";
 import { tiers } from "../../core/playoffs.js";
-import { captain, groups } from "../../core/teams.js";
+import { groups } from "../../core/teams.js";
 import { useSeason } from "../api/season.js";
 import Bracket, { nth } from "../components/Bracket.jsx";
-import { Loading, PageHead, Tag } from "../components/ui.jsx";
+import { Loading, PageHead, TeamLabel } from "../components/ui.jsx";
 
 function Qualifiers({ group, seeds }) {
   return (
@@ -14,8 +14,7 @@ function Qualifiers({ group, seeds }) {
         {seeds.teams.map((id, i) => (
           <li key={id}>
             <span>{nth[i + 1]}</span>
-            <Tag id={id} />
-            {captain(id)}
+            <TeamLabel id={id} />
             <small>{i < 3 ? "GOAT" : "Rising Aces"}</small>
           </li>
         ))}
