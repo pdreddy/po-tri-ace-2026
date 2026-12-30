@@ -23,15 +23,7 @@ export default function mount() {
   }
 
   const allTeams = [...groupA, ...groupB];
-  const TEAM_PASSWORDS = {};
-  allTeams.forEach((t) => {
-    TEAM_PASSWORDS[`${t.abbreviation}#`] = t;
-  });
-  TEAM_PASSWORDS["ADMIN#2026"] = {
-    name: "Admin",
-    abbreviation: "ADMIN",
-    players: [],
-  };
+  const ADMIN = { name: "Admin", abbreviation: "ADMIN", players: [] };
 
   const TEAM_LOOKUP = new Map(allTeams.map((t) => [t.name, t]));
   const ABBR_LOOKUP = new Map(
@@ -314,23 +306,20 @@ export default function mount() {
     renderAll();
   });
 
-  document.getElementById("unlockBtn").addEventListener("click", () => {
-    const code = document
-      .getElementById("accessCode")
-      .value.trim()
-      .toUpperCase();
-    const team = TEAM_PASSWORDS[code];
+  document.getElementById("unlockBtn").addEventListener("click", async () => {
+    const role = await store.login(document.getElementById("accessCode").value);
+    const team =
+      role === "ADMIN" ? ADMIN : allTeams.find((t) => t.abbreviation === role);
     if (team) {
       currentTeam = team;
       scoringForm.classList.remove("hidden");
       loggedTeamBadge.textContent = team.abbreviation;
       document.getElementById("accessCode").value = "";
       alert(`✅ Unlocked for ${team.name}`);
-    } else {
-      alert("❌ Invalid password");
     }
   });
   document.getElementById("lockBtn").addEventListener("click", () => {
+    store.logout();
     scoringForm.classList.add("hidden");
     currentTeam = null;
     loggedTeamBadge.textContent = "";
@@ -732,7 +721,7 @@ export default function mount() {
       })
       .catch((err) => {
         console.error("Error saving:", err);
-        alert("❌ Failed to save data");
+        alert("❌ Failed to save data: " + err.message);
       });
   }
 
@@ -762,23 +751,19 @@ export default function mount() {
   }
 
   // Admin unlock functionality
-  document.getElementById("unlockAdminBtn").addEventListener("click", () => {
-    const code = document
-      .getElementById("adminAccessCode")
-      .value.trim()
-      .toUpperCase();
-    if (code === "ADMIN#2026") {
+  document.getElementById("unlockAdminBtn").addEventListener("click", async () => {
+    const code = document.getElementById("adminAccessCode").value;
+    if (await store.login(code, true)) {
       isAdminMode = true;
       document.getElementById("adminLockControls").classList.add("hidden");
       document.getElementById("adminUnlockControls").classList.remove("hidden");
       renderTeamLists();
       alert("✅ Admin edit mode enabled");
-    } else {
-      alert("❌ Invalid admin password");
     }
   });
 
   document.getElementById("lockAdminBtn").addEventListener("click", () => {
+    store.logout();
     isAdminMode = false;
     document.getElementById("adminLockControls").classList.remove("hidden");
     document.getElementById("adminUnlockControls").classList.add("hidden");

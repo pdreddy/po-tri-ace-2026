@@ -1,20 +1,53 @@
 import { isDeepStrictEqual } from "node:util";
 import { mergeBatch, addSingle, editScore } from "./src/bulk.js";
 import { validateRecord } from "./src/playerValidation.js";
-import { connectFirebase, firebasePath } from "./firebase.js";
+import { createHash } from "node:crypto";
+import { gzipSync } from "node:zlib";
+import { createAuth, authorize, localCodes, parseCodes } from "./auth.js";
+import {
+  connectFirebase,
+  firebasePath,
+  serviceAccountToken,
+} from "./firebase.js";
 import { DatabaseSync } from "node:sqlite";
 import { createServer } from "node:http";
 import { mkdirSync, readFileSync } from "node:fs";
 
+// Cloud Run always sets K_SERVICE.
+const hosted = !!process.env.K_SERVICE;
 const live = process.env.TRIACE_FIREBASE === "1";
 const season = live ? firebasePath : process.env.SEASON || "2026";
 if (!/^[\w-]{1,40}$/.test(season)) throw Error("Invalid season ID");
 let firebase, save, drop, all, sql;
-const bulkPassword = process.env.TRAICE_ADMIN_PASSWORD || crypto.randomUUID();
+let codes = localCodes;
+if (hosted) {
+  try {
+    if (!live) throw Error("Set TRIACE_FIREBASE=1. Container files are temporary");
+    codes = parseCodes(process.env.TRIACE_ACCESS_CODES);
+  } catch (e) {
+    console.error("Cannot start hosted server:", e.message);
+    process.exit(1);
+  }
+}
+// Hosted sessions survive instance restarts and end when the codes change.
+const auth = createAuth({
+  codes,
+  secure: hosted,
+  key: hosted
+    ? createHash("sha256").update("session:" + JSON.stringify(codes)).digest()
+    : undefined,
+});
+const bulkPassword = hosted
+  ? codes.ADMIN
+  : process.env.TRAICE_ADMIN_PASSWORD || crypto.randomUUID();
 if (live) {
   console.log("Connecting to Firebase /" + season);
   try {
-    firebase = await connectFirebase();
+    firebase = await connectFirebase(
+      fetch,
+      undefined,
+      hosted ? serviceAccountToken() : undefined,
+    );
   } catch (e) {
     console.error("Cannot start Firebase season:", e.message);
     process.exit(1);
@@ -37,33 +70,102 @@ const assets = {
   "/styles.css": "text/css",
   "/triace-logo.png": "image/png",
 };
+const tables = ["regular", "playoff", "Schedule", "ScheduleB", "TeamData"];
+// One instance serves everyone, so viewers can share a short-lived read.
+let cache;
+function readLive() {
+  if (!hosted) return firebase();
+  if (!cache || cache.until < Date.now()) {
+    const entry = { until: Date.now() + 30000 };
+    entry.data = firebase().catch((e) => {
+      if (cache === entry) cache = undefined;
+      throw e;
+    });
+    cache = entry;
+  }
+  return cache.data;
+}
+async function writeLive(change) {
+  try {
+    return await firebase(change);
+  } finally {
+    cache = undefined;
+  }
+}
+function send(req, res, type, body) {
+  const tag = createHash("sha256").update(body).digest("base64url");
+  res.setHeader("Content-Type", type);
+  res.setHeader("Cache-Control", "no-cache");
+  res.setHeader("ETag", 'W/"' + tag + '"');
+  if (req.headers["if-none-match"]?.includes(tag))
+    return res.writeHead(304).end();
+  if (
+    !type.startsWith("image/") &&
+    /\bgzip\b/.test(req.headers["accept-encoding"])
+  ) {
+    res.setHeader("Content-Encoding", "gzip");
+    res.setHeader("Vary", "Accept-Encoding");
+    body = gzipSync(body);
+  }
+  return res.end(body);
+}
+async function readJson(req) {
+  if (
+    req.headers.origin !==
+      (hosted ? "https://" : "http://") + req.headers.host ||
+    req.headers["content-type"] !== "application/json"
+  )
+    throw Error("Rejected request origin or type");
+  let body = "";
+  req.setEncoding("utf8");
+  for await (const chunk of req) {
+    body += chunk;
+    if (body.length > 100000) throw Error("Request too large");
+  }
+  return JSON.parse(body);
+}
 const server = createServer(async (req, res) => {
   try {
     const path = req.url.split("?")[0];
-    if (!["localhost", "127.0.0.1"].includes(req.headers.host.split(":")[0]))
-      throw Error();
+    if (
+      !hosted &&
+      !["localhost", "127.0.0.1"].includes(req.headers.host.split(":")[0])
+    )
+      throw Error("Rejected host");
+    // Cloud Run appends the caller's address as the last entry.
+    const ip = hosted
+      ? (req.headers["x-forwarded-for"] ?? "").split(",").at(-1).trim()
+      : req.socket.remoteAddress;
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("X-Frame-Options", "DENY");
+    res.setHeader("Referrer-Policy", "same-origin");
     res.setHeader("Cache-Control", "no-store");
     if (path === "/playoff-super-six.html")
       return res.writeHead(302, { Location: "/standings.html" }).end();
+    if (path === "/api/login" && req.method === "POST") {
+      const { code } = await readJson(req);
+      const role = auth.attempt(ip, () => auth.roleFor(code));
+      if (!role) return res.writeHead(403).end("Invalid password");
+      res.setHeader("Set-Cookie", auth.issue(role));
+      return res.end(JSON.stringify({ role }));
+    }
+    if (path === "/api/logout" && req.method === "POST") {
+      await readJson(req);
+      res.setHeader("Set-Cookie", auth.clear());
+      return res.end("{}");
+    }
     if (path === "/api/" + (live ? "firebase-" : "") + season) {
       let change;
       if (req.method === "POST") {
-        if (
-          req.headers.origin !== "http://" + req.headers.host ||
-          req.headers["content-type"] !== "application/json"
-        )
-          throw Error();
-        let body = "";
-        req.setEncoding("utf8");
-        for await (const chunk of req) {
-          body += chunk;
-          if (body.length > 100000) throw Error();
-        }
-        const input = JSON.parse(body);
+        const input = await readJson(req);
         const adminAction =
           season === "triace2" && ["bulk", "edit"].includes(input.action);
         if (adminAction) {
-          if (bulkPassword.length < 8 || input.password !== bulkPassword)
+          const allowed = auth.attempt(
+            ip,
+            () => bulkPassword.length >= 8 && input.password === bulkPassword,
+          );
+          if (!allowed)
             return res.writeHead(403).end("Check the server admin password.");
           if (input.action === "bulk" && input.text === undefined)
             return res.end("{}");
@@ -77,17 +179,25 @@ const server = createServer(async (req, res) => {
               key,
             ))
         )
-          throw Error();
+          throw Error("Rejected record");
+        const role = auth.session(req.headers.cookie);
+        if (!adminAction) value = authorize(role, key, value);
         if (
           adminAction ||
-          (season === "triace2" && key.startsWith("regular/") && value !== null)
+          (key.startsWith("regular/") &&
+            value !== null &&
+            (season === "triace2" || role !== "ADMIN"))
         ) {
           const stats = {};
           const merge = (records) => {
             const existing = records ?? {};
             try {
               if (!adminAction)
-                return addSingle(existing, key.slice(8), validateRecord(value));
+                return addSingle(
+                  existing,
+                  key.slice(8),
+                  season === "triace2" ? validateRecord(value) : value,
+                );
               if (input.action === "bulk")
                 return mergeBatch(input.text, existing, stats);
               if (
@@ -104,7 +214,7 @@ const server = createServer(async (req, res) => {
             }
           };
           try {
-            if (live) await firebase({ merge });
+            if (live) await writeLive({ merge });
             else {
               sql.exec("BEGIN IMMEDIATE");
               try {
@@ -141,9 +251,11 @@ const server = createServer(async (req, res) => {
       } else if (req.method !== "GET") throw Error();
       if (live) {
         try {
-          const data = await firebase(change);
-          res.setHeader("Content-Type", "application/json");
-          return res.end(JSON.stringify(data));
+          const data = await (change ? writeLive(change) : readLive());
+          const shared = Object.fromEntries(
+            tables.filter((t) => data[t]).map((t) => [t, data[t]]),
+          );
+          return send(req, res, "application/json", JSON.stringify(shared));
         } catch (e) {
           console.error(e.message);
           return res.writeHead(502).end("Firebase request failed");
@@ -157,12 +269,10 @@ const server = createServer(async (req, res) => {
         if (field) (table[key] ??= {})[field] = value;
         else table[key] = value;
       }
-      res.setHeader("Content-Type", "application/json");
-      return res.end(JSON.stringify(data));
+      return send(req, res, "application/json", JSON.stringify(data));
     }
     if (Object.hasOwn(assets, path)) {
-      res.setHeader("Content-Type", assets[path]);
-      return res.end(readFileSync("public" + path));
+      return send(req, res, assets[path], readFileSync("public" + path));
     }
     if (path !== "/" && !/^\/[a-z-]+\.html$/.test(path)) throw Error();
     res.setHeader("Content-Type", "text/html; charset=utf-8");
@@ -174,14 +284,19 @@ const server = createServer(async (req, res) => {
         '"><div id="root"></div><script src="/app.js"></script></body></html>',
     );
   } catch (e) {
+    if (res.headersSent) return res.destroy();
+    if (e.status) return res.writeHead(e.status).end(e.message);
     console.error(e.message);
     res.writeHead(400).end("Request failed");
   }
-}).listen(port, "127.0.0.1", () =>
+}).listen(port, hosted ? "0.0.0.0" : "127.0.0.1", () =>
   console.log(
     "Season " + season + " at http://127.0.0.1:" + server.address().port,
   ),
 );
 
-if (season === "triace2" && !process.env.TRAICE_ADMIN_PASSWORD)
+if (hosted)
+  process.on("SIGTERM", () => server.close(() => process.exit(0)));
+
+if (!hosted && season === "triace2" && !process.env.TRAICE_ADMIN_PASSWORD)
   console.log("Bulk admin password for this session", bulkPassword);

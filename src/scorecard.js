@@ -5,40 +5,12 @@ export default function mount() {
   let admin = false;
   let lastKey = null;
 
-  const PASSWORDS = {
-    "A1#": "A1",
-    "A2#": "A2",
-    "A3#": "A3",
-    "A4#": "A4",
-    "A5#": "A5",
-    "A6#": "A6",
-    "A7#": "A7",
-    "A8#": "A8",
-    "A9#": "A9",
-    "B1#": "B1",
-    "B2#": "B2",
-    "B3#": "B3",
-    "B4#": "B4",
-    "B5#": "B5",
-    "B6#": "B6",
-    "B7#": "B7",
-    "B8#": "B8",
-    "B9#": "B9",
-    "ADMIN#2026": "ADMIN",
-  };
-
-
-
   const TEAMS = new Map(
     [...groupA, ...groupB].map((t) => [t.abbreviation.toUpperCase(), t]),
   );
 
-  document.getElementById("unlockBtn").addEventListener("click", () => {
-    const pwd = document
-      .getElementById("passwordInput")
-      .value.trim()
-      .toUpperCase();
-    const t = PASSWORDS[pwd];
+  document.getElementById("unlockBtn").addEventListener("click", async () => {
+    const t = await store.login(document.getElementById("passwordInput").value);
 
     if (t) {
       team = t === "ADMIN" ? null : t;
@@ -49,12 +21,11 @@ export default function mount() {
       document.getElementById("teamBadge").textContent = admin ? "ADMIN" : t;
 
       loadLast();
-    } else {
-      alert("❌ Invalid password");
     }
   });
 
   document.getElementById("lockBtn").addEventListener("click", () => {
+    store.logout();
     team = null;
     admin = false;
     document.getElementById("accessSection").classList.remove("hidden");

@@ -30,6 +30,9 @@ try {
     await p.fill("#passwordInput", "A2#");
     await p.click("#unlockBtn");
     const first = p.locator(".picker-teams select").first();
+    await p.waitForFunction(
+      () => document.querySelector(".picker-teams select").value === "A2",
+    );
     assert.equal(await first.inputValue(), "A2");
     await p.selectOption(".picker-teams select >> nth=1", "A9");
     await p.click(".picker button");
@@ -217,6 +220,29 @@ D2: Karthik/Ganesh vs Sankara/Ravi: 2-4,4-2,1-0(10-5)`;
   const before = (await (await p.request.get(api)).json()).regular;
   const id = Object.keys(before).find((k) => before[k].t1 === "Team B4");
   const original = before[id];
+  // Opening Bulk Entry signed the browser out. B2 may not submit for others.
+  assert.equal(
+    (
+      await p.request.post(base + "/api/login", {
+        headers: { origin: base },
+        data: { code: "B2#" },
+      })
+    ).status(),
+    200,
+  );
+  assert.equal(
+    (
+      await p.request.post(api, {
+        headers: { origin: base },
+        data: { key: "regular/new", value: original },
+      })
+    ).status(),
+    403,
+  );
+  await p.request.post(base + "/api/login", {
+    headers: { origin: base },
+    data: { code: "ADMIN#2026" },
+  });
   const duplicate = {
     ...original,
     t1: original.t2,

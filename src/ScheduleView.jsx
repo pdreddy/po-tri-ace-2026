@@ -46,7 +46,7 @@ function RoundHeading({ date }) {
 import { seasonSchedule } from "./seasonSchedule";
 import roster from "./triace2.json";
 import React, { useState, useEffect } from "react";
-import { season, ref } from "./store";
+import { season, ref, login as signIn, logout } from "./store";
 function Filter({ label, id, options, value, change }) {
   return (
     <div className="filter-group">
@@ -88,12 +88,9 @@ export default function Schedule({ group, fixtures, css }) {
       "Team " + group + (i + 1),
     ]),
   );
-  function verify(e) {
+  async function verify(e) {
     e.preventDefault();
-    const code = e.target.elements.password.value.trim().toUpperCase();
-    if (code === "ADMIN#2026") login("ADMIN");
-    else if (/^[AB][1-9]#$/.test(code)) login(code.slice(0, 2));
-    else alert("Invalid team password");
+    login(await signIn(e.target.elements.password.value));
   }
   const [scores, setScores] = useState(new Map());
   useEffect(
@@ -187,7 +184,7 @@ export default function Schedule({ group, fixtures, css }) {
         {account ? (
           <>
             {account}{" "}
-            <button className="btn secondary" onClick={() => login(null)}>
+            <button className="btn secondary" onClick={() => (logout(), login(null))}>
               🔒 Logout
             </button>
           </>
@@ -196,7 +193,7 @@ export default function Schedule({ group, fixtures, css }) {
             <input
               type="password"
               name="password"
-              placeholder={"Team password (e.g., " + group + "1#)"}
+              placeholder="Team password"
               style={{ padding: ".5rem", borderRadius: 8 }}
             />{" "}
             <button className="btn">✅ Verify Password</button>

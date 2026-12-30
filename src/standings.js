@@ -24,15 +24,7 @@ export default function mount() {
 
 
   const allTeams = [...groupA, ...groupB];
-  const TEAM_PASSWORDS = {};
-  allTeams.forEach((t) => {
-    TEAM_PASSWORDS[`${t.abbreviation}#`] = t;
-  });
-  TEAM_PASSWORDS["ADMIN#2026"] = {
-    name: "Admin",
-    abbreviation: "ADMIN",
-    players: [],
-  };
+  const ADMIN = { name: "Admin", abbreviation: "ADMIN", players: [] };
 
   const TEAM_LOOKUP = new Map(allTeams.map((t) => [t.name, t]));
   const ABBR_LOOKUP = new Map(
@@ -315,23 +307,20 @@ export default function mount() {
     renderAll();
   });
 
-  document.getElementById("unlockBtn").addEventListener("click", () => {
-    const code = document
-      .getElementById("accessCode")
-      .value.trim()
-      .toUpperCase();
-    const team = TEAM_PASSWORDS[code];
+  document.getElementById("unlockBtn").addEventListener("click", async () => {
+    const role = await store.login(document.getElementById("accessCode").value);
+    const team =
+      role === "ADMIN" ? ADMIN : allTeams.find((t) => t.abbreviation === role);
     if (team) {
       currentTeam = team;
       scoringForm.classList.remove("hidden");
       loggedTeamBadge.textContent = team.abbreviation;
       document.getElementById("accessCode").value = "";
       alert(`✅ Unlocked for ${team.name}`);
-    } else {
-      alert("❌ Invalid password");
     }
   });
   document.getElementById("lockBtn").addEventListener("click", () => {
+    store.logout();
     scoringForm.classList.add("hidden");
     currentTeam = null;
     loggedTeamBadge.textContent = "";

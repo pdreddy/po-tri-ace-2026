@@ -22,7 +22,38 @@ export function firebaseRoot({ path, databaseURL }) {
     throw Error("Invalid Firebase database URL");
   return url.origin + "/" + path;
 }
-export async function connectFirebase(send = fetch, settings = config) {
+// On Cloud Run the attached service account signs requests, so database rules
+// can deny direct browser access.
+export function serviceAccountToken(send = fetch) {
+  let current;
+  return async () => {
+    if (current?.until > Date.now()) return current.token;
+    const scopes = ["firebase.database", "userinfo.email"]
+      .map((s) => "https://www.googleapis.com/auth/" + s)
+      .join(",");
+    const res = await send(
+      "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token?scopes=" +
+        encodeURIComponent(scopes),
+      {
+        headers: { "Metadata-Flavor": "Google" },
+        signal: AbortSignal.timeout(5000),
+      },
+    );
+    if (!res.ok)
+      throw Error("Service account token unavailable (" + res.status + ")");
+    const data = await res.json();
+    current = {
+      token: data.access_token,
+      until: Date.now() + Math.max(0, data.expires_in - 120) * 1000,
+    };
+    return current.token;
+  };
+}
+export async function connectFirebase(
+  send = fetch,
+  settings = config,
+  serviceToken,
+) {
   const root = firebaseRoot(settings);
   const { apiKey, path: season } = settings;
   let session;
@@ -64,13 +95,19 @@ export async function connectFirebase(send = fetch, settings = config) {
     return session.id;
   }
   async function call(path, method = "GET", value, create = false, condition) {
-    const url = root + path + ".json?auth=" + encodeURIComponent(await token());
+    const bearer = await serviceToken?.();
+    const url =
+      root +
+      path +
+      ".json" +
+      (serviceToken ? "" : "?auth=" + encodeURIComponent(await token()));
     const response = await send(url, {
       method,
       redirect: "error",
       signal: AbortSignal.timeout(15000),
       headers: {
         "Content-Type": "application/json",
+        ...(serviceToken ? { Authorization: "Bearer " + bearer } : {}),
         ...(condition === "read"
           ? { "X-Firebase-ETag": "true" }
           : condition

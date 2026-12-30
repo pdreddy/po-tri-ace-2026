@@ -1,0 +1,10 @@
+.git
+.idea
+node_modules
+data
+public/app.js
+*.test.js
+*.test.mjs
+test.mjs
+hosted.mock.mjs
+.env*

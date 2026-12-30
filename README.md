@@ -30,7 +30,7 @@ Check Standings and History. Saving a group score automatically marks the fixtur
 
 React renders each page and the shared navigation. ScheduleView manages both groups. Several pages retain original DOM-based controllers for score parsing, tables and editing. Source changes require npm run build and a browser refresh. Restart after server changes.
 
-Only run on a trusted personal computer. Access codes control the UI and are visible in the bundle. The local API has no user authentication. Do not publish or tunnel this server. The SQLite file is local to this computer and changes are not synced to other devices.
+The server checks access codes and every write. The local codes are easy to guess, so do not publish or tunnel the local server. To put the app online, use Cloud Run below. The SQLite file is local to this computer and changes are not synced to other devices.
 
 ## Browser regression tests
 
@@ -52,8 +52,8 @@ it before starting. It never imports SQLite records. Scores, playoffs, schedules
 and fees use regular, playoff, Schedule, ScheduleB and TeamData under that path.
 Rosters still come from src/triace2.json. Stop the server with Ctrl+C.
 Anonymous Auth and rules permitting the required operations are necessary.
-The original team codes are UI controls only. Anyone allowed by Firebase rules
-can write directly. Keep the app on localhost and use trusted devices.
+The server checks team codes, but anyone allowed by Firebase rules
+can still write to the database directly. Keep the app on localhost and use trusted devices.
 Do not open database-wide permissions. Check Firebase Console for path-specific
 rules if access fails. The app will not silently switch to SQLite.
 
@@ -125,3 +125,39 @@ score, or use the edit button on a skipped match. Update the prefilled
 scorecard, review the calculated winner, and choose Save changes. The
 original ID, submission time and submitter stay attached. A concurrent
 change blocks the edit. Reload the saved score before retrying.
+
+## Cloud Run
+
+This puts the shared Firebase season online at a public https address. It uses
+the live /triace2 data. Anyone with the link can view scores, schedules, fees and
+balls. Writing needs a code. The project needs billing enabled.
+
+Sign in with a Google account that owns the project, then run
+
+    gcloud auth login
+    npm run deploy
+
+Set PROJECT or REGION before the command to change the defaults, koc2-20fb8 and
+us-central1. The script enables the required Google APIs, creates a triace-run
+service account with Realtime Database access, lets the default compute account
+build from source, generates private codes in Secret Manager and deploys. Run it
+again to publish updates. Existing codes are kept.
+
+View the codes and send each captain only their own:
+
+    gcloud secrets versions access latest --secret triace-access-codes --project koc2-20fb8
+
+ADMIN is also the Bulk Entry password. The local codes such as A1# do not work
+online. To change codes, add a new secret version and deploy again. That signs
+everyone out. Teams can add their own results and mark their own fixtures. Edits,
+deletes, fees and balls need the admin code.
+
+### Close direct database access
+
+The codes only protect the website. The Firebase web key is public, so if the
+database rules allow anonymous writes, anyone can bypass the site. Once the
+hosted app works, open Firebase Console → Realtime Database → Rules and deny
+.read and .write for triace2. The service account is not affected. A rule that
+grants access at the root overrides a deny below it, so check the root as well,
+and check which other apps use this database first. Afterwards npm run triace2
+no longer works because it signs in anonymously. Use the hosted site instead.

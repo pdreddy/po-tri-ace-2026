@@ -41,7 +41,8 @@ try {
     await p.click("#" + button);
   };
   const write = async (selector) => {
-    const done = p.waitForResponse((r) => r.request().method() === "POST");
+    const done = p.waitForResponse((r) => r.request().method() === "POST" && r.url().endsWith(season),
+    );
     await p.click(selector);
     assert.ok((await done).ok());
     if (selector === "#saveBtn")

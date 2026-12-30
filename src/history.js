@@ -24,15 +24,7 @@ export default function mount() {
   }
 
   const allTeams = [...groupA, ...groupB];
-  const TEAM_PASSWORDS = {};
-  allTeams.forEach((t) => {
-    TEAM_PASSWORDS[`${t.abbreviation}#`] = t;
-  });
-  TEAM_PASSWORDS["ADMIN#2026"] = {
-    name: "Admin",
-    abbreviation: "ADMIN",
-    players: [],
-  };
+  const ADMIN = { name: "Admin", abbreviation: "ADMIN", players: [] };
 
   const TEAM_LOOKUP = new Map(allTeams.map((t) => [t.name, t]));
   const ABBR_LOOKUP = new Map(
@@ -357,12 +349,10 @@ export default function mount() {
       renderAll();
     });
 
-  document.getElementById("unlockBtn").addEventListener("click", () => {
-    const code = document
-      .getElementById("accessCode")
-      .value.trim()
-      .toUpperCase();
-    const team = TEAM_PASSWORDS[code];
+  document.getElementById("unlockBtn").addEventListener("click", async () => {
+    const role = await store.login(document.getElementById("accessCode").value);
+    const team =
+      role === "ADMIN" ? ADMIN : allTeams.find((t) => t.abbreviation === role);
     if (team) {
       currentTeam = team;
       isAdmin = team.abbreviation === "ADMIN";
@@ -372,11 +362,10 @@ export default function mount() {
       alert(`✅ Unlocked for ${team.name}`);
       if (isAdmin) updateAdminAccessUI(true);
       renderAll(); // Re-render to show/hide delete buttons
-    } else {
-      alert("❌ Invalid password");
     }
   });
   document.getElementById("lockBtn").addEventListener("click", () => {
+    store.logout();
     scoringForm.classList.add("hidden");
     currentTeam = null;
     isAdmin = false;
@@ -395,12 +384,8 @@ export default function mount() {
     if (!active && adminJson) adminJson.value = "";
   }
 
-  adminUnlockBtn?.addEventListener("click", () => {
-    const code = adminAccessCode?.value.trim().toUpperCase();
-    if (code !== "ADMIN#2026") {
-      alert("❌ Invalid admin password.");
-      return;
-    }
+  adminUnlockBtn?.addEventListener("click", async () => {
+    if (!(await store.login(adminAccessCode?.value ?? "", true))) return;
     isAdmin = true;
     adminAccessCode.value = "";
     updateAdminAccessUI(true);
@@ -408,6 +393,7 @@ export default function mount() {
   });
 
   adminLockBtn?.addEventListener("click", () => {
+    store.logout();
     isAdmin = false;
     updateAdminAccessUI(false);
     renderAll();

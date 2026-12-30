@@ -88,8 +88,8 @@ export default function BulkEntry() {
       {!existing ? (
         <>
           <p>
-            Use the admin password from the server terminal or
-            TRAICE_ADMIN_PASSWORD.
+            Use the server admin password. When running locally it is printed in
+            the server terminal.
           </p>
           <input
             className="password-input"

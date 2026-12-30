@@ -5,10 +5,35 @@ export const storageKey =
 const endpoint = "/api/" + storageKey;
 async function request(options) {
   const res = await fetch(endpoint, options);
-  if (res.status === 422) throw Error(await res.text());
+  if ([401, 403, 409, 422].includes(res.status)) throw Error(await res.text());
   if (!res.ok)
-    throw Error("Cannot access season " + season + ". Check the local server.");
+    throw Error("Cannot access season " + season + ". Check the server connection.");
   return res.json();
+}
+// The server checks the code and keeps the session in an HttpOnly cookie.
+export async function login(code, adminOnly = false) {
+  try {
+    const res = await fetch("/api/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code }),
+    });
+    if (!res.ok) throw Error(await res.text());
+    const { role } = await res.json();
+    if (!adminOnly || role === "ADMIN") return role;
+    await logout();
+    alert("❌ Invalid admin password.");
+  } catch (e) {
+    alert("❌ " + e.message);
+  }
+  return null;
+}
+export function logout() {
+  return fetch("/api/logout", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: "{}",
+  }).catch(() => {});
 }
 const listeners = new Map();
 let revision = 0;
@@ -51,5 +76,5 @@ export function ref(key) {
   };
 }
 setInterval(() => {
-  if (listeners.size) refresh().catch(console.error);
-}, 2500);
+  if (listeners.size && !document.hidden) refresh().catch(console.error);
+}, backend === "Firebase" ? 10000 : 2500);

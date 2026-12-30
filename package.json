@@ -6,9 +6,10 @@
     "build": "esbuild src/main.jsx --loader:.css=text --loader:.woff2=dataurl --bundle --minify --outfile=public/app.js",
     "start": "npm run build && node server.js",
     "dev": "npm start",
-    "test": "npm run build && node --test firebase.test.js schedule.test.js && node test.mjs && node roster.test.mjs",
+    "test": "npm run build && node --test firebase.test.js schedule.test.js hosted.test.js && node test.mjs && node roster.test.mjs",
     "triace2": "TRIACE_FIREBASE=1 npm start",
-    "triace2:local": "SEASON=triace2 npm start"
+    "triace2:local": "SEASON=triace2 npm start",
+    "deploy": "bash scripts/deploy-cloud-run.sh"
   },
   "dependencies": {
     "@fontsource/barlow-condensed": "^6.0.1",
