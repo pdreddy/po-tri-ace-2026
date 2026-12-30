@@ -63,3 +63,26 @@ test("config selects one season only", () => {
   for (const path of ["", "/", "../old", "one/two"])
     assert.throws(() => firebaseRoot({ ...settings, path }));
 });
+test("bulk writes preserve existing matches and reject stale snapshots", async () => {
+  let conflict = false;
+  const api = await connectFirebase(async (url, options) => {
+    if (url.includes("googleapis.com"))
+      return Response.json({ idToken: "mock", refreshToken: "mock" });
+    if (!url.includes("/regular.json")) return Response.json({});
+    if (options.method === "GET") {
+      assert.equal(options.headers["X-Firebase-ETag"], "true");
+      return Response.json(
+        { previous: 1 },
+        { headers: { etag: '"snapshot"' } },
+      );
+    }
+    assert.equal(options.method, "PUT");
+    assert.equal(options.headers["if-match"], '"snapshot"');
+    assert.deepEqual(JSON.parse(options.body), { previous: 1, next: 2 });
+    return conflict ? new Response(null, { status: 412 }) : Response.json({});
+  }, settings);
+  const change = { merge: (records) => ({ ...records, next: 2 }) };
+  await api(change);
+  conflict = true;
+  await assert.rejects(api(change), { status: 409 });
+});

@@ -63,7 +63,7 @@ export async function connectFirebase(send = fetch, settings = config) {
       throw Error("Firebase session unavailable");
     return session.id;
   }
-  async function call(path, method = "GET", value, create = false) {
+  async function call(path, method = "GET", value, create = false, condition) {
     const url = root + path + ".json?auth=" + encodeURIComponent(await token());
     const response = await send(url, {
       method,
@@ -71,11 +71,21 @@ export async function connectFirebase(send = fetch, settings = config) {
       signal: AbortSignal.timeout(15000),
       headers: {
         "Content-Type": "application/json",
+        ...(condition === "read"
+          ? { "X-Firebase-ETag": "true" }
+          : condition
+            ? { "if-match": condition }
+            : {}),
         ...(create ? { "if-match": "null_etag" } : {}),
       },
       body: method === "PUT" ? JSON.stringify(value) : undefined,
     });
     if (create && response.status === 412) return;
+    if (condition && response.status === 412)
+      throw Object.assign(
+        Error("Results changed. Refresh the preview and retry."),
+        { status: 409 },
+      );
     if (!response.ok)
       throw Error(
         "Firebase " +
@@ -86,6 +96,11 @@ export async function connectFirebase(send = fetch, settings = config) {
           response.status +
           "). Check database rules.",
       );
+    if (condition === "read") {
+      const tag = response.headers.get("etag");
+      if (!tag) throw Error("Missing Firebase ETag");
+      return { tag, records: await response.json() };
+    }
     return response.json();
   }
   if ((await call("")) === null) {
@@ -108,6 +123,16 @@ export async function connectFirebase(send = fetch, settings = config) {
       throw Error("Could not verify all 18 teams in /triace2/teams");
   }
   return async (change) => {
+    if (change?.merge) {
+      const { tag, records } = await call(
+        "/regular",
+        "GET",
+        undefined,
+        false,
+        "read",
+      );
+      return call("/regular", "PUT", change.merge(records), false, tag);
+    }
     if (change) {
       const { key, value } = change;
       if (

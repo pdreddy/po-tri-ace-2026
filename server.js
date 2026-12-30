@@ -1,3 +1,4 @@
+import { mergeBatch } from "./src/bulk.js";
 import { validateRecord } from "./src/playerValidation.js";
 import { connectFirebase, firebasePath } from "./firebase.js";
 import { DatabaseSync } from "node:sqlite";
@@ -7,7 +8,8 @@ import { mkdirSync, readFileSync } from "node:fs";
 const live = process.env.TRIACE_FIREBASE === "1";
 const season = live ? firebasePath : process.env.SEASON || "2026";
 if (!/^[\w-]{1,40}$/.test(season)) throw Error("Invalid season ID");
-let firebase, save, drop, all;
+let firebase, save, drop, all, sql;
+const bulkPassword = process.env.TRAICE_ADMIN_PASSWORD || crypto.randomUUID();
 if (live) {
   console.log("Connecting to Firebase /" + season);
   try {
@@ -18,7 +20,7 @@ if (live) {
   }
 } else {
   mkdirSync("data", { recursive: true });
-  const sql = new DatabaseSync(
+  sql = new DatabaseSync(
     process.env.NODE_ENV === "test" ? ":memory:" : "data/" + season + ".sqlite",
   );
   sql.exec(
@@ -56,7 +58,53 @@ const server = createServer(async (req, res) => {
           body += chunk;
           if (body.length > 100000) throw Error();
         }
-        let { key, value } = JSON.parse(body);
+        const input = JSON.parse(body);
+        if (season === "triace2" && input.action === "bulk") {
+          if (bulkPassword.length < 8 || input.password !== bulkPassword)
+            return res.writeHead(403).end("Check the server admin password.");
+          if (input.text === undefined) return res.end("{}");
+          if (typeof input.text !== "string") throw Error();
+          const merge = (existing) => {
+            try {
+              return mergeBatch(input.text, existing);
+            } catch (e) {
+              throw Object.assign(e, { status: 422 });
+            }
+          };
+          try {
+            if (live) await firebase({ merge });
+            else {
+              sql.exec("BEGIN IMMEDIATE");
+              try {
+                const existing = Object.fromEntries(
+                  all
+                    .all()
+                    .filter((r) => r.path.startsWith("regular/"))
+                    .map((r) => [r.path.slice(8), JSON.parse(r.value)]),
+                );
+                const merged = merge(existing);
+                const insert = sql.prepare("INSERT INTO records VALUES(?,?)");
+                for (const [id, record] of Object.entries(merged))
+                  if (!Object.hasOwn(existing, id))
+                    insert.run("regular/" + id, JSON.stringify(record));
+                sql.exec("COMMIT");
+              } catch (e) {
+                sql.exec("ROLLBACK");
+                throw e;
+              }
+            }
+            return res.end("{}");
+          } catch (e) {
+            return res
+              .writeHead(e.status || 502)
+              .end(
+                e.status
+                  ? e.message
+                  : "Save unconfirmed. Check History before retrying.",
+              );
+          }
+        }
+        let { key, value } = input;
         if (
           !/^(?:(regular|playoff|ScheduleB?)\/[a-zA-Z0-9_. -]+|TeamData\/[AB][1-9]\/(balls|fees))$/.test(
             key,
@@ -121,3 +169,6 @@ const server = createServer(async (req, res) => {
     "Season " + season + " at http://127.0.0.1:" + server.address().port,
   ),
 );
+
+if (season === "triace2" && !process.env.TRAICE_ADMIN_PASSWORD)
+  console.log("Bulk admin password for this session", bulkPassword);

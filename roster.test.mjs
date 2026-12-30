@@ -5,6 +5,7 @@ import { chromium } from "playwright";
 const server = spawn(process.execPath, ["server.js"], {
   env: {
     ...process.env,
+    TRAICE_ADMIN_PASSWORD: "test-bulk-only",
     PORT: "0",
     NODE_ENV: "test",
     SEASON: "triace2",
@@ -171,6 +172,50 @@ D2: Vivek/Dinesh (B2) vs Volkan/Bernard (B1): 4-1,4-2`;
   await p.waitForSelector(".match-status .completed");
   await p.selectOption("#statusFilter", "completed");
   assert.equal(await p.locator(".match-item").count(), 1);
+  await p.goto(base + "/scoring.html");
+  await p.click('button:has-text("Bulk Entry")');
+  const batch = `TriAce 2 Group A
+A1 vs A5
+A1 won 3-0
+S1: Sudarshan vs Jitender: 8-3
+D1: Dinkar/Sudarshan vs Jitender/Biju: 4-0,4-2
+D2: Yogesh/Dinkar vs Manish/Biju: 4-2,4-1
+
+B4 vs B3
+S1: Ganesh vs Ravi: 8-6
+D1: Karthik/Dinesh vs Sankara/Anand: 0-4,4-1,1-0(10-5)
+D2: Karthik/Ganesh vs Sankara/Ravi: 2-4,4-2,1-0(10-5)`;
+  const post = (text, password = "test-bulk-only") =>
+    p.request.post(api, {
+      headers: { origin: base },
+      data: { action: "bulk", password, text },
+    });
+  assert.equal((await post(batch, "wrong")).status(), 403);
+  for (const invalid of [
+    batch + "\n" + batch,
+    batch + "\n" + report,
+    batch.replace("Ganesh", "Unknown"),
+    batch.replace("10-5", "5-10"),
+  ])
+    assert.equal((await post(invalid)).status(), 422);
+  const records = async () =>
+    Object.values((await (await p.request.get(api)).json()).regular);
+  assert.equal((await records()).length, 2);
+  await p.fill(".bulk input", "test-bulk-only");
+  await p.click(".bulk button");
+  await p.fill(".bulk textarea", batch + "\n" + report);
+  assert(await p.isDisabled(".bulk button"));
+  await p.fill(".bulk textarea", batch);
+  assert.match(await p.innerText(".bulk"), /Round 6/);
+  await p.click(".bulk button");
+  await p.waitForSelector("text=Saved 2 matches");
+  assert.equal((await post(batch)).status(), 422);
+  const results = await records();
+  assert.equal(results.length, 4);
+  assert.deepEqual(results.at(-1).lines[1].sets[2].tieBreak, {
+    team1: 10,
+    team2: 5,
+  });
   assert.deepEqual(errors, []);
   console.log("Roster entry and server checks passed");
 } finally {

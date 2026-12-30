@@ -1,7 +1,7 @@
 import { validateLine } from "./playerValidation.js";
 import { seasonSchedule } from "./seasonSchedule.js";
 
-const heading = /^(?:t?riace\s*2\s+)?group\s+([AB])\s+round\s+(\d+)$/i;
+const heading = /^(?:t?riace\s*2\s+)?group\s+([AB])(?:\s+round\s+(\d+))?$/i;
 const pairing = /^([AB][1-9])\s+vs\.?\s+([AB][1-9])$/i;
 const summary = /^([AB][1-9])\s+won\s+(\d+)\s*-\s*(\d+)$/i;
 
@@ -73,15 +73,36 @@ function court(row, ids) {
     g1 = 0,
     g2 = 0;
   const sets = parts.map((part, i) => {
-    if (!/^\d{1,2}-\d{1,2}$/.test(part))
-      throw Error("Enter a score for each set.");
-    const [a, b] = part.split("-").map(Number);
+    const match = part.match(
+      /^(\d{1,2})-(\d{1,2})(?:\((\d{1,2})-(\d{1,2})\))?$/,
+    );
+    if (!match) throw Error("Enter a score for each set.");
+    if (i === 2 && sets1 !== sets2)
+      throw Error("A deciding set requires split sets.");
+    const [, a, b, x, y] = match.map(Number);
+    const tb = match[3] !== undefined;
+    if (tb) {
+      const superTB = !singles && i === 2 && Math.max(a, b) === 1;
+      const target = superTB ? 10 : 7;
+      if (
+        Math.max(a, b) !== (superTB ? 1 : singles ? 8 : 4) ||
+        Math.abs(a - b) !== 1 ||
+        a > b !== x > y ||
+        Math.max(x, y) !== Math.max(target, Math.min(x, y) + 2)
+      )
+        throw Error("Check tiebreak points and winner.");
+    }
     if (a === b) throw Error("A set cannot be tied.");
     if (a > b) sets1++;
     else sets2++;
     g1 += a;
     g2 += b;
-    return { set: i + 1, team1: a, team2: b };
+    return {
+      set: i + 1,
+      team1: a,
+      team2: b,
+      ...(tb ? { tieBreak: { team1: x, team2: y } } : {}),
+    };
   });
   if (sets1 === sets2)
     throw Error("A split doubles match needs the deciding set.");
@@ -117,21 +138,22 @@ export function parseReport(text) {
     };
   const { rows, ids, errs, title, result } = draft;
   const [a, b] = ids;
-  const round = title ? Number(title[2]) : undefined;
-  if (a === b || a[0] !== b[0])
-    errs.push("Choose two different teams in the same group.");
-  if (title) {
-    const weeks = Object.values(seasonSchedule(a[0]))
+  const round =
+    Object.values(seasonSchedule(a[0]))
       .flatMap((m) => m.weeks)
-      .filter((w) => !w.buffer);
-    if (
-      title[1].toUpperCase() !== a[0] ||
-      !weeks[round - 1]?.matches.some(
-        (m) => ids.includes(m.home) && ids.includes(m.away),
-      )
-    )
-      errs.push("The teams do not match the stated group and round.");
-  }
+      .filter((w) => !w.buffer)
+      .findIndex((w) =>
+        w.matches.some((m) => ids.includes(m.home) && ids.includes(m.away)),
+      ) + 1;
+  if (
+    !round ||
+    a === b ||
+    a[0] !== b[0] ||
+    (title &&
+      (title[1].toUpperCase() !== a[0] ||
+        (title[2] && Number(title[2]) !== round)))
+  )
+    errs.push("The teams do not match the stated group and round.");
   const res = [];
   for (const row of rows) {
     try {

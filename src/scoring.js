@@ -300,7 +300,13 @@ export default function mount() {
 
     res.forEach((r) => {
       const w = r.winnerTeamNum === 1 ? t1.abbreviation : t2.abbreviation;
-      const ss = r.sets.map((s) => `${s.team1}-${s.team2}`).join(", ");
+      const ss = r.sets
+        .map(
+          (s) =>
+            `${s.team1}-${s.team2}` +
+            (s.tieBreak ? `(${s.tieBreak.team1}-${s.tieBreak.team2})` : ""),
+        )
+        .join(", ");
       const typeIcon = r.type === "singles" ? "🎾" : "👥";
 
       h += `<div class="match-item">

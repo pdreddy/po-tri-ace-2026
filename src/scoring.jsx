@@ -1,9 +1,11 @@
+import BulkEntry from "./BulkEntry";
 import PlayerPicker from "./PlayerPicker";
 import { isTriace2 } from "./roster";
 import React from "react";
 import css from "./scoring.css";
 import mount from "./scoring.js";
 export default function Pagescoring() {
+  const [bulk, setBulk] = React.useState(false);
   React.useLayoutEffect(() => {
     document.title = "TriAce 2026 – Score Entry";
     mount();
@@ -13,125 +15,149 @@ export default function Pagescoring() {
       <style>{css}</style>
 
       <main className={"score-container"}>
-        <div id={"accessSection"}>
-          <div className={"access-box"}>
-            <div className={"access-title"}>
-              <span>{"Score entry"}</span>
-            </div>
-            <div className={"access-form"}>
-              <input
-                type={"password"}
-                id={"passwordInput"}
-                className={"password-input"}
-                placeholder={"Enter team password"}
-              />
-              <button className={"unlock-btn"} id={"unlockBtn"}>
-                {"Unlock Scoring"}
-              </button>
-            </div>
-            <div className={"access-hint"}>
-              <strong>{"Team captains:"}</strong>
-              {" enter your team's unique password.\n            "}
-            </div>
-          </div>
-        </div>
-
-        <div id={"entrySection"} className={"hidden entry-section"}>
-          <div className={"entry-header"}>
-            <div className={"entry-title"}>
-              <span style={{ fontSize: "1.75rem" }}>{"📝"}</span>
-              <div>
-                <h2>{"Quick Score Entry"}</h2>
-                <span className={"team-badge"} id={"teamBadge"} />
-              </div>
-            </div>
-            <button className={"lock-btn"} id={"lockBtn"}>
-              {"🔒 Lock"}
+        {isTriace2 && (
+          <div className="action-btns" style={{ marginBottom: 18 }}>
+            <button
+              className={bulk ? "btn-clear" : "btn-save"}
+              aria-pressed={!bulk}
+              onClick={() => setBulk(false)}
+            >
+              Single Entry
+            </button>
+            <button
+              className={bulk ? "btn-save" : "btn-clear"}
+              aria-pressed={bulk}
+              onClick={() => {
+                if (!bulk) document.getElementById("lockBtn").click();
+                setBulk(true);
+              }}
+            >
+              Bulk Entry · Admin
             </button>
           </div>
-
-          <div className={"scoring-box"}>
-            <strong>{"📊 TriAce Scoring System:"}</strong>
-            <br />
-            {
-              "\n            • 3-0 win: +3 pts | 3-1 win: +2 pts | 3-2 win: +1 pt"
-            }
-            <br />
-            {
-              "\n            • Game Difference (2nd tiebreaker) + 5 bonus games for D1/D2 straight sets (2-0)"
-            }
-            <br />
-            {
-              "\n            • Singles Game Difference (3rd tiebreaker)\n        "
-            }
+        )}
+        {bulk && <BulkEntry />}
+        <div hidden={bulk}>
+          <div id={"accessSection"}>
+            <div className={"access-box"}>
+              <div className={"access-title"}>
+                <span>{"Score entry"}</span>
+              </div>
+              <div className={"access-form"}>
+                <input
+                  type={"password"}
+                  id={"passwordInput"}
+                  className={"password-input"}
+                  placeholder={"Enter team password"}
+                />
+                <button className={"unlock-btn"} id={"unlockBtn"}>
+                  {"Unlock Scoring"}
+                </button>
+              </div>
+              <div className={"access-hint"}>
+                <strong>{"Team captains:"}</strong>
+                {" enter your team's unique password.\n            "}
+              </div>
+            </div>
           </div>
 
-          <div
-            id={"deleteCard"}
-            className={"undo-card"}
-            style={{ display: "none" }}
-          >
-            <div className={"undo-content"}>
-              <div className={"undo-text"}>
-                <div className={"undo-label"}>
-                  {"🗑️ Delete Last Submitted Match (Admin Only)"}
+          <div id={"entrySection"} className={"hidden entry-section"}>
+            <div className={"entry-header"}>
+              <div className={"entry-title"}>
+                <span style={{ fontSize: "1.75rem" }}>{"📝"}</span>
+                <div>
+                  <h2>{"Quick Score Entry"}</h2>
+                  <span className={"team-badge"} id={"teamBadge"} />
                 </div>
-                <div className={"undo-info"} id={"deleteInfo"} />
               </div>
-              <button
-                className={"undo-btn"}
-                onClick={() => window.deleteLast()}
-              >
-                {"🗑️ Delete Last Result"}
+              <button className={"lock-btn"} id={"lockBtn"}>
+                {"🔒 Lock"}
               </button>
             </div>
-          </div>
 
-          <div className={"form-card"}>
-            {isTriace2 && <PlayerPicker />}
-            <div style={{ marginBottom: "1rem" }}>
-              <label
-                htmlFor={"scoreText"}
-                style={{
-                  display: "block",
-                  fontWeight: "700",
-                  color: "#1a202c",
-                  marginBottom: "0.5rem",
-                  fontSize: "1rem",
-                }}
-              >
-                {
-                  "\n                    📝 Enter Match Results\n                "
-                }
-              </label>
-              <textarea
-                id={"scoreText"}
-                className={"score-textarea"}
-                placeholder={
-                  isTriace2
-                    ? "A2 vs A9\nS1: Durga vs Vikas 1-0(8-5) (won) A2\nS2: Satish vs Sivaji 0-1(6-8) (won) A9\nD1: Durga/Srinath vs Vikas/Vinod 4-2,2-4,4-1 (won) A2"
-                    : "A1 vs A2\nS1: P1 vs P2 1-0(8-2) (won) A1\nS2: P2 vs P3 0-1(5-8) (won) A2\nD1: P1/P3 vs P1/P2 4-0,2-4,1-0 (won) A1"
-                }
-              />
+            <div className={"scoring-box"}>
+              <strong>{"📊 TriAce Scoring System:"}</strong>
+              <br />
+              {
+                "\n            • 3-0 win: +3 pts | 3-1 win: +2 pts | 3-2 win: +1 pt"
+              }
+              <br />
+              {
+                "\n            • Game Difference (2nd tiebreaker) + 5 bonus games for D1/D2 straight sets (2-0)"
+              }
+              <br />
+              {
+                "\n            • Singles Game Difference (3rd tiebreaker)\n        "
+              }
             </div>
 
-            <div className={"section-box"} style={{ marginTop: "1.5rem" }}>
-              <div className={"section-title"}>
-                <span>{"👁️"}</span>
-                <span>{"Live Preview"}</span>
-              </div>
-              <div id={"preview"} className={"preview-content"}>
-                {"Enter scores above to see preview"}
+            <div
+              id={"deleteCard"}
+              className={"undo-card"}
+              style={{ display: "none" }}
+            >
+              <div className={"undo-content"}>
+                <div className={"undo-text"}>
+                  <div className={"undo-label"}>
+                    {"🗑️ Delete Last Submitted Match (Admin Only)"}
+                  </div>
+                  <div className={"undo-info"} id={"deleteInfo"} />
+                </div>
+                <button
+                  className={"undo-btn"}
+                  onClick={() => window.deleteLast()}
+                >
+                  {"🗑️ Delete Last Result"}
+                </button>
               </div>
             </div>
 
-            <div className={"action-btns"}>
-              <button className={"btn-save"} id={"saveBtn"}>
-                {"💾 Save Match"}
-              </button>
-              <button className={"btn-clear"} id={"clearBtn"}>
-                {"🗑️ Clear"}
-              </button>
+            <div className={"form-card"}>
+              {isTriace2 && <PlayerPicker />}
+              <div style={{ marginBottom: "1rem" }}>
+                <label
+                  htmlFor={"scoreText"}
+                  style={{
+                    display: "block",
+                    fontWeight: "700",
+                    color: "#1a202c",
+                    marginBottom: "0.5rem",
+                    fontSize: "1rem",
+                  }}
+                >
+                  {
+                    "\n                    📝 Enter Match Results\n                "
+                  }
+                </label>
+                <textarea
+                  id={"scoreText"}
+                  className={"score-textarea"}
+                  placeholder={
+                    isTriace2
+                      ? "A2 vs A9\nS1: Durga vs Vikas 1-0(8-5) (won) A2\nS2: Satish vs Sivaji 0-1(6-8) (won) A9\nD1: Durga/Srinath vs Vikas/Vinod 4-2,2-4,4-1 (won) A2"
+                      : "A1 vs A2\nS1: P1 vs P2 1-0(8-2) (won) A1\nS2: P2 vs P3 0-1(5-8) (won) A2\nD1: P1/P3 vs P1/P2 4-0,2-4,1-0 (won) A1"
+                  }
+                />
+              </div>
+
+              <div className={"section-box"} style={{ marginTop: "1.5rem" }}>
+                <div className={"section-title"}>
+                  <span>{"👁️"}</span>
+                  <span>{"Live Preview"}</span>
+                </div>
+                <div id={"preview"} className={"preview-content"}>
+                  {"Enter scores above to see preview"}
+                </div>
+              </div>
+
+              <div className={"action-btns"}>
+                <button className={"btn-save"} id={"saveBtn"}>
+                  {"💾 Save Match"}
+                </button>
+                <button className={"btn-clear"} id={"clearBtn"}>
+                  {"🗑️ Clear"}
+                </button>
+              </div>
             </div>
           </div>
         </div>

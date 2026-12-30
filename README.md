@@ -102,3 +102,20 @@ Scores are in the order of the pairing. The preview checks the group and
 round if given, derives the court winners and compares the summary with
 the results. B2 recognizes Vivek and Raja. Review the expanded names and
 click Save Match to submit. Pasting alone does not submit a score.
+
+### Bulk entry for TriAce 2
+
+Open Score Entry → Bulk Entry · Admin. Use the session password printed in
+the server terminal, or set TRAICE_ADMIN_PASSWORD (at least 8 characters)
+before starting the server. Keep it private. The bulk endpoint checks this
+password on the server. Existing single-entry access and Firebase rules are
+unchanged.
+
+Paste multiple plain-text scorecards in the format above. Start each with a
+group heading or a pairing like B2 vs B1. Missing rounds come from the draw.
+Use 4-3(7-3) for a set tiebreak and 1-0(10-5) or 0-1(8-10) for a deciding
+match tiebreak. Review expanded names, rounds and winners. Edit the pasted
+text to fix errors or remove existing matches. Save all and confirm the
+season and backend. SQLite uses a transaction. Firebase conditionally writes
+the regular results using their ETag. A stale snapshot or duplicate blocks
+the whole batch. Reopen Bulk Entry to reload saved results before retrying.
