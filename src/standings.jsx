@@ -1,10 +1,13 @@
 import React from "react";
 import css from "./standings.css";
 import mount from "./standings.js";
+import SinglesDays from "./SinglesDays";
+import { isTriace2 } from "./roster";
 export default function Pagestandings() {
+  const [matches, setMatches] = React.useState(null);
   React.useLayoutEffect(() => {
     document.title = "TriAce 2026 – Standings";
-    mount();
+    mount(setMatches);
   }, []);
   return (
     <>
@@ -99,6 +102,7 @@ export default function Pagestandings() {
             </section>
           </div>
         </div>
+        {isTriace2 && <SinglesDays matches={matches} />}
         <div id={"scoring"} className={"tab-content"}>
           <section className={"card access-card"}>
             <h2>{"🔒 Score Entry Access"}</h2>

@@ -129,6 +129,13 @@ scorecard, review the calculated winner, and choose Save changes. The
 original ID, submission time and submitter stay attached. A concurrent
 change blocks the edit. Reload the saved score before retrying.
 
+### Singles days
+
+Standings shows how many match days each player has played singles, from saved
+scores. The minimum is 30% of the scheduled match days, rounded down. The page
+warns when a team has no spare matches left or can no longer reach it. It does
+not remove a team from the standings.
+
 ## Netlify
 
 netlify.toml holds the build settings. Pages are static and one function serves

@@ -1,7 +1,7 @@
 import { groupA, groupB } from "./roster";
 import * as store from "./store";
 import { countedGames } from "./games.js";
-export default function mount() {
+export default function mount(onMatches) {
   const matchesRef = store.ref("regular");
 
   let authReady = false;
@@ -299,6 +299,7 @@ export default function mount() {
     }
     matches = list.sort((a, b) => b.ts - a.ts);
     matchesLoaded = true;
+    onMatches(matches);
     renderAll();
   }
   matchesRef.on("value", handleSnapshot);

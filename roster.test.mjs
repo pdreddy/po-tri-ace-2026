@@ -316,6 +316,13 @@ D2: Karthik/Dinesh vs Sankara/Anand: 0-4,4-1,1-0(10-5)`;
     },
   });
   assert.equal(stale.status(), 422);
+  // Four saved results: B2 has played once, with Vivek in singles.
+  await p.goto(base + "/standings.html#singles-days");
+  const b2 = p.locator('[data-team="B2"]');
+  assert.match(await b2.innerText(), /5 singles days to go\s+7 matches left/);
+  assert.match(await b2.innerText(), /Vivekvardhan Mereddy\s+1 of 2/);
+  assert.equal(await p.locator(".singles-team").count(), 18);
+  assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 390);
   // B4: 6-8, 6-6 and 4-5 in games. Both deciding tiebreaks count as none.
   await p.goto(base + "/standings.html");
   const row = p.locator("tr", { has: p.locator(".team-cell", { hasText: /^B4/ }) });

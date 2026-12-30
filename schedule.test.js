@@ -1,3 +1,4 @@
+import { singlesDays } from "./src/singles.js";
 import { countedGames } from "./src/games.js";
 import { parseReport } from "./src/scoreReport.js";
 import { mergeBatch, editScore } from "./src/bulk.js";
@@ -119,4 +120,32 @@ S1: Raja vs Rajib: 8-6`);
   assert.deepEqual([fixed.g1, fixed.g2], [22, 18]);
   assert.deepEqual(games(fixed.lines), expected);
   assert.deepEqual(countedGames(fixed), fixed); // Never subtracted twice.
+});
+
+test("singles days show who still needs to play", () => {
+  // Team A1 plays its first matches. Each entry is that match's singles player.
+  const a1 = (players) =>
+    singlesDays(
+      players.map((name, i) => ({
+        t1: "Team A" + (i + 2),
+        t2: "Team A1",
+        lines: [].concat(name).map((n) => ({
+          type: "singles",
+          players: { team1: ["?"], team2: [n] },
+        })),
+      })),
+    ).find((t) => t.id === "A1");
+  const [y, d, s] = ["Yogesh Dhadge", "Dinkar Bhardwaj", "Sudarshan Paliwal"];
+  const start = a1([]);
+  assert.deepEqual(
+    [start.needed, start.left, start.missing, start.status],
+    [2, 8, 6, "open"],
+  );
+  assert.deepEqual(a1([y, y, y, d]).days, { [y]: 3, [d]: 1, [s]: 0 });
+  assert.equal(a1([y, y, y, d]).status, "open"); // 3 missing, 4 left.
+  assert.equal(a1([y, y, y, y]).status, "tight"); // 4 missing, 4 left.
+  assert.equal(a1([y, y, y, y, y]).status, "short"); // 4 missing, 3 left.
+  assert.equal(a1([y, d, s, y, d, s]).status, "done");
+  // The older two-singles format still counts one day each.
+  assert.deepEqual(a1([[y, d], [y, y]]).days, { [y]: 2, [d]: 1, [s]: 0 });
 });

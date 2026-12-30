@@ -108,6 +108,10 @@
   background: #4a2f0b;
   color: #ffe2b0;
 }
+.rules .note a {
+  color: inherit;
+  font-weight: 700;
+}
 .rules .cards {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

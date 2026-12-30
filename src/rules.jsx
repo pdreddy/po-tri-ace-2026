@@ -257,7 +257,8 @@ export default function Pagerules() {
         </div>
         <p className="note warning">
           <Icon>🔄</Icon> Rotate your singles players. A team that misses the minimum does not
-          qualify, and the next team in its group moves up.
+          qualify, and the next team in its group moves up.{" "}
+          <a href="standings.html#singles-days">See every player’s singles days</a>
         </p>
       </Section>
 
