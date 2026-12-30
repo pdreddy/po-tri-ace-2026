@@ -85,7 +85,9 @@ netlify.toml holds the build settings. Pages are static and one function serves
 /api with the live Firebase /triace2 season. Anyone with the link can view scores,
 schedules, fees and balls. Writing needs a code.
 
-1. In Netlify, link this repository and set the production branch to react-season.
+1. In Netlify, link this repository and set the production branch to
+   react-redesign for this design, or react-season for the old one. The two
+   branches stay separate and are never merged, so react-season is the backup.
    main holds the older site.
 2. Run `npm run codes` and copy the whole output line. Keep a private copy.
 3. Under Project configuration → Environment variables add TRIACE_ACCESS_CODES

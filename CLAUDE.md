@@ -7,3 +7,5 @@
   visitor's choice (web/lib/theme.js).
 - core/ holds rules, server/ the API and databases, web/ the pages. See README.md.
 - Run `npm test` before pushing. `npm run triace2` uses live data, so never test with it.
+- react-season (old design, kept as the backup) and react-redesign (new design)
+  stay separate. Never merge one into the other. Work on react-redesign only.
