@@ -51,7 +51,7 @@ export const courts = ["D1", "S1", "D2", "S2", "D3"];
 // teams once the playoffs have started.
 export function playoffState(records, projected) {
   const saved = Object.fromEntries(
-    slots.filter((s) => records?.[s]).map((s) => [s, records[s]]),
+    slots.filter((s) => records?.[s]?.win).map((s) => [s, records[s]]),
   );
   const locked = Object.values(saved).find((r) => r.seeds)?.seeds;
   const seed = (group, place) =>

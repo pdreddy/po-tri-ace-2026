@@ -12,9 +12,14 @@ export async function request(method, path, body) {
   } catch {
     throw Error("No connection. Check your internet and try again.");
   }
-  if (!res.ok)
-    throw Object.assign(Error((await res.text()) || "Request failed"), {
-      status: res.status,
-    });
+  const type = res.headers.get("content-type") ?? "";
+  if (!res.ok || !type.includes("json")) {
+    // The host answers with a web page when the API itself is missing or crashed.
+    const text = type.includes("html") ? "" : await res.text();
+    throw Object.assign(
+      Error(text.slice(0, 300) || "The score server did not answer (" + res.status + ")."),
+      { status: res.status },
+    );
+  }
   return res.json();
 }

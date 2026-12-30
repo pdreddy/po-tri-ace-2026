@@ -13,6 +13,8 @@ export const resultList = (table) =>
     .map(([id, m]) =>
       countedGames({
         ...m,
+        // Firebase returns a list with gaps as an object or with nulls.
+        lines: Object.values(m.lines ?? {}).filter(Boolean),
         id,
         g1: Number(m.g1) || 0,
         g2: Number(m.g2) || 0,

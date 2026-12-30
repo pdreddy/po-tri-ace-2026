@@ -91,6 +91,7 @@ export function Loading() {
   return (
     <p className="empty" role="status">
       {problem ? "Scores could not be loaded. Trying again…" : "Loading scores…"}
+      {problem && <small id="loadProblem">{problem}</small>}
     </p>
   );
 }

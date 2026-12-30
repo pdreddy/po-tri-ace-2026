@@ -167,3 +167,4 @@ textarea { font: 15px/1.6 ui-monospace, Menlo, Consolas, monospace; resize: vert
   .filters > * { flex: 1 1 100%; }
   .choice button { padding: 0 6px; font-size: 15px; }
 }
+.empty small { display: block; margin-top: 8px; font-size: 14px; overflow-wrap: anywhere; }

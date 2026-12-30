@@ -251,3 +251,20 @@ test("playoff scores follow the best-of-five rules", () => {
   assert.throws(() => removePlayoff(saved, "goat-m1"), /Delete GOAT · Semifinal 1 first/);
   assert.deepEqual(Object.keys(removePlayoff(saved, "goat-s1")), ["goat-m1"]);
 });
+test("one damaged record does not stop the pages", () => {
+  const [good] = Object.values(
+    mergeBatch(
+      "A2 vs A9\nD1: Durga/Srinath vs Vikas/Vinod: 4-2,4-1\n" +
+        "D2: Satish/Srinath vs Sivaji/Vinod: 4-1,4-2\nS1: Durga vs Vikas: 6-8",
+      {},
+    ),
+  );
+  const view = (results, playoffs = {}) =>
+    summarize({ results, playoffs, completed: {}, teams: {} });
+  const points = (s) => s.tables.A.find((r) => r.team === "A2").points;
+  const [a, b, c] = good.lines;
+  assert.equal(points(view({ x: { ...good, lines: [null, a, b, c] } })), 1);
+  assert.equal(points(view({ x: { ...good, lines: { 1: a, 2: b, 3: c } } })), 1);
+  assert.equal(points(view({ x: { ...good, lines: undefined } })), 1);
+  assert.deepEqual(view({}, { "goat-m1": { t1: "Team A3", t2: "Team B2" } }).bracket.saved, {});
+});

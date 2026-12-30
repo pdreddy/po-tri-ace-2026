@@ -112,6 +112,19 @@ await withSite(async ({ page, base, api, as, open, signIn, fits }) => {
   await open("index.html");
   await page.waitForSelector(".match");
 
+  // A page that never got scores gives the server's reason, not a web page.
+  for (const [contentType, body, reason] of [
+    ["text/plain", "Server setup problem: test reason", /Server setup problem: test reason/],
+    ["text/html", "<h1>Not found</h1>", /score server did not answer \(503\)/],
+  ]) {
+    await page.route("**/api/season", (r) => r.fulfill({ status: 503, contentType, body }));
+    await open("standings.html");
+    assert.match(await page.innerText("#loadProblem"), reason);
+    await page.unroute("**/api/season");
+  }
+  await open("index.html");
+  await page.waitForSelector(".match");
+
   // A lost connection shows one notice and keeps the scores on screen.
   await page.route("**/api/season", (r) => r.fulfill({ status: 502, body: "Firebase request failed" }));
   await page.waitForSelector("#connectionStatus");
