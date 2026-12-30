@@ -299,12 +299,7 @@ export default function mount() {
     matchesLoaded = true;
     renderAll();
   }
-  matchesRef.on("value", handleSnapshot, (err) => {
-    console.error("localStore error", err);
-    matches = [];
-    matchesLoaded = true;
-    renderAll();
-  });
+  matchesRef.on("value", handleSnapshot);
 
   document.getElementById("unlockBtn").addEventListener("click", async () => {
     const role = await store.login(document.getElementById("accessCode").value);
@@ -593,14 +588,14 @@ export default function mount() {
                 })
                 .join(", ");
               const players = l.players
-                ? `<div style="font-size:.7rem;color:#64748b;">${(l.players.team1 || []).join("/")} vs ${(l.players.team2 || []).join("/")}</div>`
+                ? `<div class="history-players">${(l.players.team1 || []).join("/")} vs ${(l.players.team2 || []).join("/")}</div>`
                 : "";
               return `<div class="history-line"><strong>${l.label}:</strong> ${l.g1}-${l.g2} (${scores})${players}</div>`;
             })
             .join("");
           breakdown = `<div class="history-breakdown-wrapper"><button type="button" class="history-toggle" aria-expanded="false">Details</button><div class="history-breakdown">${parts}</div></div>`;
         }
-        return `<tr><td class="rank-cell" data-label="#">${matches.length - idx}</td><td data-label="Teams">${t1?.abbreviation || m.t1} vs ${t2?.abbreviation || m.t2}</td><td data-label="Score">${m.g1}-${m.g2}</td><td class="points-cell" data-label="Winner">${winTeam?.abbreviation || m.win}</td><td data-label="Details">${breakdown}</td><td data-label="Date">${new Date(m.ts).toLocaleString()}</td></tr>`;
+        return `<tr><td class="rank-cell" data-label="#">${matches.length - idx}</td><td data-label="Teams">${t1?.abbreviation || m.t1} vs ${t2?.abbreviation || m.t2}</td><td data-label="Score">${m.g1}-${m.g2}</td><td class="points-cell" data-label="Winner">${winTeam?.abbreviation || m.win}</td><td data-label="Details">${breakdown}</td><td data-label="Date">${new Date(m.ts).toLocaleDateString([], { dateStyle: "medium" })}</td></tr>`;
       })
       .join("");
   }
@@ -628,76 +623,48 @@ export default function mount() {
         .join("") + `<strong>Combined ${number(team.details.combined)}</strong>`
     );
   }
+  function teamRow(t, i) {
+    const id = t.abbreviation;
+    return `
+      <tr>
+        <td class="rank-cell" data-label="#">${i + 1}</td>
+        <td class="team-cell" data-label="Team">${id}</td>
+        <td class="roster-cell" data-label="Players">${ratings(t)}</td>
+        <td data-label="Balls Collected">
+          <input type="number" id="balls_${id}" class="balls-input"
+                 aria-label="Balls collected from ${id}" min="0" max="100" value="0"
+                 onchange="saveTeamData('${id}', 'balls', this.value)"
+                 ${isAdminMode ? "" : "readonly"}>
+        </td>
+        <td data-label="Fees Status">
+          <button id="fees_${id}" onclick="toggleFees('${id}')"
+                  class="fees-toggle-btn" aria-label="Fees for ${id}: unpaid"
+                  data-paid="false" ${isAdminMode ? "" : "disabled"}>Unpaid</button>
+        </td>
+      </tr>`;
+  }
   function renderTeamLists() {
-    const teamTableA = document.getElementById("teamTableA");
-    const teamTableB = document.getElementById("teamTableB");
-
-    if (teamTableA) {
-      teamTableA.innerHTML = groupA
-        .map(
-          (t, i) => `
-          <tr>
-            <td class="rank-cell" data-label="#">${i + 1}</td>
-            <td class="team-cell" data-label="Team">${t.abbreviation}</td>
-            <td data-label="Players" style="text-align:left;padding-left:1rem;">${ratings(t)}</td>
-            <td data-label="Balls Collected" style="text-align:center;">
-              <input type="number" id="balls_${t.abbreviation}" 
-                     min="0" max="100" value="0"
-                     onchange="saveTeamData('${t.abbreviation}', 'balls', this.value)" 
-                     style="width:70px;padding:.4rem;border:2px solid var(--ring);border-radius:6px;text-align:center;font-weight:700;"
-                     ${isAdminMode ? "" : "readonly"}>
-            </td>
-            <td data-label="Fees Status" style="text-align:center;">
-              <button id="fees_${t.abbreviation}" 
-                      onclick="toggleFees('${t.abbreviation}')"
-                      class="fees-toggle-btn"
-                      data-paid="false"
-                      ${isAdminMode ? "" : "disabled"}
-                      style="padding:.5rem 1rem;border:none;border-radius:8px;font-weight:700;cursor:${isAdminMode ? "pointer" : "not-allowed"};background:#ef4444;color:#fff;min-width:80px;">
-                NO
-              </button>
-            </td>
-          </tr>
-        `,
-        )
-        .join("");
+    for (const [id, group] of [
+      ["teamTableA", groupA],
+      ["teamTableB", groupB],
+    ]) {
+      const table = document.getElementById(id);
+      if (table) table.innerHTML = group.map(teamRow).join("");
     }
 
-    if (teamTableB) {
-      teamTableB.innerHTML = groupB
-        .map(
-          (t, i) => `
-          <tr>
-            <td class="rank-cell" data-label="#">${i + 1}</td>
-            <td class="team-cell" data-label="Team">${t.abbreviation}</td>
-            <td data-label="Players" style="text-align:left;padding-left:1rem;">${ratings(t)}</td>
-            <td data-label="Balls Collected" style="text-align:center;">
-              <input type="number" id="balls_${t.abbreviation}" 
-                     min="0" max="100" value="0"
-                     onchange="saveTeamData('${t.abbreviation}', 'balls', this.value)" 
-                     style="width:70px;padding:.4rem;border:2px solid var(--ring);border-radius:6px;text-align:center;font-weight:700;"
-                     ${isAdminMode ? "" : "readonly"}>
-            </td>
-            <td data-label="Fees Status" style="text-align:center;">
-              <button id="fees_${t.abbreviation}" 
-                      onclick="toggleFees('${t.abbreviation}')"
-                      class="fees-toggle-btn"
-                      data-paid="false"
-                      ${isAdminMode ? "" : "disabled"}
-                      style="padding:.5rem 1rem;border:none;border-radius:8px;font-weight:700;cursor:${isAdminMode ? "pointer" : "not-allowed"};background:#ef4444;color:#fff;min-width:80px;">
-                NO
-              </button>
-            </td>
-          </tr>
-        `,
-        )
-        .join("");
-    }
-
-    // Load saved data from localStore
     loadTeamData();
   }
 
+  function showFees(teamAbbr, paid) {
+    const btn = document.getElementById("fees_" + teamAbbr);
+    const label = paid ? "Paid" : "Unpaid";
+    btn.dataset.paid = String(paid);
+    btn.textContent = label;
+    btn.setAttribute(
+      "aria-label",
+      "Fees for " + teamAbbr + ": " + label.toLowerCase(),
+    );
+  }
   function toggleFees(teamAbbr) {
     if (!isAdminMode) return;
 
@@ -705,9 +672,7 @@ export default function mount() {
     const isPaid = btn.dataset.paid === "true";
     const newStatus = !isPaid;
 
-    btn.dataset.paid = String(newStatus);
-    btn.textContent = newStatus ? "PAID" : "NO";
-    btn.style.background = newStatus ? "#10b981" : "#ef4444";
+    showFees(teamAbbr, newStatus);
 
     saveTeamData(teamAbbr, "fees", newStatus);
   }
@@ -722,6 +687,7 @@ export default function mount() {
       .catch((err) => {
         console.error("Error saving:", err);
         alert("❌ Failed to save data: " + err.message);
+        renderTeamLists(); // Show the saved values again.
       });
   }
 
@@ -740,14 +706,11 @@ export default function mount() {
           }
 
           if (feesBtn && teamData.fees !== undefined) {
-            const isPaid = teamData.fees === true;
-            feesBtn.dataset.paid = String(isPaid);
-            feesBtn.textContent = isPaid ? "PAID" : "NO";
-            feesBtn.style.background = isPaid ? "#10b981" : "#ef4444";
+            showFees(teamAbbr, teamData.fees === true);
           }
         });
       }
-    });
+    }).catch(console.error);
   }
 
   // Admin unlock functionality

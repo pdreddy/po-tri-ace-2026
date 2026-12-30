@@ -326,28 +326,17 @@ export default function mount() {
     renderAll();
   }
 
-  // Load from both databases
-  Promise.all([matchesRef.once("value"), playMatchesRef.once("value")])
-    .then(([snap1, snap2]) => {
-      handleSnapshot(snap1, snap2);
-      // Set up live listeners for both
-      matchesRef.on("value", (snap1) => {
-        playMatchesRef.once("value", (snap2) => {
-          handleSnapshot(snap1, snap2);
-        });
-      });
-      playMatchesRef.on("value", (snap2) => {
-        matchesRef.once("value", (snap1) => {
-          handleSnapshot(snap1, snap2);
-        });
-      });
-    })
-    .catch((err) => {
-      console.error("localStore error:", err);
-      matches = [];
-      matchesLoaded = true;
-      renderAll();
-    });
+  // Render once both tables have arrived, then on every change to either.
+  let regular, playoff;
+  const update = () => regular && playoff && handleSnapshot(regular, playoff);
+  matchesRef.on("value", (snap) => {
+    regular = snap;
+    update();
+  });
+  playMatchesRef.on("value", (snap) => {
+    playoff = snap;
+    update();
+  });
 
   document.getElementById("unlockBtn").addEventListener("click", async () => {
     const role = await store.login(document.getElementById("accessCode").value);
@@ -677,7 +666,7 @@ export default function mount() {
                 })
                 .join(", ");
               const players = l.players
-                ? `<div style="font-size:.7rem;color:#64748b;">${(l.players.team1 || []).join("/")} vs ${(l.players.team2 || []).join("/")}</div>`
+                ? `<div class="history-players">${(l.players.team1 || []).join("/")} vs ${(l.players.team2 || []).join("/")}</div>`
                 : "";
               return `<div class="history-line"><strong>${l.label}:</strong> ${l.g1}-${l.g2} (${scores})${players}</div>`;
             })
@@ -687,7 +676,7 @@ export default function mount() {
         const deleteBtn = isAdmin
           ? `<td data-label="Actions"><button class="btn-delete" data-match-id="${m.id}" onclick="deleteMatch('${m.id}', '${escapeHTML(t1?.abbreviation || m.t1)} vs ${escapeHTML(t2?.abbreviation || m.t2)}')">Delete</button></td>`
           : "";
-        return `<tr><td class="rank-cell" data-label="#">${matches.length - idx}</td><td data-label="Teams">${t1?.abbreviation || m.t1} vs ${t2?.abbreviation || m.t2}</td><td data-label="Score">${m.g1}-${m.g2}</td><td class="points-cell" data-label="Winner">${winTeam?.abbreviation || m.win}</td><td data-label="Details">${breakdown}</td><td data-label="Date">${new Date(m.ts).toLocaleString()}</td>${deleteBtn}</tr>`;
+        return `<tr><td class="rank-cell" data-label="#">${matches.length - idx}</td><td data-label="Teams">${t1?.abbreviation || m.t1} vs ${t2?.abbreviation || m.t2}</td><td data-label="Score">${m.g1}-${m.g2}</td><td class="points-cell" data-label="Winner">${winTeam?.abbreviation || m.win}</td><td data-label="Details">${breakdown}</td><td data-label="Date">${new Date(m.ts).toLocaleDateString([], { dateStyle: "medium" })}</td>${deleteBtn}</tr>`;
       })
       .join("");
   }
@@ -792,7 +781,7 @@ export default function mount() {
       .map((m) => {
         const t1 = TEAM_LOOKUP.get(m.t1)?.abbreviation || m.t1;
         const t2 = TEAM_LOOKUP.get(m.t2)?.abbreviation || m.t2;
-        const label = `${t1} vs ${t2} • ${new Date(m.ts).toLocaleString()}`;
+        const label = `${t1} vs ${t2} • ${new Date(m.ts).toLocaleDateString([], { dateStyle: "medium" })}`;
         return `<option value="${m.id}">${escapeHTML(label)}</option>`;
       })
       .join("");

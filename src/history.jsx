@@ -191,6 +191,7 @@ export default function Pagehistory() {
                 type={"password"}
                 id={"adminAccessCode"}
                 placeholder={"Enter admin password"}
+                aria-label="Admin password"
                 className={"access-input"}
               />
               <button className={"btn"} id={"adminUnlockBtn"}>

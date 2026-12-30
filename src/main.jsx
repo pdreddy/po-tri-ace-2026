@@ -1,5 +1,6 @@
 import design from "./design.css";
 import theme from "./theme.css";
+import polish from "./polish.css";
 import heading from "@fontsource/barlow-condensed/files/barlow-condensed-latin-700-normal.woff2";
 import body from "@fontsource/inter/files/inter-latin-400-normal.woff2";
 import bold from "@fontsource/inter/files/inter-latin-700-normal.woff2";
@@ -58,12 +59,14 @@ function Header() {
           <div>
             <strong>TRIACE 2026</strong>
             <div className="tagline">
-              {season === "triace2" ? "Season 02" : "Prosper Open"} · {backend}
+              {season === "triace2" ? "Season 02" : "Prosper Open"}
+              {backend === "Local" && " · Local"}
             </div>
           </div>
         </a>
         <button
           aria-label="Menu"
+          aria-controls="siteNav"
           aria-expanded={open}
           id="menuBtn"
           className="menu-btn"
@@ -86,12 +89,17 @@ function Header() {
     </header>
   );
 }
+// Password boxes outside a form unlock on Enter too.
+document.addEventListener("keydown", ({ key, target }) => {
+  if (key === "Enter" && target.type === "password" && !target.form)
+    target.parentElement.querySelector("button")?.click();
+});
 const Page = pages[current] || Pageindex;
 createRoot(document.getElementById("root")).render(
   <>
     <Header />
     <Page />
-    <style>{fonts + theme + design}</style>
+    <style>{fonts + theme + design + polish}</style>
   </>,
 );
 

@@ -1,4 +1,6 @@
-import { matchKey, scoreIndex, fixtureResult } from "./week.js";
+import {
+  matchKey, scoreIndex, fixtureResult, calendar, weekIndex,
+} from "./week.js";
 import fixtureStyles from "./fixtures.css";
 function TeamPanel({ id, side }) {
   const team = roster[id];
@@ -100,6 +102,22 @@ export default function Schedule({ group, fixtures, css }) {
         : undefined,
     [current],
   );
+  // The round being played, or the next one during a break.
+  const weeks = current ? calendar(group) : [];
+  const now = Math.max(0, weekIndex());
+  const next = weeks.slice(now).find((w) => !w.buffer);
+  const round = next?.date.split(" · ")[0];
+  const playing = next && next === weeks[now];
+  function jump() {
+    setStatus("all");
+    setMonth("all");
+    setTeam("all");
+    setTimeout(() =>
+      document
+        .getElementById("currentRound")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" }),
+    );
+  }
   function visible(date, { home, away }) {
     const { done } = fixtureResult(scores, results, date, home, away);
     return (
@@ -194,19 +212,20 @@ export default function Schedule({ group, fixtures, css }) {
               type="password"
               name="password"
               placeholder="Team password"
+              aria-label="Team password"
               style={{ padding: ".5rem", borderRadius: 8 }}
             />{" "}
-            <button className="btn">✅ Verify Password</button>
+            <button className="btn">Unlock my matches</button>
             <p>Enter your team password to mark your matches as completed</p>
           </form>
         )}
       </div>
       <div className="filter-bar">
         <Filter
-          label={current ? "📅 Due month" : "📅 Month"}
+          label={current ? "Due month" : "Month"}
           id="monthFilter"
           options={{
-            all: "All Months",
+            all: "All months",
             ...(current ? { december: "December" } : {}),
             january: "January",
             february: "February",
@@ -216,24 +235,29 @@ export default function Schedule({ group, fixtures, css }) {
           change={setMonth}
         />
         <Filter
-          label="✅ Status"
+          label="Status"
           id="statusFilter"
           options={{
-            all: "All Matches",
-            completed: "Completed Only",
-            pending: "Pending Only",
+            all: "All matches",
+            completed: "Completed only",
+            pending: "Pending only",
           }}
           value={status}
           change={setStatus}
         />
         <Filter
-          label="👥 Team"
+          label="Team"
           id="teamFilter"
-          options={{ all: "All Teams", ...teams }}
+          options={{ all: "All teams", ...teams }}
           value={team}
           change={setTeam}
         />
       </div>
+      {next && (
+        <button className="btn jump-round" onClick={jump}>
+          {playing ? "This week" : "Next up"}: {round} ↓
+        </button>
+      )}
       <div id="scheduleContent">
         {!results
           ? "Loading…"
@@ -252,8 +276,10 @@ export default function Schedule({ group, fixtures, css }) {
                       {m.weeks.filter(showWeek).map((w) => (
                         <div
                           key={w.date}
+                          id={w.date === next?.date ? "currentRound" : undefined}
                           className={
                             "sunday-card " +
+                            (w.date === next?.date ? "current-round " : "") +
                             (w.buffer
                               ? "buffer-week"
                               : w.doubleHeader

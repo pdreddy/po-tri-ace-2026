@@ -94,6 +94,8 @@ test("hosted server accepts public hosts and checks every write", async () => {
     const first = await call(api);
     assert.equal(first.text, "{}"); // Other database content stays private.
     const count = () => log.match(/READ/g).length;
+    // Startup and the first request each read once. Wait for both log lines.
+    while (count() < 2) await once(server.stdout, "data");
     const before = count();
     assert.equal((await call(api, undefined, { "if-none-match": first.headers.etag })).status, 304);
     assert.equal(count(), before);

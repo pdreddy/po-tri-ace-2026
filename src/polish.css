@@ -1,0 +1,227 @@
+#connectionStatus {
+  background: #4a2f0b;
+  color: #ffe2b0;
+  padding: 10px 16px;
+  text-align: center;
+  font-size: 14px;
+}
+main.container {
+  max-width: 1200px;
+}
+main :is(input, select, .btn, .fees-toggle-btn) {
+  min-height: 42px;
+}
+
+/* Score entry */
+main .entry-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+main .entry-tabs button {
+  min-height: 44px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--soft);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+main .entry-tabs button[aria-pressed="true"] {
+  background: var(--lime);
+  color: #07131f;
+}
+main .access-title {
+  font-size: 22px;
+  text-transform: none;
+}
+main .access-hint strong {
+  color: var(--text);
+}
+main .btn-clear {
+  background: var(--raised);
+  color: var(--text);
+  border: 1px solid var(--line);
+}
+
+/* Schedule */
+main .jump-round {
+  display: block;
+  margin: 0 auto 20px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--raised);
+  color: var(--text);
+  font-weight: 700;
+  font-size: 14px;
+  padding: 10px 22px;
+  cursor: pointer;
+}
+main .current-round {
+  scroll-margin-top: 90px;
+  border-color: var(--lime) !important;
+}
+main.team-schedule .match-status .status-label {
+  font-size: 12px;
+}
+
+/* History */
+main .history-toggle {
+  color: var(--sky);
+  min-height: 36px;
+}
+main .history-players {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* Teams */
+main .roster-cell {
+  text-align: left !important;
+  padding-left: 1rem;
+}
+main .roster-line {
+  display: grid;
+  grid-template-columns: 62px 1fr;
+  align-items: baseline;
+}
+main .roster-line span {
+  grid-column: 2;
+}
+main .balls-input {
+  width: 70px;
+  text-align: center;
+  font-weight: 700;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+main .balls-input:read-only {
+  background: transparent;
+  border-color: transparent;
+  color: var(--text);
+}
+main .fees-toggle-btn {
+  min-width: 80px;
+  padding: 6px 14px;
+  border: 1px solid #a45252;
+  border-radius: 20px;
+  background: #3a1d26;
+  color: #ffc4c4;
+  font-weight: 700;
+  cursor: pointer;
+  opacity: 1;
+}
+main .fees-toggle-btn[data-paid="true"] {
+  background: #0f3a30;
+  border-color: #2b8a6c;
+  color: #9ff0d0;
+}
+main .fees-toggle-btn:disabled {
+  min-height: 0;
+  cursor: default;
+}
+
+/* Rules */
+main .section-title span {
+  background: none !important;
+  -webkit-text-fill-color: currentColor !important;
+  text-shadow: none !important;
+  animation: none !important;
+}
+main .alert-box,
+main .alert-box strong {
+  color: #ffc4c4 !important;
+}
+main .section-title {
+  color: var(--lime) !important;
+  text-shadow: none !important;
+}
+
+@media (max-width: 760px) {
+  /* Smaller text makes iPhones zoom in when a field is tapped. */
+  main :is(input, select, textarea) {
+    font-size: 16px !important;
+  }
+  main tbody:is([id^="standingsBody"], [id^="teamTable"]) tr td::before {
+    font-size: 11px;
+  }
+  main .filter-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  main .filter-bar .filter-group {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    min-width: 0;
+  }
+  main .filter-bar .filter-group:last-child {
+    grid-column: 1/-1;
+  }
+  main .filter-bar select {
+    width: 100%;
+  }
+  main #historyBody tr {
+    margin: 0;
+    background: transparent;
+    border-width: 0 0 1px;
+    border-radius: 0;
+    box-shadow: none;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 2px 12px;
+    padding: 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  main #historyBody td {
+    background: transparent;
+    display: block;
+    width: auto;
+    padding: 0;
+    border: 0;
+    text-align: left;
+  }
+  main #historyBody td::before {
+    display: none;
+  }
+  main #historyBody td[data-label="Teams"] {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  main #historyBody td[data-label="Score"] {
+    font-size: 17px;
+    font-weight: 700;
+  }
+  main #historyBody td[data-label="Winner"] {
+    grid-column: 2;
+  }
+  main #historyBody td[data-label="Winner"]::after {
+    content: " won";
+  }
+  main #historyBody td[data-label="Date"] {
+    grid-row: 2;
+    grid-column: 3;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  main #historyBody td:is([data-label="Details"], [data-label="Actions"], [colspan]) {
+    grid-column: 1/-1;
+  }
+}
+.brand img {
+  object-fit: contain;
+  background: white;
+}
+@media (max-width: 520px) {
+  main .jump-round {
+    width: 100%;
+  }
+}

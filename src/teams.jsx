@@ -212,6 +212,7 @@ export default function Pageteams() {
                 type={"password"}
                 id={"adminAccessCode"}
                 placeholder={"Admin password to edit"}
+                aria-label="Admin password"
                 className={"access-input"}
                 style={{ minWidth: "200px" }}
               />

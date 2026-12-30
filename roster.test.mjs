@@ -101,7 +101,7 @@ D1: Raja/Dinesh (B2) vs Rajib/Bernard(B1): 4-1,4-2
 D2: Vivek/Dinesh (B2) vs Volkan/Bernard (B1): 4-1,4-2`;
   await p.goto(base + "/scoring.html");
   await p.fill("#passwordInput", "B2#");
-  await p.click("#unlockBtn");
+  await p.press("#passwordInput", "Enter");
   for (const invalid of [
     report.replace("won 3-0", "won 2-1"),
     report.replace("Round 1", "Round 2"),
@@ -171,8 +171,23 @@ D2: Vivek/Dinesh (B2) vs Volkan/Bernard (B1): 4-1,4-2`;
   assert.match(await p.innerText(".draw-B"), /Holiday break/);
   await p.click(".week-nav button:nth-child(2)");
   assert.match(await p.innerText(".week-bar"), /Jan 11 to Jan 17/);
+  // A lost connection shows one banner that clears after a good refresh.
+  await p.route("**/api/triace2", (r) =>
+    r.fulfill({ status: 502, body: "Firebase request failed" }),
+  );
+  await p.waitForSelector("#connectionStatus");
+  assert.equal(await p.locator("#connectionStatus").count(), 1);
+  assert.match(await p.innerText(".draw-B"), /B2 won 3–0/);
+  await p.unroute("**/api/triace2");
+  await p.waitForSelector("#connectionStatus", { state: "detached" });
   await p.goto(base + "/schedule-b.html");
   await p.waitForSelector(".match-status .completed");
+  assert.match(await p.innerText(".jump-round"), /This week: Round 5/);
+  await p.click(".jump-round");
+  await p.waitForFunction(() => {
+    const top = document.querySelector("#currentRound").getBoundingClientRect().top;
+    return top >= 0 && top < 200;
+  });
   await p.selectOption("#statusFilter", "completed");
   assert.equal(await p.locator(".match-item").count(), 1);
   await p.goto(base + "/scoring.html");

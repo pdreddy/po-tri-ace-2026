@@ -300,12 +300,7 @@ export default function mount() {
     matchesLoaded = true;
     renderAll();
   }
-  matchesRef.on("value", handleSnapshot, (err) => {
-    console.error("localStore error", err);
-    matches = [];
-    matchesLoaded = true;
-    renderAll();
-  });
+  matchesRef.on("value", handleSnapshot);
 
   document.getElementById("unlockBtn").addEventListener("click", async () => {
     const role = await store.login(document.getElementById("accessCode").value);
@@ -590,14 +585,14 @@ export default function mount() {
                 })
                 .join(", ");
               const players = l.players
-                ? `<div style="font-size:.7rem;color:#64748b;">${(l.players.team1 || []).join("/")} vs ${(l.players.team2 || []).join("/")}</div>`
+                ? `<div class="history-players">${(l.players.team1 || []).join("/")} vs ${(l.players.team2 || []).join("/")}</div>`
                 : "";
               return `<div class="history-line"><strong>${l.label}:</strong> ${l.g1}-${l.g2} (${scores})${players}</div>`;
             })
             .join("");
           breakdown = `<div class="history-breakdown-wrapper"><button type="button" class="history-toggle" aria-expanded="false">Details</button><div class="history-breakdown">${parts}</div></div>`;
         }
-        return `<tr><td class="rank-cell" data-label="#">${matches.length - idx}</td><td data-label="Teams">${t1?.abbreviation || m.t1} vs ${t2?.abbreviation || m.t2}</td><td data-label="Score">${m.g1}-${m.g2}</td><td class="points-cell" data-label="Winner">${winTeam?.abbreviation || m.win}</td><td data-label="Details">${breakdown}</td><td data-label="Date">${new Date(m.ts).toLocaleString()}</td></tr>`;
+        return `<tr><td class="rank-cell" data-label="#">${matches.length - idx}</td><td data-label="Teams">${t1?.abbreviation || m.t1} vs ${t2?.abbreviation || m.t2}</td><td data-label="Score">${m.g1}-${m.g2}</td><td class="points-cell" data-label="Winner">${winTeam?.abbreviation || m.win}</td><td data-label="Details">${breakdown}</td><td data-label="Date">${new Date(m.ts).toLocaleDateString([], { dateStyle: "medium" })}</td></tr>`;
       })
       .join("");
   }

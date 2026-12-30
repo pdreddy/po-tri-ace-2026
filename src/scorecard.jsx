@@ -27,6 +27,7 @@ function LegacyCard() {
                 id={"passwordInput"}
                 className={"password-input"}
                 placeholder={"Enter team password"}
+                aria-label="Team password"
               />
               <button className={"unlock-btn"} id={"unlockBtn"}>
                 {"Unlock Scoring"}

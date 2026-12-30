@@ -37,9 +37,29 @@ export function logout() {
 }
 const listeners = new Map();
 let revision = 0;
+// One banner replaces repeated pop-ups. It clears when the next refresh works.
+function showStatus(message) {
+  let banner = document.getElementById("connectionStatus");
+  if (!message) return banner?.remove();
+  if (!banner) {
+    banner = document.createElement("div");
+    banner.id = "connectionStatus";
+    banner.setAttribute("role", "status");
+    document.body.prepend(banner);
+  }
+  const text = "Scores may be out of date. Retrying… " + message;
+  if (banner.textContent !== text) banner.textContent = text;
+}
 async function refresh(options) {
   const id = ++revision;
-  const data = await request(options);
+  let data;
+  try {
+    data = await request(options);
+  } catch (e) {
+    if (!options) showStatus(e.message);
+    throw e;
+  }
+  showStatus();
   if (id < revision) return;
   for (const [key, notify] of listeners) notify(data[key]);
 }
@@ -61,7 +81,7 @@ export function ref(key) {
       callback?.(snap);
       return snap;
     },
-    on(event, callback, fail = (err) => alert(err.message)) {
+    on(event, callback) {
       let previous;
       listeners.set(key, (value) => {
         const next = JSON.stringify(value ?? null);
@@ -70,11 +90,14 @@ export function ref(key) {
           callback({ val: () => value });
         }
       });
-      refresh().catch(fail);
+      refresh().catch(console.error);
       return () => listeners.delete(key);
     },
   };
 }
+document.addEventListener("visibilitychange", () => {
+  if (listeners.size && !document.hidden) refresh().catch(console.error);
+});
 setInterval(() => {
   if (listeners.size && !document.hidden) refresh().catch(console.error);
 }, backend === "Firebase" ? 30000 : 2500);

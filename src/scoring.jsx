@@ -17,17 +17,19 @@ export default function Pagescoring() {
       <style>{css}</style>
 
       <main className={"score-container"}>
+        <div className="page-title">
+          <small>Submit a result</small>
+          <h1>Score entry</h1>
+        </div>
         {isTriace2 && (
-          <div className="action-btns" style={{ marginBottom: 18 }}>
+          <div className="entry-tabs">
             <button
-              className={bulk ? "btn-clear" : "btn-save"}
               aria-pressed={!bulk}
               onClick={() => setBulk(false)}
             >
-              Single Entry
+              Single match
             </button>
             <button
-              className={bulk ? "btn-save" : "btn-clear"}
               aria-pressed={bulk}
               onClick={() => {
                 if (!bulk) document.getElementById("lockBtn").click();
@@ -43,7 +45,7 @@ export default function Pagescoring() {
           <div id={"accessSection"}>
             <div className={"access-box"}>
               <div className={"access-title"}>
-                <span>{"Score entry"}</span>
+                <span>{"Unlock with your team password"}</span>
               </div>
               <div className={"access-form"}>
                 <input
@@ -51,6 +53,7 @@ export default function Pagescoring() {
                   id={"passwordInput"}
                   className={"password-input"}
                   placeholder={"Enter team password"}
+                  aria-label="Team password"
                 />
                 <button className={"unlock-btn"} id={"unlockBtn"}>
                   {"Unlock Scoring"}
