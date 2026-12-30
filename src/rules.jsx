@@ -1,11 +1,7 @@
 import React from "react";
 import css from "./rules.css";
+import { Icon, Tiers } from "./Bracket";
 
-const Icon = ({ children }) => (
-  <span className="icon" aria-hidden="true">
-    {children}
-  </span>
-);
 const Section = ({ id, icon, title, lead, children }) => (
   <section id={id} className="rule-section">
     <h2>
@@ -36,73 +32,6 @@ function Courts({ list }) {
     </ol>
   );
 }
-const nth = ["", "1st", "2nd", "3rd", "4th", "5th", "6th"];
-// A finishing position, such as 2nd in Group A.
-const Seat = ({ group, place, bye }) => (
-  <span className={bye ? "seat bye" : "seat"}>
-    <i className={"group-" + group}>{group}</i> {nth[place]}
-  </span>
-);
-const Game = ({ name, children }) => (
-  <div className="game">
-    <small>{name}</small>
-    {children}
-  </div>
-);
-const Winner = ({ children }) => (
-  <span className="seat winner">Winner {children}</span>
-);
-// first is the best group position in the tier: 1 for GOAT, 4 for Rising Aces.
-function Bracket({ icon, name, places, first, tone }) {
-  return (
-    <article className={"tier " + tone}>
-      <header>
-        <h3>
-          <Icon>{icon}</Icon> {name}
-        </h3>
-        <p>{places} from each group</p>
-      </header>
-      <div className="bracket">
-        <h4>First round</h4>
-        <h4>Semifinals</h4>
-        <h4>Final</h4>
-        <div className="stage first-round">
-          <Game name="Match 1">
-            <Seat group="A" place={first + 2} />
-            <Seat group="B" place={first + 1} />
-          </Game>
-          <Game name="Match 2">
-            <Seat group="A" place={first + 1} />
-            <Seat group="B" place={first + 2} />
-          </Game>
-        </div>
-        <div className="stage semis">
-          <Game name="Semi 1">
-            <Seat group="A" place={first} bye />
-            <Winner>M1</Winner>
-          </Game>
-          <Game name="Semi 2">
-            <Seat group="B" place={first} bye />
-            <Winner>M2</Winner>
-          </Game>
-        </div>
-        <div className="stage final">
-          <div className="game">
-            <span className="trophy" aria-hidden="true">
-              🏆
-            </span>
-            <Winner>S1</Winner>
-            <Winner>S2</Winner>
-          </div>
-        </div>
-      </div>
-      <p className="note">
-        <Icon>⭐</Icon> {nth[first]} in each group skips the first round.
-      </p>
-    </article>
-  );
-}
-
 export default function Pagerules() {
   React.useEffect(() => {
     document.title = "TriAce 2026 – Tournament Rules";
@@ -268,20 +197,10 @@ export default function Pagerules() {
         title="Playoff brackets"
         lead="The top six teams in each group qualify, split into two tiers. Seats show where a team finished in Group A or Group B."
       >
-        <Bracket
-          icon="🐐"
-          name="GOAT"
-          places="1st, 2nd and 3rd"
-          first={1}
-          tone="goat"
-        />
-        <Bracket
-          icon="🚀"
-          name="Rising Aces"
-          places="4th, 5th and 6th"
-          first={4}
-          tone="aces"
-        />
+        <Tiers />
+        <p className="note">
+          <a href="playoffs.html">See the teams in each bracket now</a>
+        </p>
       </Section>
 
       <Section

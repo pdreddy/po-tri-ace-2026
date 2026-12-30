@@ -316,6 +316,29 @@ D2: Karthik/Dinesh vs Sankara/Anand: 0-4,4-1,1-0(10-5)`;
     },
   });
   assert.equal(stale.status(), 422);
+  // Playoffs use the same order as Standings.
+  await p.goto(base + "/playoffs.html");
+  await p.waitForSelector(".qualifiers li");
+  assert.match(await p.innerText("#seedStatus"), /Projected/);
+  const order = async (selector) =>
+    (await p.locator(selector).allInnerTexts()).map((t) => t.trim().slice(0, 2));
+  const seeded = await order(".qualifiers li b");
+  assert.equal(seeded.length, 12);
+  assert.equal(
+    (await p.locator(".tier.goat .semis .bye i").first().innerText()).trim(),
+    seeded[0],
+  );
+  assert.equal(await p.locator("#siteNav a").count(), 9);
+  assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 390);
+  await p.goto(base + "/standings.html");
+  await p.waitForSelector("#standingsBodyB .team-cell");
+  assert.deepEqual(
+    [
+      ...(await order("#standingsBodyA .team-cell")).slice(0, 6),
+      ...(await order("#standingsBodyB .team-cell")).slice(0, 6),
+    ],
+    seeded,
+  );
   // Four saved results: B2 has played once, with Vivek in singles.
   await p.goto(base + "/standings.html#singles-days");
   const b2 = p.locator('[data-team="B2"]');

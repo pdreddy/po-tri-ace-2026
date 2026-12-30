@@ -16,6 +16,7 @@ const fonts = [
   .join("");
 import Pagehistory from "./history.jsx";
 import Pageindex from "./index.jsx";
+import Pageplayoffs from "./playoffs.jsx";
 import Pagerules from "./rules.jsx";
 import Pagescheduleb from "./schedule-b.jsx";
 import Pageschedule from "./schedule.jsx";
@@ -26,6 +27,7 @@ import Pageteams from "./teams.jsx";
 const pages = {
   "history.html": Pagehistory,
   "index.html": Pageindex,
+  "playoffs.html": Pageplayoffs,
   "rules.html": Pagerules,
   "schedule-b.html": Pagescheduleb,
   "schedule.html": Pageschedule,
@@ -45,6 +47,7 @@ const links = {
   schedule: "Schedule A",
   "schedule-b": "Schedule B",
   standings: "Standings",
+  ...(season === "triace2" && { playoffs: "Playoffs" }),
   scoring: "Score Entry",
   history: "History",
   teams: "Teams",

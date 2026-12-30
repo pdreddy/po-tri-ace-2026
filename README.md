@@ -136,6 +136,13 @@ scores. The minimum is 30% of the scheduled match days, rounded down. The page
 warns when a team has no spare matches left or can no longer reach it. It does
 not remove a team from the standings.
 
+### Playoffs
+
+The Playoffs page fills the GOAT and Rising Aces brackets from the saved
+round-robin results, using the same ranking as Standings. It is marked
+Projected until every round-robin score is saved. A team that cannot reach the
+singles minimum is skipped. Playoff results cannot be entered yet.
+
 ## Netlify
 
 netlify.toml holds the build settings. Pages are static and one function serves

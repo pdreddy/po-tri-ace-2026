@@ -324,6 +324,72 @@
   justify-content: center;
 }
 
+.rules .seat i {
+  min-width: 26px;
+}
+.playoffs .seat i {
+  width: auto;
+  padding: 0 6px;
+}
+.rules .seat em {
+  font-style: normal;
+  color: var(--soft);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* Playoffs page */
+.playoffs .qualifier-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+.playoffs .qualifiers {
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--soft);
+}
+.playoffs .singles-group {
+  font: 700 24px var(--display);
+  color: var(--groupA);
+}
+.playoffs .singles-group.B {
+  color: var(--groupB);
+}
+.playoffs .qualifiers ol {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+.playoffs .qualifiers li {
+  display: grid;
+  grid-template-columns: 24px 32px 32px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 8px;
+  padding: 10px 0;
+  font-size: 15px;
+}
+.playoffs .qualifiers li + li {
+  border-top: 1px solid var(--line);
+}
+.playoffs .qualifiers li b {
+  color: var(--text);
+}
+.playoffs .qualifiers li small {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.playoffs .skipped {
+  margin-top: 10px;
+  color: #ffc4c4;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
 /* Season path */
 .rules .path {
   list-style: none;

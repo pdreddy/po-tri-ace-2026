@@ -1,3 +1,5 @@
+import { playoffSeeds } from "./src/seeds.js";
+import { names } from "./src/playerValidation.js";
 import { singlesDays } from "./src/singles.js";
 import { countedGames } from "./src/games.js";
 import { parseReport } from "./src/scoreReport.js";
@@ -148,4 +150,47 @@ test("singles days show who still needs to play", () => {
   assert.equal(a1([y, d, s, y, d, s]).status, "done");
   // The older two-singles format still counts one day each.
   assert.deepEqual(a1([[y, d], [y, y]]).days, { [y]: 2, [d]: 1, [s]: 0 });
+});
+
+test("playoff seeds follow the standings and the singles minimum", () => {
+  // The lower-numbered team always wins. Singles rotate unless told otherwise.
+  const season = (groups, singlesFor = (id, n) => names(id)[n % 3]) => {
+    const played = {}, records = {};
+    for (const group of groups)
+      for (const { home, away } of Object.values(seasonSchedule(group))
+        .flatMap((m) => m.weeks)
+        .flatMap((w) => w.matches || [])) {
+        const turn = (id) => (played[id] = (played[id] ?? -1) + 1);
+        const one = home < away ? 1 : 2;
+        const court = (type, players) => ({
+          type, winnerTeamNum: one, g1: 0, g2: 0, players,
+          sets: [{ team1: one === 1 ? 8 : 0, team2: one === 1 ? 0 : 8 }],
+        });
+        records[home + away] = {
+          t1: "Team " + home, t2: "Team " + away, g1: 0, g2: 0,
+          lines: [
+            court("doubles"), court("doubles"),
+            court("singles", {
+              team1: [singlesFor(home, turn(home))],
+              team2: [singlesFor(away, turn(away))],
+            }),
+          ],
+        };
+      }
+    return records;
+  };
+  const ids = (group, list) => list.map((n) => group + n);
+  assert.deepEqual(playoffSeeds({}).A, { teams: [], skipped: [], complete: false });
+
+  const one = playoffSeeds(season(["A"]));
+  assert.deepEqual(one.A.teams, ids("A", [1, 2, 3, 4, 5, 6]));
+  assert.equal(one.A.complete, true);
+  assert.deepEqual(one.B.teams, []);
+
+  // B2 and B8 never rotate. B2 loses its place. B8 never had one.
+  const both = playoffSeeds(
+    season(["A", "B"], (id, n) => names(id)[["B2", "B8"].includes(id) ? 0 : n % 3]),
+  );
+  assert.deepEqual(both.B.teams, ids("B", [1, 3, 4, 5, 6, 7]));
+  assert.deepEqual(both.B.skipped, ["B2"]);
 });

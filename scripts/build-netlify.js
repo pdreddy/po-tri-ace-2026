@@ -4,7 +4,7 @@ import { build } from "esbuild";
 import { firebasePath } from "../firebase.js";
 import { pageHtml } from "../page.js";
 const pages = [
-  "index", "rules", "schedule", "schedule-b", "standings",
+  "index", "rules", "schedule", "schedule-b", "standings", "playoffs",
   "scoring", "scorecard", "history", "teams",
 ];
 rmSync("dist", { recursive: true, force: true });
