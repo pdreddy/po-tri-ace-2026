@@ -22,7 +22,7 @@ const pages = {
 };
 import React from "react";
 import { createRoot } from "react-dom/client";
-import { season } from "./store";
+import { season, backend } from "./store";
 const current = location.pathname.slice(1) || "index.html";
 const links = {
   index: "🏠 Home",
@@ -45,7 +45,7 @@ function Header() {
           <div>
             <strong>TRIACE 2026</strong>
             <div className="tagline">
-              18 Teams · 2 Groups · Local season {season}
+              18 Teams · 2 Groups · {backend} season {season}
             </div>
           </div>
         </div>

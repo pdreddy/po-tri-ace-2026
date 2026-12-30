@@ -398,8 +398,8 @@ export default function mount(stage) {
       .set(data)
       .then(() => {
         lastKey = group + "/" + ref.key;
-        localStorage.setItem(store.season + ":lastKey", lastKey);
-        localStorage.setItem(store.season + ":lastData", JSON.stringify(data));
+        localStorage.setItem(store.storageKey + ":lastKey", lastKey);
+        localStorage.setItem(store.storageKey + ":lastData", JSON.stringify(data));
 
         alert("✅ Match saved!");
         scoreText.value = "";
@@ -418,8 +418,8 @@ export default function mount(stage) {
   });
 
   function loadLast() {
-    lastKey = localStorage.getItem(store.season + ":lastKey");
-    const last = localStorage.getItem(store.season + ":lastData");
+    lastKey = localStorage.getItem(store.storageKey + ":lastKey");
+    const last = localStorage.getItem(store.storageKey + ":lastData");
 
     // Only show delete option for admins
     if (admin && lastKey && last) {
@@ -449,8 +449,8 @@ export default function mount(stage) {
       .remove()
       .then(() => {
         alert("✅ Match deleted successfully");
-        localStorage.removeItem(store.season + ":lastKey");
-        localStorage.removeItem(store.season + ":lastData");
+        localStorage.removeItem(store.storageKey + ":lastKey");
+        localStorage.removeItem(store.storageKey + ":lastData");
         lastKey = null;
         document.getElementById("deleteCard").style.display = "none";
       })

@@ -1,5 +1,8 @@
 export const season = document.body.dataset.season;
-const endpoint = "/api/" + season;
+export const backend = document.body.dataset.backend;
+export const storageKey =
+  backend === "Firebase" ? "firebase-" + season : season;
+const endpoint = "/api/" + storageKey;
 async function request(options) {
   const res = await fetch(endpoint, options);
   if (!res.ok)

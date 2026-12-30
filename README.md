@@ -11,7 +11,7 @@ Open http://127.0.0.1:5173 and stop with Ctrl+C. Set PORT=5174 before the comman
 
 ## Season workflow
 
-The first run creates data/2026.sqlite with empty results, schedule completion flags and team payments. No cloud service, account or .env file is needed. The old database is never contacted. To practice separately run
+The first run creates data/2026.sqlite with empty results, schedule completion flags and team payments. No cloud service, account or .env file is needed. The default local command does not contact Firebase. To practice separately run
 
     SEASON=practice node server.js
 
@@ -40,7 +40,31 @@ and a temporary SQLite season. They never access Firebase or the active season.
 
 ## TriAce 2
 
-On macOS or Linux run `npm run triace2` to use data/triace2.sqlite.
+On macOS or Linux run `npm run triace2:local` to use data/triace2.sqlite.
 Team slots A1–A9 and B1–B9 start with pending rosters. The CSV is a
 collection template. Populate src/triace2.json with team IDs mapped to
 arrays of player names, then rebuild. The previous season stays separate.
+
+### Shared Firebase season
+
+Use Node 24, run `npm ci` and then `npm run triace2`. Open the printed URL.
+This command signs in anonymously to project koc2-20fb8 and reads only
+`/triace2`. On an empty season it conditionally creates metadata and verifies
+it before starting. It never imports SQLite records. Scores, playoffs, schedules
+and fees use regular, playoff, Schedule, ScheduleB and TeamData under that path.
+Rosters still come from src/triace2.json. Stop the server with Ctrl+C.
+Anonymous Auth and rules permitting the required operations are necessary.
+The original team codes are UI controls only. Anyone allowed by Firebase rules
+can write directly. Keep the app on localhost and use trusted devices.
+Do not open database-wide permissions. Check Firebase Console for path-specific
+rules if access fails. The app will not silently switch to SQLite.
+
+Edit the **path** field in firebase.config.json to select a different top-level
+node. Use a single name like triace2 without slashes. Restart the server.
+Keep databaseURL and apiKey unchanged when using the same Firebase project.
+Only use a Firebase web API key here, never a service account key.
+The path selects the data location. The tournament format and team file stay the same.
+
+To initialize manually, in Firebase Console open Realtime Database → Data.
+Under the root add triace2 with a nested metadata object containing season
+set to the string triace2. Skip this step if the path already exists.
