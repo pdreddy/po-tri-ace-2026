@@ -5,3 +5,5 @@ public/app.js
 dist/
 build/
 .netlify/
+.env*
+*firebase-adminsdk*.json

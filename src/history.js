@@ -49,7 +49,7 @@ export default function mount() {
   let matches = [],
     matchesLoaded = false,
     currentTeam = null,
-    isAdmin = false;
+    isAdmin = store.role==="ADMIN";
   const standingsBodyA = document.getElementById("standingsBodyA");
   const standingsBodyB = document.getElementById("standingsBodyB");
   const historyBody = document.getElementById("historyBody");

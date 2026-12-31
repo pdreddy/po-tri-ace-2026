@@ -104,17 +104,17 @@ export function createApi({ auth, bulkPassword, season, endpoint, store }) {
       }
     }, "playoff");
   }
-  async function post({ ip, headers, input }) {
+  async function post({ ip, headers, input, identity }) {
     if (
       season === "triace2" &&
       (input.action === "playoff" ||
         (!input.action && /^playoff\/[\w-]+$/.test(input.key)))
     )
-      return postPlayoff(auth.session(headers.cookie), input);
+      return postPlayoff((auth ? auth.session(headers.cookie) : identity), input);
     const adminAction =
       season === "triace2" && ["bulk", "edit"].includes(input.action);
     if (adminAction) {
-      const allowed = auth.attempt(
+      const allowed = !auth ? identity === "ADMIN" : auth.attempt(
         ip,
         () => bulkPassword.length >= 8 && input.password === bulkPassword,
       );
@@ -132,7 +132,7 @@ export function createApi({ auth, bulkPassword, season, endpoint, store }) {
         ))
     )
       throw Error("Rejected record");
-    const role = auth.session(headers.cookie);
+    const role = (auth ? auth.session(headers.cookie) : identity);
     if (!adminAction) value = authorize(role, key, value);
     if (
       !adminAction &&
@@ -171,7 +171,7 @@ export function createApi({ auth, bulkPassword, season, endpoint, store }) {
   }
 
   // origin is the site's own origin. text() reads the request body.
-  return async function handle({ method, path, headers, ip, origin, text }) {
+  return async function handle({ method, path, headers, ip, origin, text, identity }) {
     try {
       let input;
       if (method === "POST") {
@@ -184,6 +184,7 @@ export function createApi({ auth, bulkPassword, season, endpoint, store }) {
         if (body.length > 100000) throw Error("Request too large");
         input = JSON.parse(body);
       } else if (method !== "GET") throw Error("Rejected method");
+      if(!auth && path!==endpoint)return reply(403,"Use email sign-in.")
       if (path === "/api/login" && input) {
         const role = auth.attempt(ip, () => auth.roleFor(input.code));
         if (!role) return reply(403, "Invalid password");
@@ -194,7 +195,7 @@ export function createApi({ auth, bulkPassword, season, endpoint, store }) {
       if (path === "/api/logout" && input)
         return reply(200, "{}", { "Set-Cookie": auth.clear() });
       if (path !== endpoint) throw Error("Unknown path");
-      let data = input && (await post({ ip, headers, input }));
+      let data = input && (await post({ ip, headers, input, identity }));
       if (data?.reply) return data.reply;
       data ??= await store.read();
       return tagged(

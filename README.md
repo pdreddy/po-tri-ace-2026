@@ -153,6 +153,12 @@ round first.
 
 ## Netlify
 
+For passwordless login and mobile installation use [the Netlify setup guide](NETLIFY.md).
+Set TRIACE_AUTH_MODE=email for both builds and functions. The code-based
+instructions below remain available for existing deployments.
+
+### Legacy access codes
+
 netlify.toml holds the build settings. Pages are static and one function serves
 /api with the live Firebase /triace2 season. Anyone with the link can view scores,
 schedules, fees and balls. Writing needs a code.

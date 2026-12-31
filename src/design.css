@@ -627,3 +627,14 @@ main :is(input, select, textarea, button) {
     white-space: nowrap;
   }
 }
+.web-login, .web-login form {
+  display:flex; flex-wrap:wrap; align-items:center; gap:12px; justify-content:flex-end;
+}
+.web-login { width:min(94%,1200px); margin:16px auto; }
+.web-login input,.web-login button {
+  font:inherit; border-radius:10px; padding:11px 16px; max-width:100%;
+  color:#eff7ff; background:#10283c; border:1px solid #335775;
+}
+.web-login button { background:#dcf54c; color:#071b2c; font-weight:700; cursor:pointer; }
+.web-login a {color:#65d8ed}
+body[data-hosted="true"] :is(#adminLockControls,#adminUnlockControls,#adminAccessCard,#lockBtn,.admin-controls,#scoring) {display:none!important}

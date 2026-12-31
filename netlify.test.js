@@ -44,6 +44,7 @@ const call = (path, body, headers = {}) =>
   );
 
 test("Netlify function reports missing setup, then signs in and saves", async () => {
+  process.env.TRIACE_AUTH_MODE="codes";
   const api = "/api/firebase-triace2";
   const missing = await call(api);
   assert.equal(missing.status, 503);
@@ -80,3 +81,17 @@ test("Netlify function reports missing setup, then signs in and saves", async ()
     403,
   );
 });
+
+test("email mode trusts only verified roles and ignores legacy codes",async()=>{
+ const {verifyEmail}=await import("./netlify/identity.js")
+ const {createApi}=await import("./api.js")
+ const identify=verifyEmail({"admin@example.org":"ADMIN","a1@example.org":"A1"},async token=>({
+ email:token.split(":")[0]+"@example.org",email_verified:!token.includes("unverified"),
+ firebase:{sign_in_provider:token.includes("google")?"google.com":"password"}
+ }))
+ const post=createApi({season:"triace2",endpoint:"/api/firebase-triace2",auth:null,store:{}})
+ for(const [token,status] of [["Bearer admin:google",200],["Bearer admin",200],["Bearer admin:unverified",403],["Bearer stranger",403],["Bearer a1",403],["",403]]){
+ const result=await post({method:"POST",identity:await identify(token),path:"/api/firebase-triace2",headers:{origin:site,"content-type":"application/json"},origin:site,text:async()=>JSON.stringify({action:"bulk",identity:"ADMIN",password:"ADMIN#2026"})})
+ assert.equal(result.status,status)
+ }
+})

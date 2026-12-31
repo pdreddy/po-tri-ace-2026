@@ -1,9 +1,9 @@
 import React, { useState } from "react";
 import { previewBatch, scoreText, editOptions } from "./bulk";
-import { storageKey, ref, backend } from "./store";
+import { hosted,apiFetch,storageKey, ref, backend } from "./store";
 
 async function submit(password, text, id, original) {
-  const response = await fetch("/api/" + storageKey, {
+  const response = await apiFetch("/api/" + storageKey, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -87,7 +87,7 @@ export default function BulkEntry() {
   return (
     <section className="section-box bulk">
       <h2>Bulk Entry · {backend} / triace2</h2>
-      {!existing ? (
+      {!existing && hosted ? <button className="btn-save" disabled={busy} onClick={run}>Load saved scores and start bulk entry</button> : !existing ? (
         <>
           <p>
             Use the server admin password. When running locally it is printed in

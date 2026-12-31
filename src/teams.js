@@ -611,7 +611,7 @@ export default function mount() {
   });
 
   // "ADMIN" edits every team. A captain edits only their own.
-  let editor = null;
+  let editor = store.role;
   const canEdit = (id) => editor === "ADMIN" || editor === id;
 
   function ratings(team) {

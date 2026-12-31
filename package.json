@@ -11,13 +11,15 @@
     "triace2:local": "SEASON=triace2 npm start",
     "build:netlify": "npm run build && node scripts/build-netlify.js",
     "codes": "node scripts/access-codes.js",
-    "deploy": "bash scripts/deploy-cloud-run.sh"
+    "deploy": "bash scripts/deploy-cloud-run.sh",
+    "test:hosted": "TRIACE_AUTH_MODE=email npm run build:netlify && node web.test.mjs"
   },
   "dependencies": {
     "@fontsource/barlow-condensed": "^6.0.1",
     "@fontsource/inter": "^6.0.1",
     "esbuild": "^0.25.0",
     "firebase": "^13.5.1",
+    "firebase-admin": "^13.10.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },

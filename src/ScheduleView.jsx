@@ -48,7 +48,7 @@ function RoundHeading({ date }) {
 import { seasonSchedule } from "./seasonSchedule";
 import roster from "./triace2.json";
 import React, { useState, useEffect } from "react";
-import { season, ref, login as signIn, logout } from "./store";
+import { role,season, ref, login as signIn, logout } from "./store";
 function Filter({ label, id, options, value, change }) {
   return (
     <div className="filter-group">
@@ -78,7 +78,7 @@ export default function Schedule({ group, fixtures, css }) {
   const [status, setStatus] = useState("all"),
     [month, setMonth] = useState("all"),
     [team, setTeam] = useState("all");
-  const [account, login] = useState(null),
+  const [account, login] = useState(role),
     [results, update] = useState(null);
   useEffect(() => {
     document.title = "TriAce 2026 – Match Schedule " + group;

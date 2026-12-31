@@ -1,3 +1,4 @@
+import {hosted,role} from "./store";
 import BulkEntry from "./BulkEntry";
 import PlayerPicker from "./PlayerPicker";
 import { isTriace2 } from "./roster";
@@ -6,11 +7,11 @@ import css from "./scoring.css";
 import mount from "./scoring.js";
 export default function Pagescoring() {
   const [bulk, setBulk] = React.useState(
-    isTriace2 && new URLSearchParams(location.search).has("edit"),
+    isTriace2 && (!hosted||role==="ADMIN") && new URLSearchParams(location.search).has("edit"),
   );
   React.useLayoutEffect(() => {
     document.title = "TriAce 2026 – Score Entry";
-    mount();
+    mount(); if(hosted) document.getElementById("unlockBtn").click()
   }, []);
   return (
     <>
@@ -21,7 +22,7 @@ export default function Pagescoring() {
           <small>Submit a result</small>
           <h1>Score entry</h1>
         </div>
-        {isTriace2 && (
+        {isTriace2 && (!hosted||role==="ADMIN") && (
           <div className="entry-tabs">
             <button
               aria-pressed={!bulk}
@@ -32,7 +33,7 @@ export default function Pagescoring() {
             <button
               aria-pressed={bulk}
               onClick={() => {
-                if (!bulk) document.getElementById("lockBtn").click();
+                if (!bulk && !hosted) document.getElementById("lockBtn").click();
                 setBulk(true);
               }}
             >

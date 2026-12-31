@@ -105,7 +105,7 @@ function Scorecard({ slot, teams, warn, done }) {
 }
 
 export default function PlayoffEntry({ state, final }) {
-  const [role, setRole] = useState(null);
+  const [role, setRole] = useState(store.role);
   const [password, setPassword] = useState("");
   const [slot, setSlot] = useState("");
   const [message, setMessage] = useState("");
@@ -132,6 +132,7 @@ export default function PlayoffEntry({ state, final }) {
       alert("❌ " + e.message);
     }
   }
+  if(store.hosted && !role)return null;
   if (!role)
     return (
       <form className="playoff-entry" onSubmit={unlock}>
@@ -166,7 +167,7 @@ export default function PlayoffEntry({ state, final }) {
     <div className="playoff-entry">
       <div className="unlock-row">
         <b>{admin ? "Admin" : "Team " + role}</b>
-        <button className="btn-clear" onClick={lock}>
+        <button hidden={store.hosted} className="btn-clear" onClick={lock}>
           🔒 Lock
         </button>
       </div>

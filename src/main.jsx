@@ -38,7 +38,8 @@ const pages = {
 };
 import React from "react";
 import { createRoot } from "react-dom/client";
-import { season, backend } from "./store";
+import {Login,startAuth} from "./webAuth"
+import { season, backend,hosted,role } from "./store";
 const file = location.pathname.slice(1) || "index";
 const current = file.endsWith(".html") ? file : file + ".html";
 const links = {
@@ -98,15 +99,18 @@ document.addEventListener("keydown", ({ key, target }) => {
     target.parentElement.querySelector("button")?.click();
 });
 const Page = pages[current] || Pageindex;
-createRoot(document.getElementById("root")).render(
+function render(){createRoot(document.getElementById("root")).render(
   <>
     <Header />
-    <Page />
+    {hosted&&<Login role={role}/>}
+    {(!hosted||role||!["scoring.html","scorecard.html"].includes(current))&&<Page />}
     <style>{fonts + theme + design + polish}</style>
   </>,
 );
 
-if (backend === "Firebase") {
+}
+if(hosted)startAuth().then(render).catch(()=>{document.getElementById("root").textContent="Could not connect to sign-in. Refresh or contact the organizer."});else render()
+if (!hosted && backend === "Firebase") {
   Promise.all([
     import("firebase/app"),
     import("firebase/analytics"),
@@ -121,3 +125,5 @@ if (backend === "Firebase") {
     )
     .catch(() => console.warn("Firebase Analytics unavailable"));
 }
+
+if(document.body.dataset.installable && "serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>console.warn("Install support unavailable"))
